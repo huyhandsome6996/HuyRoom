@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.models.entities import AIHintLog, CodeSnapshot, ExecutionLog, Participant
+from app.models.entities import AIHintLog, CodeSnapshot, ExecutionLog, Participant, Room
 from app.schemas.dto import (
     AIHintRequest,
     AIHintResponse,
@@ -198,10 +198,29 @@ def get_participant_snapshot(
         raise HTTPException(status_code=404, detail="Không tìm thấy học sinh này.")
 
     snap = db.scalar(select(CodeSnapshot).where(CodeSnapshot.participant_id == participant.id))
+    cached = room_hub.get_cached_code(room.room_code, participant.id)
+    db_revision = snap.revision if snap else 0
+    if cached and int(cached.get("revision", 0)) >= db_revision:
+        content = str(cached.get("content", ""))
+        revision = int(cached.get("revision", db_revision))
+        language = str(cached.get("language", snap.language if snap else room.default_language))
+        last_editor_role = str(cached.get("last_editor_role", snap.last_editor_role if snap else "student"))
+    else:
+        content = snap.content if snap else ""
+        revision = db_revision
+        language = snap.language if snap else room.default_language
+        last_editor_role = snap.last_editor_role if snap else "student"
+
     logs = db.scalars(
         select(ExecutionLog)
         .where(ExecutionLog.participant_id == participant.id)
         .order_by(ExecutionLog.created_at.desc())
+        .limit(5)
+    ).all()
+    hint_logs = db.scalars(
+        select(AIHintLog)
+        .where(AIHintLog.participant_id == participant.id)
+        .order_by(AIHintLog.created_at.desc())
         .limit(5)
     ).all()
 
@@ -209,10 +228,10 @@ def get_participant_snapshot(
         "participant_id": participant.id,
         "display_name": participant.display_name,
         "is_online": participant.is_online,
-        "language": snap.language if snap else room.default_language,
-        "content": snap.content if snap else "",
-        "revision": snap.revision if snap else 0,
-        "last_editor_role": snap.last_editor_role if snap else "student",
+        "language": language,
+        "content": content,
+        "revision": revision,
+        "last_editor_role": last_editor_role,
         "recent_executions": [
             {
                 "engine": item.engine,
@@ -223,6 +242,14 @@ def get_participant_snapshot(
                 "created_at": item.created_at.isoformat(),
             }
             for item in logs
+        ],
+        "recent_ai_hints": [
+            {
+                "hint_response": item.hint_response,
+                "model_used": item.model_used,
+                "created_at": item.created_at.isoformat(),
+            }
+            for item in hint_logs
         ],
     }
 

@@ -82,6 +82,19 @@ async def classroom_websocket(
         if role == "teacher":
             room_hub.disconnect_teacher(code, websocket)
         elif role == "student" and participant_id:
+            cached = room_hub.get_cached_code(code, participant_id)
+            if cached:
+                room_obj = db.scalar(select(Room).where(Room.room_code == code))
+                if room_obj:
+                    room_service.upsert_code_snapshot(
+                        db,
+                        room_id=room_obj.id,
+                        participant_id=participant_id,
+                        content=str(cached.get("content", "")),
+                        revision=int(cached.get("revision", 0)),
+                        language=str(cached.get("language", "python")),
+                        editor_role=str(cached.get("last_editor_role", "student")),
+                    )
             room_hub.disconnect_student(code, participant_id)
             db.execute(
                 update(Participant)
@@ -208,6 +221,16 @@ async def _handle_student_loop(
                         editor_role="student",
                     )
 
+        elif msg_type == "raise_hand":
+            await room_hub.send_to_teachers(
+                room_code,
+                {
+                    "type": "student_raised_hand",
+                    "participant_id": participant_id,
+                    "raised": bool(msg.get("raised", False)),
+                },
+            )
+
         elif msg_type == "execution_result":
             result = ExecutionResult(
                 engine=str(msg.get("engine", "pyodide")),
@@ -219,7 +242,18 @@ async def _handle_student_loop(
                 timed_out=bool(msg.get("timed_out", False)),
             )
             status = "timeout" if result.timed_out else ("success" if result.exit_code == 0 else "error")
+            cached = room_hub.get_cached_code(room_code, participant_id)
             with SessionLocal() as db:
+                if cached:
+                    room_service.upsert_code_snapshot(
+                        db,
+                        room_id=room_id,
+                        participant_id=participant_id,
+                        content=str(cached.get("content", "")),
+                        revision=int(cached.get("revision", 0)),
+                        language=str(cached.get("language", result.language)),
+                        editor_role=str(cached.get("last_editor_role", "student")),
+                    )
                 room_service.record_execution(
                     db,
                     room_id=room_id,

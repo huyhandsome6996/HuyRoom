@@ -3,70 +3,275 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HuyRoom — Dashboard Giáo viên</title>
+  <title>HuyRoom — Dashboard Quản lý Lớp Giáo viên</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F8FAFF',
+            'on-surface': '#232946',
+            'on-surface-variant': '#64708A',
+            'surface-container': '#FFFFFF',
+            'surface-container-low': '#F4F6FC',
+            'outline': '#64708A',
+            'outline-variant': '#E3E8F7',
+            'primary': '#5B6CFF',
+            'on-primary': '#FFFFFF',
+            'primary-hover': '#4657EE',
+            'run-cta': '#1FB88A',
+            'on-run-cta': '#232946',
+            'hint-cta': '#FF9F43',
+            'on-hint-cta': '#232946',
+            'error': '#FF6B7A',
+            'on-error': '#232946',
+            'error-container': '#FFF0F2',
+            'on-error-container': '#8C1D2B',
+            'mint-pastel': '#E8F8F2',
+            'on-mint-pastel': '#14533E',
+            'peach-pastel': '#FFF1E6',
+            'on-peach-pastel': '#232946',
+            'lilac-pastel': '#F1EDFF',
+            'on-lilac-pastel': '#232946',
+            'terminal-surface': '#1E243D',
+            'on-terminal-surface': '#F8FAFF',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '13px',
+            'md': '13px',
+            'lg': '21px',
+            'full': '999px',
+          },
+          spacing: {
+            'fib-5': '5px',
+            'fib-8': '8px',
+            'fib-13': '13px',
+            'fib-21': '21px',
+            'fib-34': '34px',
+            'nav-height': '55px',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Nunito"', 'sans-serif'],
+            'code': ['"JetBrains Mono"', 'monospace'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg': ['41.9px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+            'headline-md': ['25.9px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '800' }],
+            'title-lg': ['20.4px', { lineHeight: '28px', fontWeight: '700' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-md': ['16px', { lineHeight: '26px', fontWeight: '500' }],
+            'code': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+            'label-sm': ['12.6px', { lineHeight: '18px', fontWeight: '700' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '240ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/main.css" />
 </head>
-<body>
-  <header class="hr-topbar">
-    <div class="hr-brand">
-      <span>🐱‍💻 HuyRoom Teacher</span>
-      <span id="room-code-badge" class="hr-badge" style="font-size: var(--hr-text-sm);">Mã phòng: ---</span>
-      <button id="btn-copy-link" class="hr-btn hr-btn--ghost" type="button">Sao chép link mời</button>
-    </div>
-    <div style="display: flex; align-items: center; gap: var(--hr-space-sm);">
-      <label style="display: flex; align-items: center; gap: 6px; font-size: var(--hr-text-sm); font-weight: 700;">
-        <input id="toggle-ai" type="checkbox" checked />
-        <span>AI Gợi ý</span>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+
+    <!-- Top Navigation Bar (55px height) -->
+    <header class="min-h-nav-height bg-surface-container border-b border-outline-variant px-fib-21 py-fib-8 flex flex-wrap items-center justify-between gap-fib-13 sticky top-0 z-20 shrink-0">
+      <div class="flex items-center gap-fib-13 flex-wrap">
+        <a href="/index.html" class="flex items-center gap-fib-8">
+          <img src="/assets/mascot-avatar.png" alt="Linh vật HuyRoom" class="w-8 h-8 rounded-sm object-cover border border-outline-variant" />
+          <span id="room-title-heading" class="font-headline text-title-lg text-on-surface">HuyRoom Giáo viên</span>
+        </a>
+
+        <!-- Room Code Badge + Copy Invite Link -->
+        <div class="inline-flex items-center gap-fib-8 bg-lilac-pastel border border-outline-variant rounded-full pl-fib-13 pr-fib-5 py-fib-5">
+          <span id="room-code-badge" class="font-code text-label-sm text-on-lilac-pastel">Mã phòng: ---</span>
+          <button id="btn-copy-link" type="button" class="inline-flex items-center gap-fib-5 bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface font-headline text-label-sm px-fib-8 py-0.5 rounded-full border border-outline-variant transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span>Sao chép link mời</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-fib-13 flex-wrap">
+        <!-- Pill-style AI Toggle Switch (preserves #toggle-ai checkbox) -->
+        <label id="toggle-ai-pill" class="inline-flex items-center gap-fib-8 bg-peach-pastel text-on-peach-pastel border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-5 rounded-full cursor-pointer transition-colors duration-state-change select-none">
+          <input id="toggle-ai" type="checkbox" checked class="sr-only" />
+          <span class="material-symbols-outlined text-[16px] text-hint-cta" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+          <span id="toggle-ai-label">AI Gợi ý: BẬT</span>
+        </label>
+
+        <!-- Class Language Selector -->
+        <label class="sr-only" for="class-lang-select">Ngôn ngữ lớp học</label>
+        <select id="class-lang-select" class="bg-surface-container-low border border-outline-variant rounded-full px-fib-13 py-fib-5 font-headline text-label-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+          <option value="python">Python 3 (Pyodide)</option>
+          <option value="cpp">C++ (Piston)</option>
+          <option value="javascript">JavaScript (Piston)</option>
+          <option value="java">Java (Piston)</option>
+        </select>
+
+        <!-- + Giao đề bài mới -->
+        <button id="btn-open-assign-modal" type="button" class="inline-flex items-center justify-center gap-fib-5 bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>Giao đề bài mới</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard: Horizontal Golden Ratio Split (38.2% Left Roster / 61.8% Right Inspector) -->
+    <main class="flex-1 min-h-0 p-fib-13 lg:p-fib-21 grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 items-stretch">
+
+      <!-- Left Column (38.2%): Live Classroom Roster -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
+        <div class="flex items-center justify-between gap-fib-8 shrink-0">
+          <h1 class="font-headline text-title-lg text-on-surface">Danh sách lớp trực tuyến</h1>
+          <span class="inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-run-cta animate-pulse" aria-hidden="true"></span>
+            <span id="student-count">0 online</span>
+          </span>
+        </div>
+
+        <!-- Search & Filter Pills -->
+        <div class="flex flex-col gap-fib-13 shrink-0">
+          <label class="relative flex items-center">
+            <span class="sr-only">Tìm kiếm học sinh</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-fib-13 pointer-events-none" aria-hidden="true">search</span>
+            <input id="roster-search" type="search" placeholder="Tìm tên học sinh..." class="w-full bg-surface-container-low border border-outline-variant rounded-full pl-10 pr-fib-13 py-fib-8 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container" />
+          </label>
+
+          <div class="flex items-center gap-fib-8 flex-wrap">
+            <button type="button" data-filter="all" class="filter-pill bg-primary text-on-primary font-headline text-label-sm px-fib-13 py-fib-5 rounded-full transition-colors duration-state-change">Tất cả</button>
+            <button type="button" data-filter="error" class="filter-pill bg-surface-container-low text-on-surface-variant hover:text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-5 rounded-full transition-colors duration-state-change">Đang lỗi</button>
+            <button type="button" data-filter="help" class="filter-pill bg-surface-container-low text-on-surface-variant hover:text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-5 rounded-full transition-colors duration-state-change">Cần hỗ trợ</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Student Cards -->
+        <div id="student-list" class="hr-scroll flex-1 flex flex-col gap-fib-8 pr-fib-5">
+          <p class="text-on-surface-variant text-label-sm py-fib-13">Chưa có học sinh nào vào phòng. Hãy sao chép link mời gửi cho lớp nhé!</p>
+        </div>
+      </section>
+
+      <!-- Right Column (61.8%): Vertical Golden Ratio Split (61.8% Live Inspector / 38.2% Output & AI Log) -->
+      <div class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+
+        <!-- Top Area (61.8%): Live Student Code Inspector -->
+        <section class="bg-surface-container border border-outline-variant rounded-lg flex flex-col overflow-hidden hr-shadow-card min-w-0 min-h-0">
+          <div class="px-fib-21 py-fib-13 border-b border-outline-variant bg-surface-container flex flex-wrap items-center justify-between gap-fib-13 shrink-0">
+            <div class="flex items-center gap-fib-13 flex-wrap">
+              <h2 id="watching-title" class="font-headline text-title-lg text-on-surface">Chọn một học sinh để xem &amp; sửa code</h2>
+              <span id="live-status" class="inline-flex items-center gap-fib-8 bg-surface-container-low text-on-surface-variant font-label text-label-sm px-fib-13 py-fib-5 rounded-full">
+                Chưa chọn học sinh
+              </span>
+            </div>
+
+            <button id="btn-highlight-line" type="button" class="inline-flex items-center gap-fib-8 bg-lilac-pastel hover:bg-primary/15 text-on-lilac-pastel border border-primary/30 font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">edit</span>
+              <span>Đánh dấu dòng đang trỏ</span>
+            </button>
+          </div>
+
+          <!-- Real Monaco Editor Mount Point -->
+          <div id="teacher-editor" class="hr-editor-mount"></div>
+        </section>
+
+        <!-- Bottom Area (38.2%): Synced Student Output (61.8%) & AI Hint Log (38.2%) -->
+        <section class="grid grid-cols-1 md:grid-cols-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+
+          <!-- Latest Run Output / Stderr -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-8 hr-shadow-card min-h-0 overflow-hidden">
+            <div class="flex items-center justify-between gap-fib-8 flex-wrap shrink-0">
+              <h2 class="font-headline text-title-lg text-on-surface flex items-center gap-fib-8">
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">terminal</span>
+                <span>Kết quả chạy của học sinh</span>
+              </h2>
+              <span id="student-run-badge" class="bg-surface-container-low text-on-surface-variant font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums">
+                ---
+              </span>
+            </div>
+
+            <pre id="student-output" class="hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[90px]">Chọn một học sinh để xem kết quả chạy code gần nhất...</pre>
+          </div>
+
+          <!-- AI Hint Activity Log -->
+          <div class="bg-peach-pastel border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-h-0 overflow-hidden">
+            <div class="flex items-center justify-between gap-fib-8 shrink-0">
+              <h2 class="font-headline text-title-lg text-on-peach-pastel">Nhật ký gợi ý AI</h2>
+              <span id="ai-hint-count" class="bg-hint-cta text-on-hint-cta font-label text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums">
+                0 lượt
+              </span>
+            </div>
+            <div id="ai-hint-log" class="hr-scroll flex-1 flex flex-col gap-fib-8">
+              <div class="bg-surface-container border border-outline-variant rounded-md p-fib-13 font-body text-label-sm text-on-surface-variant">
+                Khi học sinh xin gợi ý Socratic từ trợ lý AI, thông báo sẽ hiện ngay tại đây.
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Assignment Push Modal Drawer (keeps #assign-title, #assign-prompt, #assign-starter, #btn-push-assignment always in DOM) -->
+  <div id="assign-modal" hidden class="fixed inset-0 z-50 hr-modal-backdrop flex items-center justify-center p-fib-21">
+    <div role="dialog" aria-modal="true" aria-labelledby="assign-modal-title" class="w-full max-w-[620px] bg-surface-container border border-outline-variant rounded-lg p-fib-21 lg:p-fib-34 flex flex-col gap-fib-13 hr-shadow-card">
+      <div class="flex items-center justify-between gap-fib-13">
+        <div class="flex items-center gap-fib-8">
+          <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">assignment_add</span>
+          <h2 id="assign-modal-title" class="font-headline text-headline-md text-on-surface">Giao đề bài xuống lớp</h2>
+        </div>
+        <button id="btn-close-assign-modal" type="button" aria-label="Đóng hộp thoại" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-lilac-pastel text-on-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <label class="flex flex-col gap-fib-5">
+        <span class="font-headline text-label-sm text-on-surface">Tiêu đề bài tập</span>
+        <input id="assign-title" type="text" maxlength="200" placeholder="Ví dụ: Bài 1 — Tính tổng các số chẵn" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-13 py-fib-8 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
       </label>
+
+      <label class="flex flex-col gap-fib-5">
+        <span class="font-headline text-label-sm text-on-surface">Nội dung đề bài</span>
+        <textarea id="assign-prompt" rows="4" placeholder="Mô tả yêu cầu bài toán và ví dụ Input / Output..." class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-13 py-fib-8 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
+      </label>
+
+      <label class="flex flex-col gap-fib-5">
+        <span class="font-headline text-label-sm text-on-surface">Code khung mẫu (tùy chọn)</span>
+        <textarea id="assign-starter" rows="5" placeholder="def giai_bai():&#10;    pass" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-13 py-fib-8 font-code text-code text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
+      </label>
+
+      <div class="flex items-center justify-end gap-fib-8 pt-fib-8">
+        <button id="btn-cancel-assign" type="button" class="bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-colors duration-state-change">
+          Hủy
+        </button>
+        <button id="btn-push-assignment" type="button" class="inline-flex items-center gap-fib-8 bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-sm px-fib-21 py-fib-8 rounded-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          <span>Gửi đề xuống cả lớp</span>
+        </button>
+      </div>
     </div>
-  </header>
-
-  <main class="hr-golden-split">
-    <!-- Left Column: 38.2% (Student Roster 61.8% + Quick Assignment Push 38.2%) -->
-    <section class="hr-golden-vertical">
-      <article class="hr-card">
-        <div class="hr-card__header">
-          <h2 class="hr-card__title">Danh sách Học sinh</h2>
-          <span id="student-count" class="hr-badge hr-badge--mint">0 online</span>
-        </div>
-        <div id="student-list" class="hr-scroll">
-          <p style="color: var(--hr-text-muted); font-size: var(--hr-text-sm);">Chưa có học sinh nào vào phòng...</p>
-        </div>
-      </article>
-
-      <article class="hr-card">
-        <div class="hr-card__header">
-          <h2 class="hr-card__title">Giao đề bài xuống lớp</h2>
-          <button id="btn-push-assignment" class="hr-btn hr-btn--primary" type="button">Gửi đề</button>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: var(--hr-space-xs); overflow-y: auto;">
-          <input id="assign-title" class="hr-input" placeholder="Tiêu đề bài tập (VD: Bài 1 - Vòng lặp)" />
-          <textarea id="assign-prompt" class="hr-textarea" rows="2" placeholder="Nội dung đề bài..."></textarea>
-          <textarea id="assign-starter" class="hr-textarea hr-mono" rows="2" placeholder="Code khung mẫu (tùy chọn)..."></textarea>
-        </div>
-      </article>
-    </section>
-
-    <!-- Right Column: 61.8% (Live Co-Edit Monaco 61.8% + Synced Output 38.2%) -->
-    <section class="hr-golden-vertical">
-      <article class="hr-card">
-        <div class="hr-card__header">
-          <h2 id="watching-title" class="hr-card__title">Chọn một học sinh để xem & sửa code trực tiếp</h2>
-          <span id="live-status" class="hr-badge">Chưa chọn học sinh</span>
-        </div>
-        <div id="teacher-editor" class="hr-editor-mount"></div>
-      </article>
-
-      <article class="hr-card">
-        <div class="hr-card__header">
-          <h2 class="hr-card__title">Kết quả chạy gần nhất của học sinh</h2>
-          <span id="student-run-badge" class="hr-badge">---</span>
-        </div>
-        <pre id="student-output" class="hr-output-box" style="flex: 1;"></pre>
-      </article>
-    </section>
-  </main>
+  </div>
 
   <script type="module">
     import { APP_CONFIG } from "/js/config.js";
@@ -75,28 +280,219 @@
 
     const roomCode = new URLSearchParams(window.location.search).get("room")?.toUpperCase();
     const rawTeacher = roomCode ? sessionStorage.getItem(`huyroom_teacher_${roomCode}`) : null;
-    if (!rawTeacher) window.location.href = "/index.html";
+    if (!rawTeacher) {
+      window.location.href = "/index.html";
+      throw new Error("Missing teacher session");
+    }
     const teacherData = JSON.parse(rawTeacher);
 
+    document.getElementById("room-title-heading").textContent = teacherData.title || "HuyRoom Giáo viên";
     document.getElementById("room-code-badge").textContent = `Mã phòng: ${roomCode}`;
+
     const toggleAi = document.getElementById("toggle-ai");
-    toggleAi.checked = Boolean(teacherData.ai_enabled);
+    const toggleAiPill = document.getElementById("toggle-ai-pill");
+    const toggleAiLabel = document.getElementById("toggle-ai-label");
+    const classLangSelect = document.getElementById("class-lang-select");
+    const rosterSearch = document.getElementById("roster-search");
+    const assignModal = document.getElementById("assign-modal");
+    const studentOutput = document.getElementById("student-output");
+    const studentRunBadge = document.getElementById("student-run-badge");
+    const aiHintLogBox = document.getElementById("ai-hint-log");
+    const aiHintCountBadge = document.getElementById("ai-hint-count");
+
+    classLangSelect.value = teacherData.default_language || "python";
+
+    function syncAiToggleUI(enabled) {
+      toggleAi.checked = Boolean(enabled);
+      toggleAiLabel.textContent = enabled ? "AI Gợi ý: BẬT" : "AI Gợi ý: TẮT";
+      if (enabled) {
+        toggleAiPill.classList.add("bg-peach-pastel", "text-on-peach-pastel");
+        toggleAiPill.classList.remove("bg-surface-container-low", "text-on-surface-variant");
+      } else {
+        toggleAiPill.classList.remove("bg-peach-pastel", "text-on-peach-pastel");
+        toggleAiPill.classList.add("bg-surface-container-low", "text-on-surface-variant");
+      }
+    }
+    syncAiToggleUI(Boolean(teacherData.ai_enabled));
 
     const studentsMap = new Map();
+    const hintLogsByStudent = new Map();
     let selectedStudentId = null;
     let currentRevision = 0;
+    let activeFilter = "all";
+    let searchQuery = "";
 
-    document.getElementById("btn-copy-link").onclick = async () => {
-      const invite = `${window.location.origin}/index.html?room=${encodeURIComponent(roomCode)}`;
-      await navigator.clipboard.writeText(invite);
-      document.getElementById("btn-copy-link").textContent = "Đã sao chép!";
-      window.setTimeout(() => { document.getElementById("btn-copy-link").textContent = "Sao chép link mời"; }, 2000);
-    };
+    function getInitials(name) {
+      const parts = String(name || "HS").trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderOutputBox(status, stdout, stderr, runtimeMs) {
+      const combined = [stdout, stderr].filter(Boolean).join("\n") || "(Chưa có nội dung xuất ra)";
+      studentOutput.textContent = combined;
+      if (status === "success") {
+        studentOutput.className = "hr-output-box hr-output-box--success hr-scroll flex-1 min-h-[90px]";
+        studentRunBadge.className = "bg-mint-pastel text-on-mint-pastel font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
+        studentRunBadge.textContent = `Đã chạy đạt • ${runtimeMs ?? 0}ms`;
+      } else if (status === "error" || status === "timeout") {
+        studentOutput.className = "hr-output-box hr-output-box--error hr-scroll flex-1 min-h-[90px]";
+        studentRunBadge.className = "bg-error-container text-on-error-container border border-error font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
+        studentRunBadge.textContent = `${status === "timeout" ? "Quá thời gian" : "Đang lỗi"} • ${runtimeMs ?? 0}ms`;
+      } else {
+        studentOutput.className = "hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[90px]";
+        studentRunBadge.className = "bg-surface-container-low text-on-surface-variant font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
+        studentRunBadge.textContent = "Chưa chạy";
+      }
+    }
+
+    function renderAiHintLog(pid) {
+      aiHintLogBox.textContent = "";
+      const entries = pid ? (hintLogsByStudent.get(pid) || []) : [];
+      aiHintCountBadge.textContent = `${entries.length} lượt`;
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "bg-surface-container border border-outline-variant rounded-md p-fib-13 font-body text-label-sm text-on-surface-variant";
+        empty.textContent = pid
+          ? "Học sinh này chưa sử dụng trợ lý AI Gợi ý."
+          : "Khi học sinh xin gợi ý Socratic từ trợ lý AI, thông báo sẽ hiện ngay tại đây.";
+        aiHintLogBox.appendChild(empty);
+        return;
+      }
+
+      entries.forEach((entry, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-surface-container border border-outline-variant rounded-md p-fib-13 flex flex-col gap-fib-5";
+        const meta = document.createElement("span");
+        meta.className = "font-headline text-label-sm text-on-surface";
+        meta.textContent = `${entry.time} • Gợi ý #${entries.length - idx}`;
+        const desc = document.createElement("p");
+        desc.className = "font-body text-label-sm text-on-surface-variant";
+        desc.textContent = entry.summary;
+        card.append(meta, desc);
+        aiHintLogBox.appendChild(card);
+      });
+    }
+
+    function renderStudentList() {
+      const container = document.getElementById("student-list");
+      const allStudents = Array.from(studentsMap.values());
+      const onlineCount = allStudents.filter((s) => s.is_online).length;
+      document.getElementById("student-count").textContent = `${onlineCount} online`;
+
+      const filtered = allStudents.filter((st) => {
+        const matchQuery = !searchQuery || st.display_name.toLowerCase().includes(searchQuery);
+        if (!matchQuery) return false;
+        if (activeFilter === "error") {
+          return st.last_run_status === "error" || st.last_run_status === "timeout";
+        }
+        if (activeFilter === "help") {
+          return Boolean(st.raised_hand || st.used_ai_hint);
+        }
+        return true;
+      });
+
+      container.textContent = "";
+      if (filtered.length === 0) {
+        const p = document.createElement("p");
+        p.className = "text-on-surface-variant text-label-sm py-fib-13";
+        p.textContent = allStudents.length === 0
+          ? "Chưa có học sinh nào vào phòng. Hãy sao chép link mời gửi cho lớp nhé!"
+          : "Không tìm thấy học sinh phù hợp bộ lọc hiện tại.";
+        container.appendChild(p);
+        return;
+      }
+
+      for (const st of filtered) {
+        const isSelected = st.id === selectedStudentId;
+        const card = document.createElement("div");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.className = isSelected
+          ? "bg-lilac-pastel border-2 border-primary rounded-md p-fib-13 flex items-center justify-between gap-fib-13 cursor-pointer transition-colors duration-state-change"
+          : "bg-surface-container hover:bg-surface-container-low border border-outline-variant rounded-md p-fib-13 flex items-center justify-between gap-fib-13 cursor-pointer transition-colors duration-state-change";
+
+        const left = document.createElement("div");
+        left.className = "flex items-center gap-fib-13 min-w-0";
+
+        const avatarWrap = document.createElement("div");
+        avatarWrap.className = "relative shrink-0";
+        const avatar = document.createElement("span");
+        avatar.className = st.last_run_status === "error"
+          ? "w-10 h-10 rounded-full bg-error-container text-on-error-container font-headline text-label-sm flex items-center justify-center border border-outline-variant"
+          : "w-10 h-10 rounded-full bg-mint-pastel text-on-mint-pastel font-headline text-label-sm flex items-center justify-center border border-outline-variant";
+        avatar.textContent = getInitials(st.display_name);
+
+        const dot = document.createElement("span");
+        dot.className = st.is_online
+          ? "w-2.5 h-2.5 rounded-full bg-run-cta border-2 border-surface-container absolute bottom-0 right-0"
+          : "w-2.5 h-2.5 rounded-full bg-on-surface-variant/40 border-2 border-surface-container absolute bottom-0 right-0";
+        avatarWrap.append(avatar, dot);
+
+        const info = document.createElement("div");
+        info.className = "min-w-0";
+        const nameEl = document.createElement("p");
+        nameEl.className = "font-headline text-body-lg text-on-surface truncate";
+        nameEl.textContent = st.display_name;
+        const subEl = document.createElement("p");
+        subEl.className = "font-body text-label-sm text-on-surface-variant truncate";
+        subEl.textContent = !st.is_online
+          ? "Offline"
+          : (st.raised_hand ? "Đang giơ tay cần hỗ trợ" : (st.is_typing ? "Đang gõ..." : "Đang trực tuyến"));
+        info.append(nameEl, subEl);
+        left.append(avatarWrap, info);
+
+        const right = document.createElement("div");
+        right.className = "flex flex-col items-end gap-fib-5 shrink-0";
+
+        if (st.raised_hand) {
+          const helpBadge = document.createElement("span");
+          helpBadge.className = "bg-hint-cta text-on-hint-cta font-label text-label-sm px-fib-8 py-fib-5 rounded-full";
+          helpBadge.textContent = "Cần hỗ trợ";
+          right.appendChild(helpBadge);
+        } else if (st.used_ai_hint) {
+          const aiBadge = document.createElement("span");
+          aiBadge.className = "bg-peach-pastel text-on-peach-pastel font-label text-label-sm px-fib-8 py-fib-5 rounded-full";
+          aiBadge.textContent = "Đã dùng AI";
+          right.appendChild(aiBadge);
+        }
+
+        const statusBadge = document.createElement("span");
+        if (!st.is_online) {
+          statusBadge.className = "bg-surface-container-low text-on-surface-variant font-label text-label-sm px-fib-8 py-fib-5 rounded-full";
+          statusBadge.textContent = "Offline";
+        } else if (st.last_run_status === "success") {
+          statusBadge.className = "bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-8 py-fib-5 rounded-full";
+          statusBadge.textContent = "Đã chạy đạt";
+        } else if (st.last_run_status === "error" || st.last_run_status === "timeout") {
+          statusBadge.className = "bg-error-container text-on-error-container font-label text-label-sm px-fib-8 py-fib-5 rounded-full";
+          statusBadge.textContent = "Đang lỗi";
+        } else {
+          statusBadge.className = "bg-lilac-pastel text-on-lilac-pastel font-label text-label-sm px-fib-8 py-fib-5 rounded-full";
+          statusBadge.textContent = "Đang gõ...";
+        }
+        right.appendChild(statusBadge);
+
+        card.append(left, right);
+        card.addEventListener("click", () => selectStudent(st.id));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectStudent(st.id);
+          }
+        });
+        container.appendChild(card);
+      }
+    }
 
     const editor = new SyncedMonacoEditor({
       container: document.getElementById("teacher-editor"),
       language: teacherData.default_language || "python",
-      initialValue: "# Bấm vào tên học sinh ở cột bên trái để xem code trực tiếp...\n",
+      initialValue: "# Bấm vào thẻ học sinh ở cột bên trái để xem và sửa code trực tiếp...\n",
       onLocalChange: ({ content, cursor }) => {
         if (!selectedStudentId) return;
         currentRevision += 1;
@@ -106,44 +502,21 @@
           content,
           revision: currentRevision,
           cursor,
-          language: teacherData.default_language || "python",
+          language: classLangSelect.value,
         });
       },
     });
     await editor.init();
 
-    function renderStudentList() {
-      const container = document.getElementById("student-list");
-      const list = Array.from(studentsMap.values());
-      const onlineCount = list.filter((s) => s.is_online).length;
-      document.getElementById("student-count").textContent = `${onlineCount} online`;
-
-      if (list.length === 0) {
-        container.innerHTML = `<p style="color: var(--hr-text-muted); font-size: var(--hr-text-sm);">Chưa có học sinh nào vào phòng...</p>`;
-        return;
-      }
-
-      container.innerHTML = "";
-      for (const st of list) {
-        const div = document.createElement("div");
-        div.className = `hr-student-item ${st.id === selectedStudentId ? "hr-student-item--active" : ""}`;
-        const nameSpan = document.createElement("strong");
-        nameSpan.textContent = st.display_name;
-        const badge = document.createElement("span");
-        badge.className = `hr-badge ${st.is_online ? "hr-badge--mint" : ""}`;
-        badge.textContent = st.is_online ? (st.last_run_status || "online") : "offline";
-        div.append(nameSpan, badge);
-        div.onclick = () => selectStudent(st.id);
-        container.appendChild(div);
-      }
-    }
-
     async function selectStudent(pid) {
       selectedStudentId = pid;
       const st = studentsMap.get(pid);
-      document.getElementById("watching-title").textContent = `Đang xem bài của: ${st?.display_name || pid}`;
-      document.getElementById("live-status").textContent = "Live Co-Edit";
+      document.getElementById("watching-title").textContent = `${st?.display_name || pid} • Live Inspector`;
+      const liveStatus = document.getElementById("live-status");
+      liveStatus.className = "inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full";
+      liveStatus.textContent = "Live Co-Edit";
       renderStudentList();
+      renderAiHintLog(pid);
 
       wsClient.send({ type: "teacher_focus_student", participant_id: pid });
       const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/participants/${encodeURIComponent(pid)}/snapshot`, {
@@ -152,11 +525,25 @@
       if (res.ok) {
         const snap = await res.json();
         currentRevision = snap.revision || 0;
+        if (snap.language) editor.setLanguage(snap.language);
         editor.applyRemoteValue(snap.content || "");
         const lastRun = snap.recent_executions?.[0];
-        document.getElementById("student-output").textContent = lastRun
-          ? [lastRun.stdout, lastRun.stderr].filter(Boolean).join("\n")
-          : "(Chưa có kết quả chạy)";
+        if (lastRun) {
+          const stCode = lastRun.exit_code === 0 ? "success" : "error";
+          renderOutputBox(stCode, lastRun.stdout, lastRun.stderr, lastRun.runtime_ms);
+        } else {
+          renderOutputBox("idle", "(Học sinh chưa chạy code lần nào)", "", 0);
+        }
+        if (Array.isArray(snap.recent_ai_hints) && snap.recent_ai_hints.length > 0) {
+          hintLogsByStudent.set(
+            pid,
+            snap.recent_ai_hints.map((h) => ({
+              time: new Date(h.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+              summary: h.hint_response.slice(0, 140),
+            }))
+          );
+          renderAiHintLog(pid);
+        }
       }
     }
 
@@ -164,49 +551,158 @@
       url: APP_CONFIG.getWsUrl(roomCode, { role: "teacher", token: teacherData.teacher_token }),
       onMessage: (msg) => {
         if (msg.type === "room_state") {
-          for (const p of msg.participants || []) studentsMap.set(p.id, p);
+          for (const p of msg.participants || []) {
+            studentsMap.set(p.id, { ...studentsMap.get(p.id), ...p });
+          }
           renderStudentList();
         } else if (msg.type === "participant_joined") {
-          studentsMap.set(msg.participant.id, msg.participant);
+          studentsMap.set(msg.participant.id, { ...studentsMap.get(msg.participant.id), ...msg.participant, is_online: true });
           renderStudentList();
         } else if (msg.type === "participant_left") {
           const st = studentsMap.get(msg.participant_id);
           if (st) st.is_online = false;
           renderStudentList();
-        } else if (msg.type === "student_code_update" && msg.participant_id === selectedStudentId) {
-          currentRevision = msg.revision || currentRevision;
-          editor.applyRemoteValue(msg.content || "");
+        } else if (msg.type === "student_code_update") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.is_typing = true;
+          if (msg.participant_id === selectedStudentId) {
+            currentRevision = msg.revision || currentRevision;
+            if (msg.language) editor.setLanguage(msg.language);
+            editor.applyRemoteValue(msg.content || "");
+          }
+          renderStudentList();
         } else if (msg.type === "student_execution_result") {
           const st = studentsMap.get(msg.participant_id);
-          if (st) st.last_run_status = msg.status;
+          if (st) {
+            st.last_run_status = msg.status;
+            st.is_typing = false;
+          }
           renderStudentList();
           if (msg.participant_id === selectedStudentId) {
-            document.getElementById("student-run-badge").textContent = `${msg.status} • ${msg.runtime_ms}ms`;
-            document.getElementById("student-output").textContent = [msg.stdout, msg.stderr].filter(Boolean).join("\n");
+            renderOutputBox(msg.status, msg.stdout, msg.stderr, msg.runtime_ms);
           }
+        } else if (msg.type === "student_used_ai_hint") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.used_ai_hint = true;
+          const prev = hintLogsByStudent.get(msg.participant_id) || [];
+          prev.unshift({
+            time: formatTimeNow(),
+            summary: `${msg.display_name || st?.display_name || "Học sinh"} vừa xin gợi ý sửa lỗi Socratic.`,
+          });
+          hintLogsByStudent.set(msg.participant_id, prev.slice(0, 10));
+          renderStudentList();
+          if (msg.participant_id === selectedStudentId) {
+            renderAiHintLog(msg.participant_id);
+          }
+        } else if (msg.type === "student_raised_hand") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.raised_hand = Boolean(msg.raised);
+          renderStudentList();
         }
       },
     });
     wsClient.connect();
 
-    toggleAi.onchange = async () => {
+    // Copy invite link
+    const btnCopyLink = document.getElementById("btn-copy-link");
+    btnCopyLink.addEventListener("click", async () => {
+      const invite = `${window.location.origin}/index.html?room=${encodeURIComponent(roomCode)}`;
+      try {
+        await navigator.clipboard.writeText(invite);
+      } catch {
+        // Fallback when clipboard API is restricted
+      }
+      const labelSpan = btnCopyLink.querySelector("span:last-child");
+      if (labelSpan) {
+        labelSpan.textContent = "Đã sao chép!";
+        window.setTimeout(() => { labelSpan.textContent = "Sao chép link mời"; }, 2000);
+      }
+    });
+
+    // Toggle AI Hints realtime
+    toggleAi.addEventListener("change", async () => {
+      const enabled = toggleAi.checked;
+      syncAiToggleUI(enabled);
       await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/settings`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           "X-Teacher-Token": teacherData.teacher_token,
         },
-        body: JSON.stringify({ ai_enabled: toggleAi.checked }),
+        body: JSON.stringify({ ai_enabled: enabled }),
       });
-    };
+    });
 
-    document.getElementById("btn-push-assignment").onclick = async () => {
+    // Change class default language realtime
+    classLangSelect.addEventListener("change", async () => {
+      const lang = classLangSelect.value;
+      editor.setLanguage(lang);
+      await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/settings`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Teacher-Token": teacherData.teacher_token,
+        },
+        body: JSON.stringify({ default_language: lang }),
+      });
+    });
+
+    // Highlight current cursor line for student
+    document.getElementById("btn-highlight-line").addEventListener("click", () => {
+      if (!selectedStudentId) return;
+      const line = editor.getCursorLine();
+      currentRevision += 1;
+      wsClient.send({
+        type: "teacher_edit",
+        participant_id: selectedStudentId,
+        content: editor.getValue(),
+        revision: currentRevision,
+        highlight_line: line,
+        language: classLangSelect.value,
+      });
+    });
+
+    // Roster search & filter pills
+    rosterSearch.addEventListener("input", () => {
+      searchQuery = rosterSearch.value.trim().toLowerCase();
+      renderStudentList();
+    });
+
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        activeFilter = pill.dataset.filter || "all";
+        document.querySelectorAll(".filter-pill").forEach((p) => {
+          p.classList.remove("bg-primary", "text-on-primary");
+          p.classList.add("bg-surface-container-low", "text-on-surface-variant", "border", "border-outline-variant");
+        });
+        pill.classList.add("bg-primary", "text-on-primary");
+        pill.classList.remove("bg-surface-container-low", "text-on-surface-variant", "border", "border-outline-variant");
+        renderStudentList();
+      });
+    });
+
+    // Assignment Modal open/close & push
+    document.getElementById("btn-open-assign-modal").addEventListener("click", () => {
+      assignModal.hidden = false;
+    });
+    document.getElementById("btn-close-assign-modal").addEventListener("click", () => {
+      assignModal.hidden = true;
+    });
+    document.getElementById("btn-cancel-assign").addEventListener("click", () => {
+      assignModal.hidden = true;
+    });
+    assignModal.addEventListener("click", (e) => {
+      if (e.target === assignModal) assignModal.hidden = true;
+    });
+
+    const btnPushAssignment = document.getElementById("btn-push-assignment");
+    btnPushAssignment.addEventListener("click", async () => {
       const title = document.getElementById("assign-title").value.trim();
       const prompt = document.getElementById("assign-prompt").value.trim();
       const starter = document.getElementById("assign-starter").value;
       if (!title || !prompt) return;
 
-      await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/assignments`, {
+      const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/assignments`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -216,13 +712,19 @@
           title,
           prompt_markdown: prompt,
           starter_code: starter,
-          language: teacherData.default_language || "python",
+          language: classLangSelect.value,
           push_starter_to_students: true,
         }),
       });
-      document.getElementById("btn-push-assignment").textContent = "Đã gửi!";
-      window.setTimeout(() => { document.getElementById("btn-push-assignment").textContent = "Gửi đề"; }, 2000);
-    };
+      if (res.ok) {
+        const label = btnPushAssignment.querySelector("span:last-child");
+        if (label) label.textContent = "Đã gửi xuống lớp!";
+        window.setTimeout(() => {
+          if (label) label.textContent = "Gửi đề xuống cả lớp";
+          assignModal.hidden = true;
+        }, 900);
+      }
+    });
   </script>
 </body>
 </html>

@@ -80,6 +80,12 @@ class RoomHub:
         room = self._get_or_create_room(room_code)
         room.latest_code[participant_id] = snapshot
 
+    def get_cached_code(self, room_code: str, participant_id: str) -> dict[str, Any] | None:
+        room = self._rooms.get(room_code.upper())
+        if not room:
+            return None
+        return room.latest_code.get(participant_id)
+
     async def _safe_send(self, ws: WebSocket, payload: dict[str, Any]) -> bool:
         try:
             await ws.send_json(payload)

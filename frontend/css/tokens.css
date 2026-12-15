@@ -4,30 +4,50 @@
   --hr-ratio-minor: 38.2%;
   --hr-ratio-major: 61.8%;
 
-  /* Friendly Pastel & Modern Palette */
+  /* Canvas & Surfaces (Synced with Stitch Design System) */
   --hr-bg-canvas: #F8FAFF;
   --hr-bg-surface: #FFFFFF;
-  --hr-bg-pastel-mint: #E8F8F2;
-  --hr-bg-pastel-peach: #FFF1E6;
-  --hr-bg-pastel-lilac: #F1EDFF;
+  --hr-bg-surface-low: #F4F6FC;
+  --hr-terminal-surface: #1E243D;
+  --hr-on-terminal-surface: #F8FAFF;
 
+  /* Pastel Accents */
+  --hr-bg-pastel-mint: #E8F8F2;
+  --hr-on-pastel-mint: #14533E;
+  --hr-bg-pastel-peach: #FFF1E6;
+  --hr-on-pastel-peach: #232946;
+  --hr-bg-pastel-lilac: #F1EDFF;
+  --hr-on-pastel-lilac: #232946;
+
+  /* Interactive & Semantic Colors (WCAG AA Contrast) */
   --hr-primary: #5B6CFF;
   --hr-primary-hover: #4657EE;
+  --hr-on-primary: #FFFFFF;
   --hr-accent-mint: #1FB88A;
+  --hr-on-run-cta: #232946;
   --hr-accent-amber: #FF9F43;
+  --hr-on-hint-cta: #232946;
   --hr-danger-soft: #FF6B7A;
+  --hr-danger-container: #FFF0F2;
+  --hr-on-danger-container: #8C1D2B;
 
+  /* Text & Borders */
   --hr-text-main: #232946;
   --hr-text-muted: #64708A;
   --hr-border-soft: #E3E8F7;
 
+  /* Typography Families */
+  --hr-font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --hr-font-body: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --hr-font-code: "JetBrains Mono", "Fira Code", Consolas, monospace;
+
   /* Modular Golden Typography Scale */
-  --hr-text-xs: 0.786rem;
-  --hr-text-sm: 0.875rem;
-  --hr-text-base: 1rem;
-  --hr-text-md: 1.272rem;
-  --hr-text-lg: 1.618rem;
-  --hr-text-xl: 2.618rem;
+  --hr-text-xs: 0.786rem;   /* 12.6px */
+  --hr-text-sm: 0.875rem;   /* 14px */
+  --hr-text-base: 1rem;     /* 16px */
+  --hr-text-md: 1.272rem;   /* 20.4px */
+  --hr-text-lg: 1.618rem;   /* 25.9px */
+  --hr-text-xl: 2.618rem;   /* 41.9px */
 
   /* Fibonacci Spacing System */
   --hr-space-2xs: 5px;
@@ -37,10 +57,14 @@
   --hr-space-lg: 34px;
   --hr-space-xl: 55px;
 
-  /* Soft Cute Geometry */
+  /* Fibonacci Corner Radii */
   --hr-radius-sm: 8px;
   --hr-radius-md: 13px;
   --hr-radius-lg: 21px;
   --hr-radius-pill: 999px;
-  --hr-shadow-soft: 0 10px 28px rgba(91, 108, 255, 0.08);
+
+  /* Elevation & Motion */
+  --hr-shadow-soft: 0 8px 24px -6px rgba(35, 41, 70, 0.06);
+  --hr-motion-fast: 150ms ease-out;
+  --hr-motion-enter: 240ms cubic-bezier(0.2, 0, 0, 1);
 }

@@ -10,7 +10,7 @@ from app.core.database import init_db
 from app.ws.router import ws_router
 
 settings = get_settings()
-FRONTEND_DIR = Path(__file__).resolve().parents[3] / "frontend"
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 
 @asynccontextmanager

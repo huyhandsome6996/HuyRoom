@@ -4,106 +4,325 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HuyRoom — Lớp học Lập trình Trực tuyến</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F8FAFF',
+            'on-surface': '#232946',
+            'on-surface-variant': '#64708A',
+            'surface-container': '#FFFFFF',
+            'surface-container-low': '#F4F6FC',
+            'outline': '#64708A',
+            'outline-variant': '#E3E8F7',
+            'primary': '#5B6CFF',
+            'on-primary': '#FFFFFF',
+            'primary-hover': '#4657EE',
+            'run-cta': '#1FB88A',
+            'on-run-cta': '#232946',
+            'hint-cta': '#FF9F43',
+            'on-hint-cta': '#232946',
+            'error': '#FF6B7A',
+            'on-error': '#232946',
+            'error-container': '#FFF0F2',
+            'on-error-container': '#8C1D2B',
+            'mint-pastel': '#E8F8F2',
+            'on-mint-pastel': '#14533E',
+            'peach-pastel': '#FFF1E6',
+            'on-peach-pastel': '#232946',
+            'lilac-pastel': '#F1EDFF',
+            'on-lilac-pastel': '#232946',
+            'terminal-surface': '#1E243D',
+            'on-terminal-surface': '#F8FAFF',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '13px',
+            'md': '13px',
+            'lg': '21px',
+            'full': '999px',
+          },
+          spacing: {
+            'fib-5': '5px',
+            'fib-8': '8px',
+            'fib-13': '13px',
+            'fib-21': '21px',
+            'fib-34': '34px',
+            'nav-height': '55px',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Nunito"', 'sans-serif'],
+            'code': ['"JetBrains Mono"', 'monospace'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg': ['41.9px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+            'headline-md': ['25.9px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '800' }],
+            'title-lg': ['20.4px', { lineHeight: '28px', fontWeight: '700' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-md': ['16px', { lineHeight: '26px', fontWeight: '500' }],
+            'code': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+            'label-sm': ['12.6px', { lineHeight: '18px', fontWeight: '700' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '240ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/main.css" />
 </head>
-<body class="hr-landing">
-  <main class="hr-hero-card">
-    <section class="hr-hero-card__mascot">
-      <div style="font-size: 64px; line-height: 1;">🐱‍💻</div>
-      <span class="hr-badge hr-badge--mint">Live Coding Classroom</span>
-      <h1 style="font-size: var(--hr-text-lg); font-weight: 900;">HuyRoom</h1>
-      <p style="font-size: var(--hr-text-sm); color: var(--hr-text-muted);">
-        Gõ code trực tiếp, thầy giáo sửa bài ngay trên màn hình và trợ lý AI gợi ý từng bước!
-      </p>
-    </section>
+<body class="bg-surface text-on-surface font-body antialiased">
 
-    <section class="hr-hero-card__body">
-      <div class="hr-tabs" role="tablist">
-        <button id="tab-student" class="hr-tab hr-tab--active" type="button">Học sinh vào phòng</button>
-        <button id="tab-teacher" class="hr-tab" type="button">Giáo viên tạo phòng</button>
-      </div>
+  <div class="min-h-screen dot-grid-bg relative overflow-hidden flex flex-col justify-center items-center p-fib-21 lg:p-fib-34">
 
-      <form id="form-student" style="display: flex; flex-direction: column; gap: var(--hr-space-sm);">
-        <label>
-          <strong>Mã phòng học</strong>
-          <input id="join-code" class="hr-input" placeholder="Ví dụ: HUY402" maxlength="12" required style="text-transform: uppercase; font-weight: 800; letter-spacing: 2px;" />
-        </label>
-        <label>
-          <strong>Tên của bạn</strong>
-          <input id="join-name" class="hr-input" placeholder="Nhập họ tên học sinh..." maxlength="80" required />
-        </label>
-        <button class="hr-btn hr-btn--primary" type="submit" style="justify-content: center; padding: var(--hr-space-sm);">
-          Vào lớp thực hành ngay
-        </button>
-      </form>
+    <!-- Floating Decorative Code Symbols -->
+    <div class="pointer-events-none select-none hidden md:block" aria-hidden="true">
+      <span class="hr-float-slow absolute top-fib-34 left-[8%] font-code text-headline-md text-primary/30 rotate-[-12deg]">{ }</span>
+      <span class="hr-float-slow absolute bottom-fib-34 left-[12%] font-code text-title-lg text-run-cta/40 rotate-[8deg]">&lt;/&gt;</span>
+      <span class="hr-float-slow absolute top-[14%] right-[10%] font-code text-headline-md text-hint-cta/40 rotate-[14deg]">λ</span>
+      <span class="hr-float-slow absolute bottom-[12%] right-[8%] font-code text-title-lg text-primary/25 rotate-[-8deg]">def()</span>
+    </div>
 
-      <form id="form-teacher" style="display: none; flex-direction: column; gap: var(--hr-space-sm);">
-        <label>
-          <strong>Tên buổi học / Lớp</strong>
-          <input id="create-title" class="hr-input" placeholder="Ví dụ: Python Cơ bản — Buổi 1" required />
-        </label>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--hr-space-sm);">
-          <label>
-            <strong>Tên giáo viên</strong>
-            <input id="create-teacher" class="hr-input" value="Thầy Huy" required />
-          </label>
-          <label>
-            <strong>Ngôn ngữ mặc định</strong>
-            <select id="create-lang" class="hr-select">
-              <option value="python">Python 3 (Pyodide)</option>
-              <option value="cpp">C++ (Piston)</option>
-              <option value="javascript">JavaScript (Piston)</option>
-              <option value="java">Java (Piston)</option>
-            </select>
-          </label>
+    <!-- Centered Brand Bar -->
+    <header class="w-full max-w-[1120px] flex items-center justify-between mb-fib-21 relative z-10">
+      <div class="flex items-center gap-fib-13 min-w-0">
+        <img src="/assets/mascot-avatar.png" alt="Linh vật HuyRoom" class="w-10 h-10 rounded-md object-cover border border-outline-variant shadow-sm shrink-0" />
+        <div class="min-w-0">
+          <span class="font-headline text-title-lg text-on-surface tracking-tight">HuyRoom</span>
         </div>
-        <label style="display: flex; align-items: center; gap: var(--hr-space-xs); cursor: pointer;">
-          <input id="create-ai" type="checkbox" checked />
-          <span>Bật Trợ lý AI gợi ý sửa lỗi (Socratic — không lộ đáp án)</span>
-        </label>
-        <button class="hr-btn hr-btn--mint" type="submit" style="justify-content: center; padding: var(--hr-space-sm);">
-          Tạo phòng & Mở Dashboard Giáo viên
-        </button>
-      </form>
+      </div>
+      <span class="inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full shrink-0">
+        <span class="w-2 h-2 rounded-full bg-run-cta animate-pulse" aria-hidden="true"></span>
+        <span>Lớp học trực tuyến sẵn sàng</span>
+      </span>
+    </header>
 
-      <p id="status-msg" style="color: var(--hr-danger-soft); font-size: var(--hr-text-sm); font-weight: 700;"></p>
-    </section>
-  </main>
+    <!-- Main Golden Ratio Split Container (38.2% Left / 61.8% Right) -->
+    <main class="w-full max-w-[1120px] grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-21 items-stretch relative z-10">
+
+      <!-- Left Column (38.2%): Pastel Lilac-to-Mint Gradient Mascot Card -->
+      <section class="bg-gradient-to-br from-lilac-pastel via-surface to-mint-pastel border border-outline-variant rounded-lg p-fib-21 lg:p-fib-34 flex flex-col justify-between gap-fib-21 hr-shadow-card">
+        <div class="flex flex-col gap-fib-13">
+          <div class="bg-surface-container/80 border border-outline-variant rounded-lg p-fib-13 flex items-center justify-center overflow-hidden">
+            <img src="/assets/mascot-hero.png" alt="Linh vật mèo robot HuyRoom thân thiện" class="w-full max-w-[240px] aspect-square object-cover rounded-md" />
+          </div>
+          <h1 class="font-headline text-display-lg-mobile lg:text-[34px] lg:leading-[44px] text-on-surface text-balance">
+            Lập trình trực tiếp cùng thầy và trợ lý AI!
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty">
+            Vào phòng học chỉ trong vài giây. Chạy Python ngay trên trình duyệt, đồng bộ code 2 chiều với giáo viên và nhận gợi ý tư duy khi gặp lỗi.
+          </p>
+        </div>
+
+        <!-- 3 Mini Feature Pills -->
+        <div class="flex flex-wrap gap-fib-8">
+          <span class="inline-flex items-center gap-fib-5 bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm px-fib-13 py-fib-5 rounded-full">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">sync</span>
+            Đồng bộ thời gian thực
+          </span>
+          <span class="inline-flex items-center gap-fib-5 bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm px-fib-13 py-fib-5 rounded-full">
+            <span class="material-symbols-outlined text-[16px] text-run-cta" aria-hidden="true">bolt</span>
+            Biên dịch tức thì
+          </span>
+          <span class="inline-flex items-center gap-fib-5 bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm px-fib-13 py-fib-5 rounded-full">
+            <span class="material-symbols-outlined text-[16px] text-hint-cta" aria-hidden="true">lightbulb</span>
+            Gợi ý AI thông minh
+          </span>
+        </div>
+      </section>
+
+      <!-- Right Column (61.8%): Clean White Join / Create Card -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 lg:p-fib-34 flex flex-col justify-between gap-fib-21 hr-shadow-card">
+
+        <!-- Pill Tab Switcher -->
+        <div class="flex flex-col gap-fib-21">
+          <div role="tablist" aria-label="Chế độ tham gia lớp học" class="grid grid-cols-2 gap-fib-5 bg-surface-container-low p-fib-5 rounded-full border border-outline-variant">
+            <button role="tab" id="tab-student" type="button" aria-selected="true" aria-controls="panel-student" class="bg-surface-container text-on-surface shadow-sm font-headline text-body-lg py-fib-13 px-fib-13 rounded-full transition-colors duration-state-change ease-state-change">
+              Học sinh vào phòng
+            </button>
+            <button role="tab" id="tab-teacher" type="button" aria-selected="false" aria-controls="panel-teacher" class="text-on-surface-variant hover:text-on-surface font-headline text-body-lg py-fib-13 px-fib-13 rounded-full transition-colors duration-state-change ease-state-change">
+              Giáo viên tạo phòng
+            </button>
+          </div>
+
+          <!-- Student Join Room Panel -->
+          <div role="tabpanel" id="panel-student" aria-labelledby="tab-student" class="flex flex-col gap-fib-21">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface mb-fib-5">Sẵn sàng viết code chưa?</h2>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Nhập mã phòng 6 ký tự từ giáo viên và tên của bạn để mở không gian thực hành ngay.
+              </p>
+            </div>
+
+            <form id="form-student" class="flex flex-col gap-fib-21">
+              <label class="flex flex-col gap-fib-8">
+                <span class="font-headline text-label-sm text-on-surface">Mã phòng học</span>
+                <input id="join-code" type="text" maxlength="12" placeholder="Ví dụ: HUY402" autocomplete="off" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-21 py-fib-13 font-code text-headline-md uppercase tracking-widest text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container transition-colors duration-state-change" required />
+              </label>
+
+              <label class="flex flex-col gap-fib-8">
+                <span class="font-headline text-label-sm text-on-surface">Họ và tên của bạn</span>
+                <input id="join-name" type="text" maxlength="80" placeholder="Ví dụ: Minh Anh" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-21 py-fib-13 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container transition-colors duration-state-change" required />
+              </label>
+
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-fib-8 bg-primary hover:bg-primary-hover text-on-primary font-headline text-body-lg px-fib-21 py-fib-13 rounded-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99]">
+                <span>Vào lớp thực hành</span>
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Teacher Create Room Panel -->
+          <div role="tabpanel" id="panel-teacher" aria-labelledby="tab-teacher" hidden class="flex flex-col gap-fib-21">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface mb-fib-5">Mở buổi học lập trình mới</h2>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Tạo phòng học để theo dõi từng dòng code của học sinh theo thời gian thực và sửa bài trực tiếp.
+              </p>
+            </div>
+
+            <form id="form-teacher" class="flex flex-col gap-fib-21">
+              <label class="flex flex-col gap-fib-8">
+                <span class="font-headline text-label-sm text-on-surface">Tên buổi học / Lớp</span>
+                <input id="create-title" type="text" maxlength="160" placeholder="Ví dụ: Python Cơ bản — Buổi 3" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-21 py-fib-13 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container transition-colors duration-state-change" required />
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-fib-13">
+                <label class="flex flex-col gap-fib-8">
+                  <span class="font-headline text-label-sm text-on-surface">Tên giáo viên</span>
+                  <input id="create-teacher" type="text" maxlength="80" value="Thầy Huy" placeholder="Ví dụ: Thầy Huy" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-13 py-fib-13 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container transition-colors duration-state-change" required />
+                </label>
+
+                <label class="flex flex-col gap-fib-8">
+                  <span class="font-headline text-label-sm text-on-surface">Ngôn ngữ mặc định</span>
+                  <select id="create-lang" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-13 py-fib-13 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <option value="python" selected>Python 3 (Pyodide)</option>
+                    <option value="cpp">C++ (Piston)</option>
+                    <option value="javascript">JavaScript (Piston)</option>
+                    <option value="java">Java (Piston)</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="bg-peach-pastel border border-outline-variant rounded-md px-fib-13 py-fib-13 flex items-center justify-between gap-fib-13 cursor-pointer">
+                <div class="flex items-center gap-fib-8">
+                  <span class="material-symbols-outlined text-[20px] text-hint-cta" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+                  <div>
+                    <span class="block font-headline text-label-sm text-on-peach-pastel">Bật Trợ lý AI Gợi ý (Socratic)</span>
+                    <span class="block font-body text-label-sm text-on-surface-variant">Gợi mở tư duy sửa lỗi, không tiết lộ đáp án hoàn chỉnh</span>
+                  </div>
+                </div>
+                <input id="create-ai" type="checkbox" checked class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/30 cursor-pointer" />
+              </label>
+
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-fib-8 bg-primary hover:bg-primary-hover text-on-primary font-headline text-body-lg px-fib-21 py-fib-13 rounded-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99]">
+                <span>Tạo phòng &amp; Mở Dashboard Giáo viên</span>
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">rocket_launch</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Status / Error Message -->
+          <div id="status-msg" role="alert" aria-live="polite" hidden class="bg-error-container border border-error text-on-error-container rounded-md px-fib-13 py-fib-8 font-headline text-label-sm"></div>
+        </div>
+
+        <!-- Gentle Reassurance Footer -->
+        <div class="pt-fib-13 border-t border-outline-variant flex items-center justify-between gap-fib-13 flex-wrap">
+          <div class="flex items-center gap-fib-8 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[18px] text-run-cta" aria-hidden="true">verified_user</span>
+            <span class="font-body text-label-sm">Không cần tài khoản • Chạy an toàn ngay trên trình duyệt</span>
+          </div>
+          <span class="font-code text-label-sm text-on-surface-variant">HuyRoom • Pyodide &amp; Piston</span>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
 
   <script type="module">
     import { APP_CONFIG } from "/js/config.js";
 
     const tabStudent = document.getElementById("tab-student");
     const tabTeacher = document.getElementById("tab-teacher");
+    const panelStudent = document.getElementById("panel-student");
+    const panelTeacher = document.getElementById("panel-teacher");
     const formStudent = document.getElementById("form-student");
     const formTeacher = document.getElementById("form-teacher");
+    const joinCodeInput = document.getElementById("join-code");
     const statusMsg = document.getElementById("status-msg");
 
+    function showError(message) {
+      if (!message) {
+        statusMsg.textContent = "";
+        statusMsg.hidden = true;
+        return;
+      }
+      statusMsg.textContent = message;
+      statusMsg.hidden = false;
+    }
+
+    function switchTab(role) {
+      const isStudent = role === "student";
+      tabStudent.setAttribute("aria-selected", String(isStudent));
+      tabTeacher.setAttribute("aria-selected", String(!isStudent));
+
+      if (isStudent) {
+        tabStudent.classList.add("bg-surface-container", "text-on-surface", "shadow-sm");
+        tabStudent.classList.remove("text-on-surface-variant");
+        tabTeacher.classList.remove("bg-surface-container", "text-on-surface", "shadow-sm");
+        tabTeacher.classList.add("text-on-surface-variant");
+      } else {
+        tabTeacher.classList.add("bg-surface-container", "text-on-surface", "shadow-sm");
+        tabTeacher.classList.remove("text-on-surface-variant");
+        tabStudent.classList.remove("bg-surface-container", "text-on-surface", "shadow-sm");
+        tabStudent.classList.add("text-on-surface-variant");
+      }
+
+      panelStudent.hidden = !isStudent;
+      panelTeacher.hidden = isStudent;
+      showError("");
+    }
+
     const urlRoom = new URLSearchParams(window.location.search).get("room");
-    if (urlRoom) document.getElementById("join-code").value = urlRoom.toUpperCase();
+    if (urlRoom) {
+      joinCodeInput.value = urlRoom.trim().toUpperCase();
+    }
 
-    tabStudent.onclick = () => {
-      tabStudent.classList.add("hr-tab--active");
-      tabTeacher.classList.remove("hr-tab--active");
-      formStudent.style.display = "flex";
-      formTeacher.style.display = "none";
-      statusMsg.textContent = "";
-    };
+    joinCodeInput.addEventListener("input", () => {
+      joinCodeInput.value = joinCodeInput.value.toUpperCase();
+    });
 
-    tabTeacher.onclick = () => {
-      tabTeacher.classList.add("hr-tab--active");
-      tabStudent.classList.remove("hr-tab--active");
-      formTeacher.style.display = "flex";
-      formStudent.style.display = "none";
-      statusMsg.textContent = "";
-    };
+    tabStudent.addEventListener("click", () => switchTab("student"));
+    tabTeacher.addEventListener("click", () => switchTab("teacher"));
 
-    formStudent.onsubmit = async (e) => {
+    formStudent.addEventListener("submit", async (e) => {
       e.preventDefault();
-      statusMsg.textContent = "";
-      const code = document.getElementById("join-code").value.trim().toUpperCase();
+      showError("");
+      const code = joinCodeInput.value.trim().toUpperCase();
       const displayName = document.getElementById("join-name").value.trim();
+      if (!code || !displayName) {
+        showError("Vui lòng nhập đầy đủ mã phòng và tên của bạn.");
+        return;
+      }
       try {
         const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(code)}/join`, {
           method: "POST",
@@ -111,17 +330,17 @@
           body: JSON.stringify({ display_name: displayName }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Không thể vào phòng.");
+        if (!res.ok) throw new Error(data.detail || "Không thể vào phòng. Hãy kiểm tra lại mã phòng nhé.");
         sessionStorage.setItem("huyroom_student", JSON.stringify(data));
         window.location.href = `/workspace.html?room=${encodeURIComponent(data.room_code)}`;
       } catch (err) {
-        statusMsg.textContent = err.message;
+        showError(err.message);
       }
-    };
+    });
 
-    formTeacher.onsubmit = async (e) => {
+    formTeacher.addEventListener("submit", async (e) => {
       e.preventDefault();
-      statusMsg.textContent = "";
+      showError("");
       try {
         const res = await fetch(`${APP_CONFIG.apiBase}/rooms`, {
           method: "POST",
@@ -134,13 +353,13 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Lỗi tạo phòng.");
+        if (!res.ok) throw new Error(data.detail || "Không thể tạo phòng lúc này.");
         sessionStorage.setItem(`huyroom_teacher_${data.room_code}`, JSON.stringify(data));
         window.location.href = `/teacher.html?room=${encodeURIComponent(data.room_code)}`;
       } catch (err) {
-        statusMsg.textContent = err.message;
+        showError(err.message);
       }
-    };
+    });
   </script>
 </body>
 </html>

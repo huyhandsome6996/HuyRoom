@@ -22,9 +22,11 @@ export class SyncedMonacoEditor {
     this.initialValue = initialValue;
     this.onLocalChange = onLocalChange || (() => {});
     this.editor = null;
+    this.fallbackTextarea = null;
     this.isApplyingRemoteChange = false;
     this.debounceTimer = null;
     this.decorations = [];
+    this.resizeObserver = null;
   }
 
   async init() {
@@ -38,10 +40,20 @@ export class SyncedMonacoEditor {
         minimap: { enabled: false },
         fontSize: 14,
         fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
+        lineHeight: 22,
         roundedSelection: true,
         scrollBeyondLastLine: false,
         padding: { top: 13, bottom: 13 },
       });
+
+      if (typeof ResizeObserver !== "undefined") {
+        this.resizeObserver = new ResizeObserver(() => {
+          if (this.editor) {
+            this.editor.layout();
+          }
+        });
+        this.resizeObserver.observe(this.container);
+      }
 
       this.editor.onDidChangeModelContent(() => {
         if (this.isApplyingRemoteChange) return;
@@ -57,8 +69,7 @@ export class SyncedMonacoEditor {
     } catch {
       // Graceful fallback textarea if CDN is offline
       const ta = document.createElement("textarea");
-      ta.className = "hr-textarea hr-mono";
-      ta.style.height = "100%";
+      ta.className = "hr-editor-fallback";
       ta.value = this.initialValue;
       ta.addEventListener("input", () => {
         if (this.isApplyingRemoteChange) return;
@@ -77,20 +88,32 @@ export class SyncedMonacoEditor {
     return this.fallbackTextarea ? this.fallbackTextarea.value : "";
   }
 
+  getCursorLine() {
+    if (this.editor) {
+      const pos = this.editor.getPosition();
+      return pos ? pos.lineNumber : 1;
+    }
+    return 1;
+  }
+
   applyRemoteValue(newCode, highlightLine = null) {
     this.isApplyingRemoteChange = true;
     try {
       if (this.editor) {
-        const pos = this.editor.getPosition();
-        this.editor.setValue(newCode);
-        if (pos) this.editor.setPosition(pos);
+        const currentValue = this.editor.getValue();
+        if (currentValue !== newCode) {
+          const pos = this.editor.getPosition();
+          this.editor.setValue(newCode);
+          if (pos) this.editor.setPosition(pos);
+        }
         if (highlightLine && window.monaco) {
           this.decorations = this.editor.deltaDecorations(this.decorations, [
             {
               range: new window.monaco.Range(highlightLine, 1, highlightLine, 1),
-              options: { isWholeLine: true, inlineClassName: "hr-remote-highlight" },
+              options: { isWholeLine: true, className: "hr-remote-highlight" },
             },
           ]);
+          this.editor.revealLineInCenter(highlightLine);
         }
       } else if (this.fallbackTextarea) {
         this.fallbackTextarea.value = newCode;
@@ -104,6 +127,18 @@ export class SyncedMonacoEditor {
     this.language = lang;
     if (this.editor && window.monaco) {
       window.monaco.editor.setModelLanguage(this.editor.getModel(), lang);
+    }
+  }
+
+  dispose() {
+    window.clearTimeout(this.debounceTimer);
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
+    if (this.editor) {
+      this.editor.dispose();
+      this.editor = null;
     }
   }
 }

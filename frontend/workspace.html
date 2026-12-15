@@ -3,80 +3,257 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HuyRoom — Không gian Thực hành</title>
+  <title>HuyRoom — Không gian Thực hành Học sinh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F8FAFF',
+            'on-surface': '#232946',
+            'on-surface-variant': '#64708A',
+            'surface-container': '#FFFFFF',
+            'surface-container-low': '#F4F6FC',
+            'outline': '#64708A',
+            'outline-variant': '#E3E8F7',
+            'primary': '#5B6CFF',
+            'on-primary': '#FFFFFF',
+            'primary-hover': '#4657EE',
+            'run-cta': '#1FB88A',
+            'on-run-cta': '#232946',
+            'hint-cta': '#FF9F43',
+            'on-hint-cta': '#232946',
+            'error': '#FF6B7A',
+            'on-error': '#232946',
+            'error-container': '#FFF0F2',
+            'on-error-container': '#8C1D2B',
+            'mint-pastel': '#E8F8F2',
+            'on-mint-pastel': '#14533E',
+            'peach-pastel': '#FFF1E6',
+            'on-peach-pastel': '#232946',
+            'lilac-pastel': '#F1EDFF',
+            'on-lilac-pastel': '#232946',
+            'terminal-surface': '#1E243D',
+            'on-terminal-surface': '#F8FAFF',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '13px',
+            'md': '13px',
+            'lg': '21px',
+            'full': '999px',
+          },
+          spacing: {
+            'fib-5': '5px',
+            'fib-8': '8px',
+            'fib-13': '13px',
+            'fib-21': '21px',
+            'fib-34': '34px',
+            'nav-height': '55px',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Nunito"', 'sans-serif'],
+            'code': ['"JetBrains Mono"', 'monospace'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg': ['41.9px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+            'headline-md': ['25.9px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '800' }],
+            'title-lg': ['20.4px', { lineHeight: '28px', fontWeight: '700' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-md': ['16px', { lineHeight: '26px', fontWeight: '500' }],
+            'code': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+            'label-sm': ['12.6px', { lineHeight: '18px', fontWeight: '700' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '240ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/main.css" />
 </head>
-<body>
-  <header class="hr-topbar">
-    <div class="hr-brand">
-      <span>🐱‍💻 HuyRoom</span>
-      <span id="room-badge" class="hr-badge">Phòng: ---</span>
-      <span id="sync-badge" class="hr-badge hr-badge--mint">Đang kết nối...</span>
-    </div>
-    <div style="display: flex; align-items: center; gap: var(--hr-space-xs);">
-      <span id="teacher-editing-pill" class="hr-badge hr-badge--peach" style="display: none;">Giáo viên đang sửa trực tiếp</span>
-      <span id="student-name-badge" class="hr-badge">Học sinh</span>
-    </div>
-  </header>
+<body class="bg-surface text-on-surface font-body antialiased">
 
-  <main class="hr-golden-split">
-    <!-- Left Column: 38.2% (Problem 61.8% + AI Buddy 38.2%) -->
-    <section class="hr-golden-vertical">
-      <article class="hr-card">
-        <div class="hr-card__header">
-          <h2 id="assignment-title" class="hr-card__title">Đề bài thực hành</h2>
-          <span id="lang-pill" class="hr-badge">python</span>
-        </div>
-        <div id="assignment-body" class="hr-scroll" style="white-space: pre-wrap;">
-          Chờ giáo viên gửi đề bài xuống lớp... Bạn có thể viết thử code ở khung bên phải ngay bây giờ!
-        </div>
-      </article>
+  <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
-      <article class="hr-card" style="background: var(--hr-bg-pastel-peach);">
-        <div class="hr-card__header">
-          <h2 class="hr-card__title">🤖 Trợ lý AI Gợi ý</h2>
-          <button id="btn-ai-hint" class="hr-btn hr-btn--amber" type="button">Gợi ý sửa lỗi</button>
-        </div>
-        <div id="ai-hint-box" class="hr-scroll" style="font-size: var(--hr-text-sm); white-space: pre-wrap;">
-          Gặp lỗi cú pháp hoặc sai logic? Bấm "Gợi ý sửa lỗi" để AI chỉ hướng khắc phục (không lộ đáp án).
-        </div>
-      </article>
-    </section>
+    <!-- Top Navigation Bar (55px height) -->
+    <header class="min-h-nav-height bg-surface-container border-b border-outline-variant px-fib-21 py-fib-8 flex flex-wrap items-center justify-between gap-fib-13 sticky top-0 z-20 shrink-0">
+      <div class="flex items-center gap-fib-13 flex-wrap">
+        <a href="/index.html" class="flex items-center gap-fib-8">
+          <img src="/assets/mascot-avatar.png" alt="Linh vật HuyRoom" class="w-8 h-8 rounded-sm object-cover border border-outline-variant" />
+          <span class="font-headline text-title-lg text-on-surface">HuyRoom</span>
+        </a>
 
-    <!-- Right Column: 61.8% (Monaco Editor 61.8% + Console 38.2%) -->
-    <section class="hr-golden-vertical">
-      <article class="hr-card">
-        <div class="hr-card__header">
-          <div style="display: flex; align-items: center; gap: var(--hr-space-xs);">
-            <h2 class="hr-card__title">Trình soạn thảo Code</h2>
-            <select id="lang-select" class="hr-select" style="width: auto; padding: 5px 10px;">
-              <option value="python">Python</option>
-              <option value="cpp">C++</option>
-              <option value="javascript">JavaScript</option>
-              <option value="java">Java</option>
-            </select>
+        <span id="room-badge" class="bg-surface-container-low border border-outline-variant text-on-surface font-headline text-label-sm px-fib-13 py-fib-5 rounded-full">
+          Phòng: ---
+        </span>
+
+        <!-- Live Connection Badge -->
+        <span role="status" class="inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-run-cta animate-pulse" aria-hidden="true"></span>
+          <span id="sync-badge">Đang kết nối...</span>
+        </span>
+
+        <!-- Teacher Direct Editing Indicator -->
+        <span id="teacher-editing-pill" hidden class="inline-flex items-center gap-fib-8 bg-lilac-pastel text-on-lilac-pastel border border-primary/30 font-label text-label-sm px-fib-13 py-fib-5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-primary animate-pulse" aria-hidden="true"></span>
+          <span>Giáo viên đang sửa trực tiếp</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-fib-13 flex-wrap">
+        <span id="student-name-badge" class="inline-flex items-center gap-fib-5 bg-lilac-pastel text-on-lilac-pastel font-headline text-label-sm px-fib-13 py-fib-5 rounded-full">
+          Học sinh
+        </span>
+
+        <!-- Raise Hand Button -->
+        <button id="btn-raise-hand" type="button" class="inline-flex items-center justify-center gap-fib-8 bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-8 rounded-full transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">front_hand</span>
+          <span id="raise-hand-label">Giơ tay</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Horizontal Golden Ratio Split (38.2% Left / 61.8% Right) -->
+    <main class="flex-1 min-h-0 p-fib-13 lg:p-fib-21 grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 items-stretch">
+
+      <!-- Left Column (38.2%): Vertical Golden Ratio Split (61.8% Problem / 38.2% AI Hint Buddy) -->
+      <div class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+
+        <!-- Top Area (61.8%): Problem Statement Card -->
+        <section class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
+          <div class="flex items-center justify-between gap-fib-8 flex-wrap shrink-0">
+            <span class="bg-lilac-pastel text-on-lilac-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full">
+              Đề bài thực hành
+            </span>
+            <span id="lang-pill" class="bg-mint-pastel text-on-mint-pastel font-code text-label-sm px-fib-13 py-fib-5 rounded-full">
+              python
+            </span>
           </div>
-          <div style="display: flex; gap: var(--hr-space-xs);">
-            <button id="btn-reset" class="hr-btn hr-btn--ghost" type="button">Nạp code mẫu</button>
-            <button id="btn-run" class="hr-btn hr-btn--mint" type="button">▶ Chạy code</button>
-          </div>
-        </div>
-        <div id="editor-container" class="hr-editor-mount"></div>
-      </article>
 
-      <article class="hr-card">
-        <div class="hr-card__header">
-          <h2 class="hr-card__title">Input & Kết quả chạy (Output)</h2>
-          <span id="run-meta" class="hr-badge">Sẵn sàng</span>
-        </div>
-        <div class="hr-console-split">
-          <textarea id="stdin-input" class="hr-textarea hr-mono" placeholder="Nhập dữ liệu đầu vào (stdin) nếu chương trình dùng input()..."></textarea>
-          <pre id="output-box" class="hr-output-box"></pre>
-        </div>
-      </article>
-    </section>
-  </main>
+          <h1 id="assignment-title" class="font-headline text-headline-md text-on-surface shrink-0">
+            Chờ đề bài từ giáo viên
+          </h1>
+
+          <div id="assignment-body" class="hr-scroll flex-1 font-body text-body-md text-on-surface whitespace-pre-wrap leading-[1.618] pr-fib-5">
+            Chờ giáo viên gửi đề bài xuống lớp... Trong lúc chờ đợi, bạn có thể viết thử code ở khung bên phải và bấm "Chạy code" ngay nhé!
+          </div>
+        </section>
+
+        <!-- Bottom Area (38.2%): AI Hint Buddy Card in Warm Peach (#FFF1E6) -->
+        <section class="bg-peach-pastel border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
+          <div class="flex items-center justify-between gap-fib-13 flex-wrap shrink-0">
+            <div class="flex items-center gap-fib-13">
+              <img src="/assets/mascot-avatar.png" alt="Trợ lý AI Gợi ý" class="w-10 h-10 rounded-full object-cover border-2 border-surface-container shadow-sm shrink-0" />
+              <div>
+                <h2 class="font-headline text-title-lg text-on-peach-pastel">Trợ lý AI Gợi ý</h2>
+                <p class="font-body text-label-sm text-on-surface-variant">Gợi mở tư duy • Không lộ đáp án</p>
+              </div>
+            </div>
+
+            <button id="btn-ai-hint" type="button" class="inline-flex items-center justify-center gap-fib-8 bg-hint-cta text-on-hint-cta font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-transform duration-state-change ease-state-change hover:brightness-95 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+              <span>Gợi ý sửa lỗi — Không lộ đáp án!</span>
+            </button>
+          </div>
+
+          <!-- 3-Step Socratic Hint Bubble -->
+          <div id="ai-hint-box" class="hr-scroll flex-1 bg-surface-container border border-outline-variant rounded-md p-fib-13 font-body text-label-sm text-on-surface whitespace-pre-wrap leading-[1.618]">
+            Gặp lỗi cú pháp hoặc kết quả chưa đúng ý? Bấm nút "Gợi ý sửa lỗi" để trợ lý AI chỉ ra vị trí cần kiểm tra, giải thích nguyên nhân và đặt câu hỏi gợi mở cho bạn nhé!
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column (61.8%): Vertical Golden Ratio Split (61.8% Monaco Editor / 38.2% Stdin & Output) -->
+      <div class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+
+        <!-- Top Area (61.8%): Monaco Code Editor Panel -->
+        <section class="bg-surface-container border border-outline-variant rounded-lg flex flex-col overflow-hidden hr-shadow-card min-w-0 min-h-0">
+          <!-- Editor Toolbar -->
+          <div class="px-fib-21 py-fib-13 border-b border-outline-variant bg-surface-container flex flex-wrap items-center justify-between gap-fib-13 shrink-0">
+            <div class="flex items-center gap-fib-13 flex-wrap">
+              <div class="flex items-center gap-fib-8">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">code</span>
+                <span id="editor-filename" class="font-headline text-title-lg text-on-surface">main.py</span>
+              </div>
+
+              <label class="sr-only" for="lang-select">Chọn ngôn ngữ lập trình</label>
+              <select id="lang-select" class="bg-surface-container-low border border-outline-variant rounded-full px-fib-13 py-fib-5 font-headline text-label-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+                <option value="python">Python 3 (Pyodide)</option>
+                <option value="cpp">C++ (Piston)</option>
+                <option value="javascript">JavaScript (Piston)</option>
+                <option value="java">Java (Piston)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-fib-8">
+              <button id="btn-reset" type="button" class="inline-flex items-center gap-fib-5 bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+                <span>Nạp code mẫu</span>
+              </button>
+
+              <button id="btn-run" type="button" class="inline-flex items-center justify-center gap-fib-8 bg-run-cta text-on-run-cta font-headline text-body-lg px-fib-21 py-fib-8 rounded-md transition-transform duration-state-change ease-state-change hover:brightness-95 active:scale-[0.98] disabled:opacity-60">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                <span>Chạy code</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Real Monaco Editor Mount Point -->
+          <div id="editor-container" class="hr-editor-mount"></div>
+        </section>
+
+        <!-- Bottom Area (38.2%): Console & Stdin Split Horizontally (38.2% Stdin / 61.8% Output & Errors) -->
+        <section class="grid grid-cols-1 md:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+
+          <!-- Input (stdin) -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-fib-13 flex flex-col gap-fib-8 hr-shadow-card min-h-0">
+            <label for="stdin-input" class="font-headline text-label-sm text-on-surface flex items-center gap-fib-5 shrink-0">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">input</span>
+              <span>Input (stdin)</span>
+            </label>
+            <textarea id="stdin-input" placeholder="Nhập dữ liệu đầu vào nếu chương trình dùng input()..." class="flex-1 w-full min-h-[100px] bg-surface-container-low border border-outline-variant rounded-sm p-fib-13 font-code text-code text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"></textarea>
+          </div>
+
+          <!-- Output & Errors Terminal -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-fib-13 flex flex-col gap-fib-8 hr-shadow-card min-h-0 overflow-hidden">
+            <div class="flex items-center justify-between gap-fib-8 flex-wrap shrink-0">
+              <span class="font-headline text-label-sm text-on-surface flex items-center gap-fib-5">
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">terminal</span>
+                <span>Kết quả chạy &amp; Thông báo lỗi</span>
+              </span>
+              <span id="run-meta" class="bg-mint-pastel text-on-mint-pastel font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums">
+                Sẵn sàng
+              </span>
+            </div>
+
+            <pre id="output-box" class="hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[100px]">Bấm "Chạy code" để xem kết quả thực thi tại đây...</pre>
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+  </div>
 
   <script type="module">
     import { APP_CONFIG } from "/js/config.js";
@@ -85,30 +262,114 @@
     import { HybridCodeRunner } from "/js/compiler/runner.js";
 
     const rawSession = sessionStorage.getItem("huyroom_student");
-    if (!rawSession) window.location.href = "/index.html";
+    if (!rawSession) {
+      window.location.href = "/index.html";
+      throw new Error("Missing student session");
+    }
     const session = JSON.parse(rawSession);
+
+    const FILE_NAMES = {
+      python: "main.py",
+      cpp: "main.cpp",
+      javascript: "main.js",
+      java: "Main.java",
+    };
 
     let revision = session.snapshot?.revision || 0;
     let starterCode = session.current_assignment?.starter_code || "";
     let lastStderr = "";
+    let handRaised = false;
+    let teacherPillTimer = null;
 
-    document.getElementById("room-badge").textContent = `Phòng: ${session.room_code}`;
-    document.getElementById("student-name-badge").textContent = session.display_name;
-
+    const roomBadge = document.getElementById("room-badge");
+    const syncBadge = document.getElementById("sync-badge");
+    const syncDot = document.getElementById("sync-dot");
+    const teacherEditingPill = document.getElementById("teacher-editing-pill");
+    const studentNameBadge = document.getElementById("student-name-badge");
+    const assignmentTitle = document.getElementById("assignment-title");
+    const assignmentBody = document.getElementById("assignment-body");
+    const langPill = document.getElementById("lang-pill");
     const langSelect = document.getElementById("lang-select");
-    langSelect.value = session.room?.default_language || "python";
-    document.getElementById("lang-pill").textContent = langSelect.value;
-
+    const editorFilename = document.getElementById("editor-filename");
     const btnAiHint = document.getElementById("btn-ai-hint");
-    btnAiHint.disabled = !session.room?.ai_enabled;
+    const aiHintBox = document.getElementById("ai-hint-box");
+    const btnRun = document.getElementById("btn-run");
+    const runMeta = document.getElementById("run-meta");
+    const outputBox = document.getElementById("output-box");
+    const btnRaiseHand = document.getElementById("btn-raise-hand");
+    const raiseHandLabel = document.getElementById("raise-hand-label");
+
+    const roomTitlePrefix = session.room?.title ? `${session.room.title} • ` : "";
+    roomBadge.textContent = `${roomTitlePrefix}Phòng: ${session.room_code}`;
+    studentNameBadge.textContent = session.display_name;
+
+    const initialLang = session.snapshot?.language || session.room?.default_language || "python";
+    langSelect.value = initialLang;
+    langPill.textContent = initialLang;
+    editorFilename.textContent = FILE_NAMES[initialLang] || "main.py";
+
+    function setAiEnabled(enabled) {
+      btnAiHint.disabled = !enabled;
+      if (!enabled) {
+        aiHintBox.textContent = "Giáo viên đã tạm tắt trợ lý AI trong buổi học này. Hãy thử tự kiểm tra hoặc giơ tay nhờ thầy hỗ trợ nhé!";
+      }
+    }
+    setAiEnabled(Boolean(session.room?.ai_enabled));
 
     function renderAssignment(assignment) {
       if (!assignment) return;
-      document.getElementById("assignment-title").textContent = assignment.title;
-      document.getElementById("assignment-body").textContent = assignment.prompt_markdown;
+      assignmentTitle.textContent = assignment.title;
+      assignmentBody.textContent = assignment.prompt_markdown;
       starterCode = assignment.starter_code || "";
+      if (assignment.language && FILE_NAMES[assignment.language]) {
+        langSelect.value = assignment.language;
+        langPill.textContent = assignment.language;
+        editorFilename.textContent = FILE_NAMES[assignment.language];
+        editor.setLanguage(assignment.language);
+      }
     }
-    renderAssignment(session.current_assignment);
+
+    function renderSocraticHint(text) {
+      aiHintBox.textContent = "";
+      const lines = String(text || "").split("\n").filter((l) => l.trim().length > 0);
+      const stepLabels = ["1. Vị trí cần xem", "2. Nguyên nhân", "3. Câu hỏi gợi mở"];
+      const matchedSteps = lines.some((l) => /^[1-3]\./.test(l.trim()));
+
+      if (!matchedSteps) {
+        aiHintBox.textContent = text;
+        return;
+      }
+
+      const list = document.createElement("div");
+      list.className = "flex flex-col gap-fib-8";
+      lines.forEach((rawLine, idx) => {
+        const clean = rawLine.replace(/\*\*/g, "").trim();
+        const row = document.createElement("div");
+        row.className = "flex items-start gap-fib-8";
+
+        const badge = document.createElement("span");
+        badge.className = idx === 2
+          ? "bg-lilac-pastel text-on-lilac-pastel font-headline text-label-sm px-fib-8 py-fib-5 rounded-full shrink-0"
+          : "bg-peach-pastel text-on-peach-pastel font-headline text-label-sm px-fib-8 py-fib-5 rounded-full shrink-0";
+
+        const colonIdx = clean.indexOf(":");
+        if (colonIdx > 0 && colonIdx < 32) {
+          badge.textContent = clean.slice(0, colonIdx).trim();
+          const body = document.createElement("p");
+          body.className = "font-body text-label-sm text-on-surface";
+          body.textContent = clean.slice(colonIdx + 1).trim();
+          row.append(badge, body);
+        } else {
+          badge.textContent = stepLabels[idx] || `Gợi ý ${idx + 1}`;
+          const body = document.createElement("p");
+          body.className = "font-body text-label-sm text-on-surface";
+          body.textContent = clean;
+          row.append(badge, body);
+        }
+        list.appendChild(row);
+      });
+      aiHintBox.appendChild(list);
+    }
 
     const wsClient = new HuyRoomSocketClient({
       url: APP_CONFIG.getWsUrl(session.room_code, {
@@ -117,16 +378,25 @@
         token: session.session_token,
       }),
       onStatusChange: (status) => {
-        const badge = document.getElementById("sync-badge");
-        badge.textContent = status === "connected" ? "Đã đồng bộ với Giáo viên" : "Đang kết nối lại...";
+        if (status === "connected") {
+          syncBadge.textContent = "Đã đồng bộ với Giáo viên";
+          syncDot.classList.remove("bg-hint-cta");
+          syncDot.classList.add("bg-run-cta");
+        } else {
+          syncBadge.textContent = "Đang kết nối lại...";
+          syncDot.classList.remove("bg-run-cta");
+          syncDot.classList.add("bg-hint-cta");
+        }
       },
       onMessage: (msg) => {
         if (msg.type === "code_sync_from_teacher") {
           revision = msg.revision || revision + 1;
           editor.applyRemoteValue(msg.content || "", msg.highlight_line || null);
-          const pill = document.getElementById("teacher-editing-pill");
-          pill.style.display = "inline-flex";
-          window.setTimeout(() => { pill.style.display = "none"; }, 3000);
+          teacherEditingPill.hidden = false;
+          window.clearTimeout(teacherPillTimer);
+          teacherPillTimer = window.setTimeout(() => {
+            teacherEditingPill.hidden = true;
+          }, 3500);
         } else if (msg.type === "assignment_published") {
           renderAssignment(msg.assignment);
           if (msg.push_starter_to_students && msg.assignment?.starter_code) {
@@ -134,9 +404,12 @@
             editor.applyRemoteValue(msg.assignment.starter_code);
           }
         } else if (msg.type === "room_settings_updated") {
-          btnAiHint.disabled = !msg.ai_enabled;
-          if (!msg.ai_enabled) {
-            document.getElementById("ai-hint-box").textContent = "Giáo viên đã tạm tắt trợ lý AI.";
+          setAiEnabled(Boolean(msg.ai_enabled));
+          if (msg.default_language && FILE_NAMES[msg.default_language]) {
+            langSelect.value = msg.default_language;
+            langPill.textContent = msg.default_language;
+            editorFilename.textContent = FILE_NAMES[msg.default_language];
+            editor.setLanguage(msg.default_language);
           }
         }
       },
@@ -145,7 +418,7 @@
     const editor = new SyncedMonacoEditor({
       container: document.getElementById("editor-container"),
       language: langSelect.value,
-      initialValue: session.snapshot?.content || starterCode || 'print("Xin chao HuyRoom!")\n',
+      initialValue: session.snapshot?.content || starterCode || 'print("Xin chào HuyRoom!")\n',
       onLocalChange: ({ content, cursor }) => {
         revision += 1;
         wsClient.send({
@@ -159,50 +432,90 @@
     });
 
     await editor.init();
+    renderAssignment(session.current_assignment);
     wsClient.connect();
 
-    langSelect.onchange = () => {
-      document.getElementById("lang-pill").textContent = langSelect.value;
-      editor.setLanguage(langSelect.value);
-    };
+    langSelect.addEventListener("change", () => {
+      const lang = langSelect.value;
+      langPill.textContent = lang;
+      editorFilename.textContent = FILE_NAMES[lang] || "main.py";
+      editor.setLanguage(lang);
+    });
 
-    document.getElementById("btn-reset").onclick = () => {
+    btnRaiseHand.addEventListener("click", () => {
+      handRaised = !handRaised;
+      if (handRaised) {
+        btnRaiseHand.classList.remove("bg-surface-container-low", "text-on-surface");
+        btnRaiseHand.classList.add("bg-hint-cta", "text-on-hint-cta");
+        raiseHandLabel.textContent = "Đã giơ tay";
+      } else {
+        btnRaiseHand.classList.add("bg-surface-container-low", "text-on-surface");
+        btnRaiseHand.classList.remove("bg-hint-cta", "text-on-hint-cta");
+        raiseHandLabel.textContent = "Giơ tay";
+      }
+      wsClient.send({ type: "raise_hand", raised: handRaised });
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
       if (starterCode) {
         revision += 1;
         editor.applyRemoteValue(starterCode);
         wsClient.send({ type: "code_change", content: starterCode, revision, language: langSelect.value });
       }
-    };
+    });
 
     const runner = new HybridCodeRunner({ timeoutMs: 5000 });
-    const outputBox = document.getElementById("output-box");
-    const runMeta = document.getElementById("run-meta");
 
-    document.getElementById("btn-run").onclick = async () => {
+    btnRun.addEventListener("click", async () => {
+      btnRun.disabled = true;
       runMeta.textContent = "Đang chạy...";
-      outputBox.textContent = "";
-      const code = editor.getValue();
-      const stdin = document.getElementById("stdin-input").value;
-      const result = await runner.run({
-        language: langSelect.value,
-        code,
-        stdin,
-        roomCode: session.room_code,
-        participantId: session.participant_id,
-      });
+      runMeta.className = "bg-lilac-pastel text-on-lilac-pastel font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
+      outputBox.className = "hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[100px]";
+      outputBox.textContent = "Đang biên dịch và thực thi mã nguồn...";
 
-      lastStderr = result.stderr || "";
-      outputBox.textContent = [result.stdout, result.stderr].filter(Boolean).join("\n") || "(Chương trình không in ra nội dung)";
-      runMeta.textContent = `${result.exit_code === 0 ? "Thành công" : "Có lỗi"} • ${result.runtime_ms}ms (${result.engine})`;
+      try {
+        const code = editor.getValue();
+        const stdin = document.getElementById("stdin-input").value;
+        const result = await runner.run({
+          language: langSelect.value,
+          code,
+          stdin,
+          roomCode: session.room_code,
+          participantId: session.participant_id,
+        });
 
-      if (result.engine === "pyodide") {
-        wsClient.send({ type: "execution_result", ...result });
+        lastStderr = result.stderr || "";
+        const combined = [result.stdout, result.stderr].filter(Boolean).join("\n");
+        outputBox.textContent = combined || "(Chương trình chạy xong, không có nội dung in ra)";
+
+        const engineLabel = result.engine === "pyodide" ? "Pyodide" : "Piston";
+        if (result.exit_code === 0 && !result.timed_out) {
+          outputBox.className = "hr-output-box hr-output-box--success hr-scroll flex-1 min-h-[100px]";
+          runMeta.className = "bg-mint-pastel text-on-mint-pastel font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
+          runMeta.textContent = `${result.runtime_ms} ms • ${engineLabel}`;
+        } else {
+          outputBox.className = "hr-output-box hr-output-box--error hr-scroll flex-1 min-h-[100px]";
+          runMeta.className = "bg-error-container text-on-error-container border border-error font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
+          runMeta.textContent = `Có lỗi • ${result.runtime_ms} ms • ${engineLabel}`;
+        }
+
+        if (result.engine === "pyodide") {
+          wsClient.send({ type: "execution_result", ...result });
+        }
+      } catch (err) {
+        lastStderr = err.message;
+        outputBox.className = "hr-output-box hr-output-box--error hr-scroll flex-1 min-h-[100px]";
+        outputBox.textContent = err.message || "Không thể chạy code lúc này.";
+        runMeta.className = "bg-error-container text-on-error-container border border-error font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
+        runMeta.textContent = "Lỗi kết nối";
+      } finally {
+        btnRun.disabled = false;
       }
-    };
+    });
 
-    btnAiHint.onclick = async () => {
-      const box = document.getElementById("ai-hint-box");
-      box.textContent = "Trợ lý AI đang phân tích code của bạn...";
+    btnAiHint.addEventListener("click", async () => {
+      if (btnAiHint.disabled) return;
+      aiHintBox.textContent = "Trợ lý AI đang đọc code của bạn và chuẩn bị gợi ý...";
       try {
         const res = await fetch(`${APP_CONFIG.apiBase}/ai/hint`, {
           method: "POST",
@@ -216,12 +529,12 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Không lấy được gợi ý.");
-        box.textContent = data.hint;
+        if (!res.ok) throw new Error(data.detail || "Không lấy được gợi ý lúc này.");
+        renderSocraticHint(data.hint);
       } catch (err) {
-        box.textContent = err.message;
+        aiHintBox.textContent = err.message;
       }
-    };
+    });
   </script>
 </body>
 </html>

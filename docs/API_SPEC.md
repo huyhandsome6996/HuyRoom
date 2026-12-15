@@ -237,4 +237,5 @@ Base URL (WebSocket): `/ws`
 | `assignment_published` | Tất cả | `{"type": "assignment_published", "assignment": {"id": "...", "title": "...", "prompt_markdown": "...", "starter_code": "..."}}` | Đẩy đề bài mới xuống lớp |
 | `room_settings_updated` | Tất cả | `{"type": "room_settings_updated", "ai_enabled": false, "default_language": "python"}` | Ẩn/hiện nút AI hoặc đổi ngôn ngữ realtime |
 | `student_used_ai_hint` | Giáo viên | `{"type": "student_used_ai_hint", "participant_id": "p123...", "display_name": "Minh Anh"}` | Thông báo nhẹ cho giáo viên biết học sinh vừa xin gợi ý |
+| `student_raised_hand` | Giáo viên | `{"type": "student_raised_hand", "participant_id": "p123...", "raised": true}` | Cập nhật trạng thái giơ tay cần hỗ trợ trên thẻ học sinh |
 | `error` | Người gửi | `{"type": "error", "code": "INVALID_REVISION", "message": "..."}` | Báo lỗi giao thức WebSocket |
