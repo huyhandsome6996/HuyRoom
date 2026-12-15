@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HuyRoom — Không gian Thực hành</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <header class="hr-topbar">
+    <div class="hr-brand">
+      <span>🐱‍💻 HuyRoom</span>
+      <span id="room-badge" class="hr-badge">Phòng: ---</span>
+      <span id="sync-badge" class="hr-badge hr-badge--mint">Đang kết nối...</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: var(--hr-space-xs);">
+      <span id="teacher-editing-pill" class="hr-badge hr-badge--peach" style="display: none;">Giáo viên đang sửa trực tiếp</span>
+      <span id="student-name-badge" class="hr-badge">Học sinh</span>
+    </div>
+  </header>
+
+  <main class="hr-golden-split">
+    <!-- Left Column: 38.2% (Problem 61.8% + AI Buddy 38.2%) -->
+    <section class="hr-golden-vertical">
+      <article class="hr-card">
+        <div class="hr-card__header">
+          <h2 id="assignment-title" class="hr-card__title">Đề bài thực hành</h2>
+          <span id="lang-pill" class="hr-badge">python</span>
+        </div>
+        <div id="assignment-body" class="hr-scroll" style="white-space: pre-wrap;">
+          Chờ giáo viên gửi đề bài xuống lớp... Bạn có thể viết thử code ở khung bên phải ngay bây giờ!
+        </div>
+      </article>
+
+      <article class="hr-card" style="background: var(--hr-bg-pastel-peach);">
+        <div class="hr-card__header">
+          <h2 class="hr-card__title">🤖 Trợ lý AI Gợi ý</h2>
+          <button id="btn-ai-hint" class="hr-btn hr-btn--amber" type="button">Gợi ý sửa lỗi</button>
+        </div>
+        <div id="ai-hint-box" class="hr-scroll" style="font-size: var(--hr-text-sm); white-space: pre-wrap;">
+          Gặp lỗi cú pháp hoặc sai logic? Bấm "Gợi ý sửa lỗi" để AI chỉ hướng khắc phục (không lộ đáp án).
+        </div>
+      </article>
+    </section>
+
+    <!-- Right Column: 61.8% (Monaco Editor 61.8% + Console 38.2%) -->
+    <section class="hr-golden-vertical">
+      <article class="hr-card">
+        <div class="hr-card__header">
+          <div style="display: flex; align-items: center; gap: var(--hr-space-xs);">
+            <h2 class="hr-card__title">Trình soạn thảo Code</h2>
+            <select id="lang-select" class="hr-select" style="width: auto; padding: 5px 10px;">
+              <option value="python">Python</option>
+              <option value="cpp">C++</option>
+              <option value="javascript">JavaScript</option>
+              <option value="java">Java</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: var(--hr-space-xs);">
+            <button id="btn-reset" class="hr-btn hr-btn--ghost" type="button">Nạp code mẫu</button>
+            <button id="btn-run" class="hr-btn hr-btn--mint" type="button">▶ Chạy code</button>
+          </div>
+        </div>
+        <div id="editor-container" class="hr-editor-mount"></div>
+      </article>
+
+      <article class="hr-card">
+        <div class="hr-card__header">
+          <h2 class="hr-card__title">Input & Kết quả chạy (Output)</h2>
+          <span id="run-meta" class="hr-badge">Sẵn sàng</span>
+        </div>
+        <div class="hr-console-split">
+          <textarea id="stdin-input" class="hr-textarea hr-mono" placeholder="Nhập dữ liệu đầu vào (stdin) nếu chương trình dùng input()..."></textarea>
+          <pre id="output-box" class="hr-output-box"></pre>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script type="module">
+    import { APP_CONFIG } from "/js/config.js";
+    import { HuyRoomSocketClient } from "/js/ws-client.js";
+    import { SyncedMonacoEditor } from "/js/editor.js";
+    import { HybridCodeRunner } from "/js/compiler/runner.js";
+
+    const rawSession = sessionStorage.getItem("huyroom_student");
+    if (!rawSession) window.location.href = "/index.html";
+    const session = JSON.parse(rawSession);
+
+    let revision = session.snapshot?.revision || 0;
+    let starterCode = session.current_assignment?.starter_code || "";
+    let lastStderr = "";
+
+    document.getElementById("room-badge").textContent = `Phòng: ${session.room_code}`;
+    document.getElementById("student-name-badge").textContent = session.display_name;
+
+    const langSelect = document.getElementById("lang-select");
+    langSelect.value = session.room?.default_language || "python";
+    document.getElementById("lang-pill").textContent = langSelect.value;
+
+    const btnAiHint = document.getElementById("btn-ai-hint");
+    btnAiHint.disabled = !session.room?.ai_enabled;
+
+    function renderAssignment(assignment) {
+      if (!assignment) return;
+      document.getElementById("assignment-title").textContent = assignment.title;
+      document.getElementById("assignment-body").textContent = assignment.prompt_markdown;
+      starterCode = assignment.starter_code || "";
+    }
+    renderAssignment(session.current_assignment);
+
+    const wsClient = new HuyRoomSocketClient({
+      url: APP_CONFIG.getWsUrl(session.room_code, {
+        role: "student",
+        participant_id: session.participant_id,
+        token: session.session_token,
+      }),
+      onStatusChange: (status) => {
+        const badge = document.getElementById("sync-badge");
+        badge.textContent = status === "connected" ? "Đã đồng bộ với Giáo viên" : "Đang kết nối lại...";
+      },
+      onMessage: (msg) => {
+        if (msg.type === "code_sync_from_teacher") {
+          revision = msg.revision || revision + 1;
+          editor.applyRemoteValue(msg.content || "", msg.highlight_line || null);
+          const pill = document.getElementById("teacher-editing-pill");
+          pill.style.display = "inline-flex";
+          window.setTimeout(() => { pill.style.display = "none"; }, 3000);
+        } else if (msg.type === "assignment_published") {
+          renderAssignment(msg.assignment);
+          if (msg.push_starter_to_students && msg.assignment?.starter_code) {
+            revision += 1;
+            editor.applyRemoteValue(msg.assignment.starter_code);
+          }
+        } else if (msg.type === "room_settings_updated") {
+          btnAiHint.disabled = !msg.ai_enabled;
+          if (!msg.ai_enabled) {
+            document.getElementById("ai-hint-box").textContent = "Giáo viên đã tạm tắt trợ lý AI.";
+          }
+        }
+      },
+    });
+
+    const editor = new SyncedMonacoEditor({
+      container: document.getElementById("editor-container"),
+      language: langSelect.value,
+      initialValue: session.snapshot?.content || starterCode || 'print("Xin chao HuyRoom!")\n',
+      onLocalChange: ({ content, cursor }) => {
+        revision += 1;
+        wsClient.send({
+          type: "code_change",
+          content,
+          revision,
+          cursor,
+          language: langSelect.value,
+        });
+      },
+    });
+
+    await editor.init();
+    wsClient.connect();
+
+    langSelect.onchange = () => {
+      document.getElementById("lang-pill").textContent = langSelect.value;
+      editor.setLanguage(langSelect.value);
+    };
+
+    document.getElementById("btn-reset").onclick = () => {
+      if (starterCode) {
+        revision += 1;
+        editor.applyRemoteValue(starterCode);
+        wsClient.send({ type: "code_change", content: starterCode, revision, language: langSelect.value });
+      }
+    };
+
+    const runner = new HybridCodeRunner({ timeoutMs: 5000 });
+    const outputBox = document.getElementById("output-box");
+    const runMeta = document.getElementById("run-meta");
+
+    document.getElementById("btn-run").onclick = async () => {
+      runMeta.textContent = "Đang chạy...";
+      outputBox.textContent = "";
+      const code = editor.getValue();
+      const stdin = document.getElementById("stdin-input").value;
+      const result = await runner.run({
+        language: langSelect.value,
+        code,
+        stdin,
+        roomCode: session.room_code,
+        participantId: session.participant_id,
+      });
+
+      lastStderr = result.stderr || "";
+      outputBox.textContent = [result.stdout, result.stderr].filter(Boolean).join("\n") || "(Chương trình không in ra nội dung)";
+      runMeta.textContent = `${result.exit_code === 0 ? "Thành công" : "Có lỗi"} • ${result.runtime_ms}ms (${result.engine})`;
+
+      if (result.engine === "pyodide") {
+        wsClient.send({ type: "execution_result", ...result });
+      }
+    };
+
+    btnAiHint.onclick = async () => {
+      const box = document.getElementById("ai-hint-box");
+      box.textContent = "Trợ lý AI đang phân tích code của bạn...";
+      try {
+        const res = await fetch(`${APP_CONFIG.apiBase}/ai/hint`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            room_code: session.room_code,
+            participant_id: session.participant_id,
+            language: langSelect.value,
+            code: editor.getValue(),
+            stderr: lastStderr,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không lấy được gợi ý.");
+        box.textContent = data.hint;
+      } catch (err) {
+        box.textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HuyRoom — Dashboard Giáo viên</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <header class="hr-topbar">
+    <div class="hr-brand">
+      <span>🐱‍💻 HuyRoom Teacher</span>
+      <span id="room-code-badge" class="hr-badge" style="font-size: var(--hr-text-sm);">Mã phòng: ---</span>
+      <button id="btn-copy-link" class="hr-btn hr-btn--ghost" type="button">Sao chép link mời</button>
+    </div>
+    <div style="display: flex; align-items: center; gap: var(--hr-space-sm);">
+      <label style="display: flex; align-items: center; gap: 6px; font-size: var(--hr-text-sm); font-weight: 700;">
+        <input id="toggle-ai" type="checkbox" checked />
+        <span>AI Gợi ý</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="hr-golden-split">
+    <!-- Left Column: 38.2% (Student Roster 61.8% + Quick Assignment Push 38.2%) -->
+    <section class="hr-golden-vertical">
+      <article class="hr-card">
+        <div class="hr-card__header">
+          <h2 class="hr-card__title">Danh sách Học sinh</h2>
+          <span id="student-count" class="hr-badge hr-badge--mint">0 online</span>
+        </div>
+        <div id="student-list" class="hr-scroll">
+          <p style="color: var(--hr-text-muted); font-size: var(--hr-text-sm);">Chưa có học sinh nào vào phòng...</p>
+        </div>
+      </article>
+
+      <article class="hr-card">
+        <div class="hr-card__header">
+          <h2 class="hr-card__title">Giao đề bài xuống lớp</h2>
+          <button id="btn-push-assignment" class="hr-btn hr-btn--primary" type="button">Gửi đề</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--hr-space-xs); overflow-y: auto;">
+          <input id="assign-title" class="hr-input" placeholder="Tiêu đề bài tập (VD: Bài 1 - Vòng lặp)" />
+          <textarea id="assign-prompt" class="hr-textarea" rows="2" placeholder="Nội dung đề bài..."></textarea>
+          <textarea id="assign-starter" class="hr-textarea hr-mono" rows="2" placeholder="Code khung mẫu (tùy chọn)..."></textarea>
+        </div>
+      </article>
+    </section>
+
+    <!-- Right Column: 61.8% (Live Co-Edit Monaco 61.8% + Synced Output 38.2%) -->
+    <section class="hr-golden-vertical">
+      <article class="hr-card">
+        <div class="hr-card__header">
+          <h2 id="watching-title" class="hr-card__title">Chọn một học sinh để xem & sửa code trực tiếp</h2>
+          <span id="live-status" class="hr-badge">Chưa chọn học sinh</span>
+        </div>
+        <div id="teacher-editor" class="hr-editor-mount"></div>
+      </article>
+
+      <article class="hr-card">
+        <div class="hr-card__header">
+          <h2 class="hr-card__title">Kết quả chạy gần nhất của học sinh</h2>
+          <span id="student-run-badge" class="hr-badge">---</span>
+        </div>
+        <pre id="student-output" class="hr-output-box" style="flex: 1;"></pre>
+      </article>
+    </section>
+  </main>
+
+  <script type="module">
+    import { APP_CONFIG } from "/js/config.js";
+    import { HuyRoomSocketClient } from "/js/ws-client.js";
+    import { SyncedMonacoEditor } from "/js/editor.js";
+
+    const roomCode = new URLSearchParams(window.location.search).get("room")?.toUpperCase();
+    const rawTeacher = roomCode ? sessionStorage.getItem(`huyroom_teacher_${roomCode}`) : null;
+    if (!rawTeacher) window.location.href = "/index.html";
+    const teacherData = JSON.parse(rawTeacher);
+
+    document.getElementById("room-code-badge").textContent = `Mã phòng: ${roomCode}`;
+    const toggleAi = document.getElementById("toggle-ai");
+    toggleAi.checked = Boolean(teacherData.ai_enabled);
+
+    const studentsMap = new Map();
+    let selectedStudentId = null;
+    let currentRevision = 0;
+
+    document.getElementById("btn-copy-link").onclick = async () => {
+      const invite = `${window.location.origin}/index.html?room=${encodeURIComponent(roomCode)}`;
+      await navigator.clipboard.writeText(invite);
+      document.getElementById("btn-copy-link").textContent = "Đã sao chép!";
+      window.setTimeout(() => { document.getElementById("btn-copy-link").textContent = "Sao chép link mời"; }, 2000);
+    };
+
+    const editor = new SyncedMonacoEditor({
+      container: document.getElementById("teacher-editor"),
+      language: teacherData.default_language || "python",
+      initialValue: "# Bấm vào tên học sinh ở cột bên trái để xem code trực tiếp...\n",
+      onLocalChange: ({ content, cursor }) => {
+        if (!selectedStudentId) return;
+        currentRevision += 1;
+        wsClient.send({
+          type: "teacher_edit",
+          participant_id: selectedStudentId,
+          content,
+          revision: currentRevision,
+          cursor,
+          language: teacherData.default_language || "python",
+        });
+      },
+    });
+    await editor.init();
+
+    function renderStudentList() {
+      const container = document.getElementById("student-list");
+      const list = Array.from(studentsMap.values());
+      const onlineCount = list.filter((s) => s.is_online).length;
+      document.getElementById("student-count").textContent = `${onlineCount} online`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="color: var(--hr-text-muted); font-size: var(--hr-text-sm);">Chưa có học sinh nào vào phòng...</p>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      for (const st of list) {
+        const div = document.createElement("div");
+        div.className = `hr-student-item ${st.id === selectedStudentId ? "hr-student-item--active" : ""}`;
+        const nameSpan = document.createElement("strong");
+        nameSpan.textContent = st.display_name;
+        const badge = document.createElement("span");
+        badge.className = `hr-badge ${st.is_online ? "hr-badge--mint" : ""}`;
+        badge.textContent = st.is_online ? (st.last_run_status || "online") : "offline";
+        div.append(nameSpan, badge);
+        div.onclick = () => selectStudent(st.id);
+        container.appendChild(div);
+      }
+    }
+
+    async function selectStudent(pid) {
+      selectedStudentId = pid;
+      const st = studentsMap.get(pid);
+      document.getElementById("watching-title").textContent = `Đang xem bài của: ${st?.display_name || pid}`;
+      document.getElementById("live-status").textContent = "Live Co-Edit";
+      renderStudentList();
+
+      wsClient.send({ type: "teacher_focus_student", participant_id: pid });
+      const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/participants/${encodeURIComponent(pid)}/snapshot`, {
+        headers: { "X-Teacher-Token": teacherData.teacher_token },
+      });
+      if (res.ok) {
+        const snap = await res.json();
+        currentRevision = snap.revision || 0;
+        editor.applyRemoteValue(snap.content || "");
+        const lastRun = snap.recent_executions?.[0];
+        document.getElementById("student-output").textContent = lastRun
+          ? [lastRun.stdout, lastRun.stderr].filter(Boolean).join("\n")
+          : "(Chưa có kết quả chạy)";
+      }
+    }
+
+    const wsClient = new HuyRoomSocketClient({
+      url: APP_CONFIG.getWsUrl(roomCode, { role: "teacher", token: teacherData.teacher_token }),
+      onMessage: (msg) => {
+        if (msg.type === "room_state") {
+          for (const p of msg.participants || []) studentsMap.set(p.id, p);
+          renderStudentList();
+        } else if (msg.type === "participant_joined") {
+          studentsMap.set(msg.participant.id, msg.participant);
+          renderStudentList();
+        } else if (msg.type === "participant_left") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.is_online = false;
+          renderStudentList();
+        } else if (msg.type === "student_code_update" && msg.participant_id === selectedStudentId) {
+          currentRevision = msg.revision || currentRevision;
+          editor.applyRemoteValue(msg.content || "");
+        } else if (msg.type === "student_execution_result") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.last_run_status = msg.status;
+          renderStudentList();
+          if (msg.participant_id === selectedStudentId) {
+            document.getElementById("student-run-badge").textContent = `${msg.status} • ${msg.runtime_ms}ms`;
+            document.getElementById("student-output").textContent = [msg.stdout, msg.stderr].filter(Boolean).join("\n");
+          }
+        }
+      },
+    });
+    wsClient.connect();
+
+    toggleAi.onchange = async () => {
+      await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/settings`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Teacher-Token": teacherData.teacher_token,
+        },
+        body: JSON.stringify({ ai_enabled: toggleAi.checked }),
+      });
+    };
+
+    document.getElementById("btn-push-assignment").onclick = async () => {
+      const title = document.getElementById("assign-title").value.trim();
+      const prompt = document.getElementById("assign-prompt").value.trim();
+      const starter = document.getElementById("assign-starter").value;
+      if (!title || !prompt) return;
+
+      await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/assignments`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Teacher-Token": teacherData.teacher_token,
+        },
+        body: JSON.stringify({
+          title,
+          prompt_markdown: prompt,
+          starter_code: starter,
+          language: teacherData.default_language || "python",
+          push_starter_to_students: true,
+        }),
+      });
+      document.getElementById("btn-push-assignment").textContent = "Đã gửi!";
+      window.setTimeout(() => { document.getElementById("btn-push-assignment").textContent = "Gửi đề"; }, 2000);
+    };
+  </script>
+</body>
+</html>

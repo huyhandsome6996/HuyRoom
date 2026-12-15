@@ -1,0 +1,46 @@
+:root {
+  /* Golden Ratio Constants (1 : 1.618) */
+  --hr-phi: 1.618;
+  --hr-ratio-minor: 38.2%;
+  --hr-ratio-major: 61.8%;
+
+  /* Friendly Pastel & Modern Palette */
+  --hr-bg-canvas: #F8FAFF;
+  --hr-bg-surface: #FFFFFF;
+  --hr-bg-pastel-mint: #E8F8F2;
+  --hr-bg-pastel-peach: #FFF1E6;
+  --hr-bg-pastel-lilac: #F1EDFF;
+
+  --hr-primary: #5B6CFF;
+  --hr-primary-hover: #4657EE;
+  --hr-accent-mint: #1FB88A;
+  --hr-accent-amber: #FF9F43;
+  --hr-danger-soft: #FF6B7A;
+
+  --hr-text-main: #232946;
+  --hr-text-muted: #64708A;
+  --hr-border-soft: #E3E8F7;
+
+  /* Modular Golden Typography Scale */
+  --hr-text-xs: 0.786rem;
+  --hr-text-sm: 0.875rem;
+  --hr-text-base: 1rem;
+  --hr-text-md: 1.272rem;
+  --hr-text-lg: 1.618rem;
+  --hr-text-xl: 2.618rem;
+
+  /* Fibonacci Spacing System */
+  --hr-space-2xs: 5px;
+  --hr-space-xs: 8px;
+  --hr-space-sm: 13px;
+  --hr-space-md: 21px;
+  --hr-space-lg: 34px;
+  --hr-space-xl: 55px;
+
+  /* Soft Cute Geometry */
+  --hr-radius-sm: 8px;
+  --hr-radius-md: 13px;
+  --hr-radius-lg: 21px;
+  --hr-radius-pill: 999px;
+  --hr-shadow-soft: 0 10px 28px rgba(91, 108, 255, 0.08);
+}

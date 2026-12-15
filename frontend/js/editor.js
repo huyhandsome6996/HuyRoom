@@ -1,0 +1,109 @@
+import { APP_CONFIG } from "./config.js";
+
+function loadMonacoLoader() {
+  return new Promise((resolve, reject) => {
+    if (window.monaco) return resolve();
+    const vsBase = `${APP_CONFIG.cdnBase()}/npm/monaco-editor@0.52.0/min/vs`;
+    const script = document.createElement("script");
+    script.src = `${vsBase}/loader.js`;
+    script.onload = () => {
+      window.require.config({ paths: { vs: vsBase } });
+      window.require(["vs/editor/editor.main"], () => resolve(), reject);
+    };
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+export class SyncedMonacoEditor {
+  constructor({ container, language = "python", initialValue = "", onLocalChange }) {
+    this.container = container;
+    this.language = language;
+    this.initialValue = initialValue;
+    this.onLocalChange = onLocalChange || (() => {});
+    this.editor = null;
+    this.isApplyingRemoteChange = false;
+    this.debounceTimer = null;
+    this.decorations = [];
+  }
+
+  async init() {
+    try {
+      await loadMonacoLoader();
+      this.editor = window.monaco.editor.create(this.container, {
+        value: this.initialValue,
+        language: this.language,
+        theme: "vs",
+        automaticLayout: true,
+        minimap: { enabled: false },
+        fontSize: 14,
+        fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
+        roundedSelection: true,
+        scrollBeyondLastLine: false,
+        padding: { top: 13, bottom: 13 },
+      });
+
+      this.editor.onDidChangeModelContent(() => {
+        if (this.isApplyingRemoteChange) return;
+        window.clearTimeout(this.debounceTimer);
+        this.debounceTimer = window.setTimeout(() => {
+          const pos = this.editor.getPosition();
+          this.onLocalChange({
+            content: this.editor.getValue(),
+            cursor: pos ? { line: pos.lineNumber, column: pos.column } : null,
+          });
+        }, 150);
+      });
+    } catch {
+      // Graceful fallback textarea if CDN is offline
+      const ta = document.createElement("textarea");
+      ta.className = "hr-textarea hr-mono";
+      ta.style.height = "100%";
+      ta.value = this.initialValue;
+      ta.addEventListener("input", () => {
+        if (this.isApplyingRemoteChange) return;
+        window.clearTimeout(this.debounceTimer);
+        this.debounceTimer = window.setTimeout(() => {
+          this.onLocalChange({ content: ta.value, cursor: null });
+        }, 150);
+      });
+      this.container.appendChild(ta);
+      this.fallbackTextarea = ta;
+    }
+  }
+
+  getValue() {
+    if (this.editor) return this.editor.getValue();
+    return this.fallbackTextarea ? this.fallbackTextarea.value : "";
+  }
+
+  applyRemoteValue(newCode, highlightLine = null) {
+    this.isApplyingRemoteChange = true;
+    try {
+      if (this.editor) {
+        const pos = this.editor.getPosition();
+        this.editor.setValue(newCode);
+        if (pos) this.editor.setPosition(pos);
+        if (highlightLine && window.monaco) {
+          this.decorations = this.editor.deltaDecorations(this.decorations, [
+            {
+              range: new window.monaco.Range(highlightLine, 1, highlightLine, 1),
+              options: { isWholeLine: true, inlineClassName: "hr-remote-highlight" },
+            },
+          ]);
+        }
+      } else if (this.fallbackTextarea) {
+        this.fallbackTextarea.value = newCode;
+      }
+    } finally {
+      this.isApplyingRemoteChange = false;
+    }
+  }
+
+  setLanguage(lang) {
+    this.language = lang;
+    if (this.editor && window.monaco) {
+      window.monaco.editor.setModelLanguage(this.editor.getModel(), lang);
+    }
+  }
+}

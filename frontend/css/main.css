@@ -1,0 +1,294 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: var(--hr-text-base);
+  line-height: 1.618;
+  color: var(--hr-text-main);
+  background: var(--hr-bg-canvas);
+  min-height: 100vh;
+}
+
+code, pre, textarea.hr-mono {
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: var(--hr-text-sm);
+}
+
+/* Top Navigation Bar (height = --hr-space-xl = 55px) */
+.hr-topbar {
+  height: var(--hr-space-xl);
+  padding: 0 var(--hr-space-md);
+  background: var(--hr-bg-surface);
+  border-bottom: 1px solid var(--hr-border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hr-space-sm);
+}
+
+.hr-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--hr-space-xs);
+  font-weight: 800;
+  font-size: var(--hr-text-md);
+  color: var(--hr-primary);
+}
+
+.hr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hr-space-2xs);
+  padding: 3px var(--hr-space-sm);
+  border-radius: var(--hr-radius-pill);
+  font-size: var(--hr-text-xs);
+  font-weight: 700;
+  background: var(--hr-bg-pastel-lilac);
+  color: var(--hr-primary);
+}
+
+.hr-badge--mint {
+  background: var(--hr-bg-pastel-mint);
+  color: #0E7A59;
+}
+
+.hr-badge--peach {
+  background: var(--hr-bg-pastel-peach);
+  color: #B85D00;
+}
+
+.hr-badge--danger {
+  background: #FFE8EB;
+  color: #C92A3E;
+}
+
+/* Buttons & Inputs */
+.hr-btn {
+  border: none;
+  border-radius: var(--hr-radius-md);
+  padding: var(--hr-space-xs) var(--hr-space-md);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: var(--hr-text-sm);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hr-space-2xs);
+}
+
+.hr-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.hr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hr-btn--primary {
+  background: var(--hr-primary);
+  color: #FFFFFF;
+}
+
+.hr-btn--primary:hover:not(:disabled) {
+  background: var(--hr-primary-hover);
+}
+
+.hr-btn--mint {
+  background: var(--hr-accent-mint);
+  color: #FFFFFF;
+}
+
+.hr-btn--amber {
+  background: var(--hr-accent-amber);
+  color: #FFFFFF;
+}
+
+.hr-btn--ghost {
+  background: var(--hr-bg-pastel-lilac);
+  color: var(--hr-primary);
+}
+
+.hr-input, .hr-select, .hr-textarea {
+  width: 100%;
+  padding: var(--hr-space-sm);
+  border: 1.5px solid var(--hr-border-soft);
+  border-radius: var(--hr-radius-md);
+  font-family: inherit;
+  font-size: var(--hr-text-base);
+  background: var(--hr-bg-surface);
+  color: var(--hr-text-main);
+  outline: none;
+}
+
+.hr-input:focus, .hr-select:focus, .hr-textarea:focus {
+  border-color: var(--hr-primary);
+}
+
+/* Golden Ratio Split Grid (38.2% : 61.8%) */
+.hr-golden-split {
+  display: grid;
+  grid-template-columns: 38.2fr 61.8fr;
+  gap: var(--hr-space-md);
+  padding: var(--hr-space-md);
+  height: calc(100vh - var(--hr-space-xl));
+}
+
+.hr-golden-vertical {
+  display: grid;
+  grid-template-rows: 61.8fr 38.2fr;
+  gap: var(--hr-space-md);
+  min-height: 0;
+}
+
+.hr-card {
+  background: var(--hr-bg-surface);
+  border: 1px solid var(--hr-border-soft);
+  border-radius: var(--hr-radius-lg);
+  box-shadow: var(--hr-shadow-soft);
+  padding: var(--hr-space-md);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hr-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hr-space-xs);
+  margin-bottom: var(--hr-space-sm);
+}
+
+.hr-card__title {
+  font-size: var(--hr-text-md);
+  font-weight: 800;
+}
+
+.hr-scroll {
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Landing Hero Card (1.618 : 1) */
+.hr-landing {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--hr-space-md);
+  background-image: radial-gradient(#DCE3FA 1.2px, transparent 1.2px);
+  background-size: 21px 21px;
+}
+
+.hr-hero-card {
+  width: 100%;
+  max-width: 960px;
+  background: var(--hr-bg-surface);
+  border-radius: var(--hr-radius-lg);
+  box-shadow: var(--hr-shadow-soft);
+  border: 1px solid var(--hr-border-soft);
+  display: grid;
+  grid-template-columns: 38.2fr 61.8fr;
+  overflow: hidden;
+}
+
+.hr-hero-card__mascot {
+  background: linear-gradient(155deg, var(--hr-bg-pastel-lilac), var(--hr-bg-pastel-mint));
+  padding: var(--hr-space-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: var(--hr-space-sm);
+}
+
+.hr-hero-card__body {
+  padding: var(--hr-space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hr-space-md);
+}
+
+.hr-tabs {
+  display: flex;
+  gap: var(--hr-space-xs);
+  background: var(--hr-bg-canvas);
+  padding: var(--hr-space-2xs);
+  border-radius: var(--hr-radius-md);
+}
+
+.hr-tab {
+  flex: 1;
+  padding: var(--hr-space-xs) var(--hr-space-sm);
+  border: none;
+  border-radius: var(--hr-radius-sm);
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--hr-text-muted);
+}
+
+.hr-tab--active {
+  background: var(--hr-bg-surface);
+  color: var(--hr-primary);
+  box-shadow: 0 2px 8px rgba(35, 41, 70, 0.06);
+}
+
+.hr-editor-mount {
+  flex: 1;
+  width: 100%;
+  min-height: 220px;
+  border-radius: var(--hr-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--hr-border-soft);
+}
+
+.hr-console-split {
+  display: grid;
+  grid-template-columns: 38.2fr 61.8fr;
+  gap: var(--hr-space-sm);
+  flex: 1;
+  min-height: 0;
+}
+
+.hr-output-box {
+  background: #1E2436;
+  color: #EAF0FF;
+  border-radius: var(--hr-radius-md);
+  padding: var(--hr-space-sm);
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hr-student-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--hr-space-sm);
+  border: 1.5px solid var(--hr-border-soft);
+  border-radius: var(--hr-radius-md);
+  margin-bottom: var(--hr-space-xs);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hr-student-item--active {
+  border-color: var(--hr-primary);
+  background: var(--hr-bg-pastel-lilac);
+}
+
+@media (max-width: 1023px) {
+  .hr-golden-split, .hr-hero-card {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}

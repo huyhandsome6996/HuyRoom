@@ -1,0 +1,240 @@
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from sqlalchemy import select, update
+
+from app.core.database import SessionLocal
+from app.models.entities import Participant, Room
+from app.schemas.dto import ExecutionResult
+from app.services.room_service import room_service
+from app.ws.hub import room_hub
+
+ws_router = APIRouter()
+
+
+@ws_router.websocket("/ws/rooms/{room_code}")
+async def classroom_websocket(
+    websocket: WebSocket,
+    room_code: str,
+    role: str = "student",
+    token: str = "",
+    participant_id: str = "",
+) -> None:
+    code = room_code.strip().upper()
+    db = SessionLocal()
+    try:
+        room = db.scalar(select(Room).where(Room.room_code == code))
+        if not room:
+            await websocket.close(code=4404)
+            return
+
+        if role == "teacher":
+            if token != room.teacher_token:
+                await websocket.close(code=4403)
+                return
+            await room_hub.connect_teacher(code, websocket)
+            overview = room_service.get_room_overview(db, room, include_participants=True)
+            await websocket.send_json(
+                {
+                    "type": "room_state",
+                    "ai_enabled": room.ai_enabled,
+                    "participants": [p.model_dump(mode="json") for p in overview.participants],
+                }
+            )
+            await _handle_teacher_loop(websocket, code, room.id)
+
+        elif role == "student":
+            participant = db.scalar(
+                select(Participant).where(
+                    Participant.id == participant_id,
+                    Participant.room_id == room.id,
+                    Participant.session_token == token,
+                )
+            )
+            if not participant:
+                await websocket.close(code=4403)
+                return
+
+            await room_hub.connect_student(code, participant.id, websocket)
+            db.execute(
+                update(Participant)
+                .where(Participant.id == participant.id)
+                .values(is_online=True)
+            )
+            db.commit()
+
+            await room_hub.send_to_teachers(
+                code,
+                {
+                    "type": "participant_joined",
+                    "participant": {
+                        "id": participant.id,
+                        "display_name": participant.display_name,
+                        "is_online": True,
+                        "last_run_status": participant.last_run_status,
+                    },
+                },
+            )
+            await _handle_student_loop(websocket, code, room.id, participant.id)
+        else:
+            await websocket.close(code=4400)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        if role == "teacher":
+            room_hub.disconnect_teacher(code, websocket)
+        elif role == "student" and participant_id:
+            room_hub.disconnect_student(code, participant_id)
+            db.execute(
+                update(Participant)
+                .where(Participant.id == participant_id)
+                .values(is_online=False)
+            )
+            db.commit()
+            await room_hub.send_to_teachers(
+                code,
+                {"type": "participant_left", "participant_id": participant_id},
+            )
+        db.close()
+
+
+async def _handle_teacher_loop(websocket: WebSocket, room_code: str, room_id: str) -> None:
+    while True:
+        msg = await websocket.receive_json()
+        msg_type = msg.get("type")
+
+        if msg_type == "ping":
+            await websocket.send_json({"type": "pong"})
+
+        elif msg_type == "teacher_focus_student":
+            pid = msg.get("participant_id")
+            cached = room_hub.set_teacher_focus(room_code, websocket, pid)
+            if pid and cached:
+                await websocket.send_json(
+                    {
+                        "type": "student_code_update",
+                        "participant_id": pid,
+                        "content": cached.get("content", ""),
+                        "revision": cached.get("revision", 0),
+                        "language": cached.get("language", "python"),
+                    }
+                )
+
+        elif msg_type == "teacher_edit":
+            pid = msg.get("participant_id")
+            content = str(msg.get("content", ""))
+            revision = int(msg.get("revision", 0))
+            language = str(msg.get("language", "python"))
+            if not pid:
+                continue
+
+            room_hub.cache_code(
+                room_code,
+                pid,
+                {
+                    "content": content,
+                    "revision": revision,
+                    "language": language,
+                    "last_editor_role": "teacher",
+                },
+            )
+            await room_hub.send_to_student(
+                room_code,
+                pid,
+                {
+                    "type": "code_sync_from_teacher",
+                    "content": content,
+                    "revision": revision,
+                    "cursor": msg.get("cursor"),
+                    "highlight_line": msg.get("highlight_line"),
+                },
+            )
+            with SessionLocal() as db:
+                room_service.upsert_code_snapshot(
+                    db,
+                    room_id=room_id,
+                    participant_id=pid,
+                    content=content,
+                    revision=revision,
+                    language=language,
+                    editor_role="teacher",
+                )
+
+
+async def _handle_student_loop(
+    websocket: WebSocket, room_code: str, room_id: str, participant_id: str
+) -> None:
+    while True:
+        msg = await websocket.receive_json()
+        msg_type = msg.get("type")
+
+        if msg_type == "ping":
+            await websocket.send_json({"type": "pong"})
+
+        elif msg_type == "code_change":
+            content = str(msg.get("content", ""))
+            revision = int(msg.get("revision", 0))
+            language = str(msg.get("language", "python"))
+
+            room_hub.cache_code(
+                room_code,
+                participant_id,
+                {
+                    "content": content,
+                    "revision": revision,
+                    "language": language,
+                    "last_editor_role": "student",
+                },
+            )
+            await room_hub.send_to_teachers(
+                room_code,
+                {
+                    "type": "student_code_update",
+                    "participant_id": participant_id,
+                    "content": content,
+                    "revision": revision,
+                    "cursor": msg.get("cursor"),
+                    "language": language,
+                },
+                only_focused_on=participant_id,
+            )
+            if revision % 5 == 0:
+                with SessionLocal() as db:
+                    room_service.upsert_code_snapshot(
+                        db,
+                        room_id=room_id,
+                        participant_id=participant_id,
+                        content=content,
+                        revision=revision,
+                        language=language,
+                        editor_role="student",
+                    )
+
+        elif msg_type == "execution_result":
+            result = ExecutionResult(
+                engine=str(msg.get("engine", "pyodide")),
+                language=str(msg.get("language", "python")),
+                stdout=str(msg.get("stdout", "")),
+                stderr=str(msg.get("stderr", "")),
+                exit_code=int(msg.get("exit_code", 0)),
+                runtime_ms=int(msg.get("runtime_ms", 0)),
+                timed_out=bool(msg.get("timed_out", False)),
+            )
+            status = "timeout" if result.timed_out else ("success" if result.exit_code == 0 else "error")
+            with SessionLocal() as db:
+                room_service.record_execution(
+                    db,
+                    room_id=room_id,
+                    participant_id=participant_id,
+                    result=result,
+                )
+            await room_hub.send_to_teachers(
+                room_code,
+                {
+                    "type": "student_execution_result",
+                    "participant_id": participant_id,
+                    "status": status,
+                    "stdout": result.stdout,
+                    "stderr": result.stderr,
+                    "exit_code": result.exit_code,
+                    "runtime_ms": result.runtime_ms,
+                },
+            )

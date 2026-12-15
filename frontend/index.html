@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HuyRoom — Lớp học Lập trình Trực tuyến</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="hr-landing">
+  <main class="hr-hero-card">
+    <section class="hr-hero-card__mascot">
+      <div style="font-size: 64px; line-height: 1;">🐱‍💻</div>
+      <span class="hr-badge hr-badge--mint">Live Coding Classroom</span>
+      <h1 style="font-size: var(--hr-text-lg); font-weight: 900;">HuyRoom</h1>
+      <p style="font-size: var(--hr-text-sm); color: var(--hr-text-muted);">
+        Gõ code trực tiếp, thầy giáo sửa bài ngay trên màn hình và trợ lý AI gợi ý từng bước!
+      </p>
+    </section>
+
+    <section class="hr-hero-card__body">
+      <div class="hr-tabs" role="tablist">
+        <button id="tab-student" class="hr-tab hr-tab--active" type="button">Học sinh vào phòng</button>
+        <button id="tab-teacher" class="hr-tab" type="button">Giáo viên tạo phòng</button>
+      </div>
+
+      <form id="form-student" style="display: flex; flex-direction: column; gap: var(--hr-space-sm);">
+        <label>
+          <strong>Mã phòng học</strong>
+          <input id="join-code" class="hr-input" placeholder="Ví dụ: HUY402" maxlength="12" required style="text-transform: uppercase; font-weight: 800; letter-spacing: 2px;" />
+        </label>
+        <label>
+          <strong>Tên của bạn</strong>
+          <input id="join-name" class="hr-input" placeholder="Nhập họ tên học sinh..." maxlength="80" required />
+        </label>
+        <button class="hr-btn hr-btn--primary" type="submit" style="justify-content: center; padding: var(--hr-space-sm);">
+          Vào lớp thực hành ngay
+        </button>
+      </form>
+
+      <form id="form-teacher" style="display: none; flex-direction: column; gap: var(--hr-space-sm);">
+        <label>
+          <strong>Tên buổi học / Lớp</strong>
+          <input id="create-title" class="hr-input" placeholder="Ví dụ: Python Cơ bản — Buổi 1" required />
+        </label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--hr-space-sm);">
+          <label>
+            <strong>Tên giáo viên</strong>
+            <input id="create-teacher" class="hr-input" value="Thầy Huy" required />
+          </label>
+          <label>
+            <strong>Ngôn ngữ mặc định</strong>
+            <select id="create-lang" class="hr-select">
+              <option value="python">Python 3 (Pyodide)</option>
+              <option value="cpp">C++ (Piston)</option>
+              <option value="javascript">JavaScript (Piston)</option>
+              <option value="java">Java (Piston)</option>
+            </select>
+          </label>
+        </div>
+        <label style="display: flex; align-items: center; gap: var(--hr-space-xs); cursor: pointer;">
+          <input id="create-ai" type="checkbox" checked />
+          <span>Bật Trợ lý AI gợi ý sửa lỗi (Socratic — không lộ đáp án)</span>
+        </label>
+        <button class="hr-btn hr-btn--mint" type="submit" style="justify-content: center; padding: var(--hr-space-sm);">
+          Tạo phòng & Mở Dashboard Giáo viên
+        </button>
+      </form>
+
+      <p id="status-msg" style="color: var(--hr-danger-soft); font-size: var(--hr-text-sm); font-weight: 700;"></p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { APP_CONFIG } from "/js/config.js";
+
+    const tabStudent = document.getElementById("tab-student");
+    const tabTeacher = document.getElementById("tab-teacher");
+    const formStudent = document.getElementById("form-student");
+    const formTeacher = document.getElementById("form-teacher");
+    const statusMsg = document.getElementById("status-msg");
+
+    const urlRoom = new URLSearchParams(window.location.search).get("room");
+    if (urlRoom) document.getElementById("join-code").value = urlRoom.toUpperCase();
+
+    tabStudent.onclick = () => {
+      tabStudent.classList.add("hr-tab--active");
+      tabTeacher.classList.remove("hr-tab--active");
+      formStudent.style.display = "flex";
+      formTeacher.style.display = "none";
+      statusMsg.textContent = "";
+    };
+
+    tabTeacher.onclick = () => {
+      tabTeacher.classList.add("hr-tab--active");
+      tabStudent.classList.remove("hr-tab--active");
+      formTeacher.style.display = "flex";
+      formStudent.style.display = "none";
+      statusMsg.textContent = "";
+    };
+
+    formStudent.onsubmit = async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = "";
+      const code = document.getElementById("join-code").value.trim().toUpperCase();
+      const displayName = document.getElementById("join-name").value.trim();
+      try {
+        const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(code)}/join`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ display_name: displayName }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không thể vào phòng.");
+        sessionStorage.setItem("huyroom_student", JSON.stringify(data));
+        window.location.href = `/workspace.html?room=${encodeURIComponent(data.room_code)}`;
+      } catch (err) {
+        statusMsg.textContent = err.message;
+      }
+    };
+
+    formTeacher.onsubmit = async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = "";
+      try {
+        const res = await fetch(`${APP_CONFIG.apiBase}/rooms`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: document.getElementById("create-title").value.trim(),
+            teacher_name: document.getElementById("create-teacher").value.trim(),
+            default_language: document.getElementById("create-lang").value,
+            ai_enabled: document.getElementById("create-ai").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi tạo phòng.");
+        sessionStorage.setItem(`huyroom_teacher_${data.room_code}`, JSON.stringify(data));
+        window.location.href = `/teacher.html?room=${encodeURIComponent(data.room_code)}`;
+      } catch (err) {
+        statusMsg.textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>

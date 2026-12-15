@@ -1,0 +1,37 @@
+name: HuyRoom CI & Security Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Verify Python syntax & imports
+        run: |
+          python -m compileall backend/app
+          PYTHONPATH=backend python -c "from app.main import app; print('FastAPI app loaded:', app.title)"
+
+      - name: Guard against accidentally committed secrets
+        run: |
+          if grep -rnE "(ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})" --exclude-dir=.git .; then
+            echo "ERROR: Potential secret token detected in repository!"
+            exit 1
+          fi
