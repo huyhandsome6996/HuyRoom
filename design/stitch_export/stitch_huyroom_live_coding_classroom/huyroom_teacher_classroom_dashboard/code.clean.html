@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HuyRoom — Teacher Classroom Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F8FAFF',
+        'on-surface': '#232946',
+        'on-surface-variant': '#64708A',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F4F6FC',
+        'outline': '#64708A',
+        'outline-variant': '#E3E8F7',
+        'primary': '#5B6CFF',
+        'on-primary': '#111111',
+        'primary-hover': '#4657EE',
+        'run-cta': '#1FB88A',
+        'on-run-cta': '#232946',
+        'hint-cta': '#FF9F43',
+        'on-hint-cta': '#232946',
+        'error': '#FF6B7A',
+        'on-error': '#232946',
+        'error-container': '#FFF0F2',
+        'on-error-container': '#8C1D2B',
+        'mint-pastel': '#E8F8F2',
+        'on-mint-pastel': '#14533E',
+        'peach-pastel': '#FFF1E6',
+        'on-peach-pastel': '#232946',
+        'lilac-pastel': '#F1EDFF',
+        'on-lilac-pastel': '#232946',
+        'terminal-surface': '#1E243D',
+        'on-terminal-surface': '#F8FAFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '13px',
+        'md': '13px',
+        'lg': '21px',
+        'full': '999px',
+      },
+      spacing: {
+        'fib-5': '5px',
+        'fib-8': '8px',
+        'fib-13': '13px',
+        'fib-21': '21px',
+        'fib-34': '34px',
+        'nav-height': '55px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['41.9px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['25.9px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '800' }],
+        'title-lg': ['20.4px', { lineHeight: '28px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '26px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-sm': ['12.6px', { lineHeight: '18px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Nunito:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (55px height) -->
+    <header class="min-h-nav-height bg-surface-container border-b border-outline-variant px-fib-21 py-fib-8 flex flex-wrap items-center justify-between gap-fib-13 sticky top-0 z-20">
+      <div class="flex items-center gap-fib-13 flex-wrap">
+        <a href="../landing/index.html" class="flex items-center gap-fib-8">
+          <img src="/assets/mascot-avatar.png" alt="HuyRoom mascot" class="w-8 h-8 rounded-sm object-cover border border-outline-variant">
+          <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Python Basics — Period 3</span>
+        </a>
+
+        <!-- Copyable Room Code Pill -->
+        <button id="copy-room-btn" type="button" onclick="copyRoomCode()" class="inline-flex items-center gap-fib-8 bg-lilac-pastel hover:bg-primary/15 text-on-lilac-pastel border border-outline-variant font-code text-label-sm px-fib-13 py-fib-5 rounded-full transition-colors duration-state-change">
+          <span id="copy-room-text" data-design-text-token="label-sm">HUY402 • Copy Link</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-fib-13 flex-wrap">
+        <!-- Interactive AI Hints Toggle Switch -->
+        <button id="ai-toggle-btn" type="button" role="switch" aria-checked="true" onclick="toggleAiHints()" class="inline-flex items-center gap-fib-8 bg-peach-pastel text-on-peach-pastel border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-5 rounded-full transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">lightbulb</span>
+          <span id="ai-toggle-label" data-design-text-token="label-sm">AI Hints: ON</span>
+        </button>
+
+        <!-- Language Selector Dropdown -->
+        <label class="sr-only" for="lang-select">Select language</label>
+        <select id="lang-select" class="bg-surface-container-low border border-outline-variant rounded-full px-fib-13 py-fib-5 font-headline text-label-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+          <option selected>Python 3 • Pyodide</option>
+          <option>JavaScript (Node)</option>
+          <option>C++ 17</option>
+        </select>
+
+        <!-- + Push New Exercise CTA -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-fib-5 bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-sm">Push New Exercise</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard: Horizontal Golden Ratio Split (38.2% Left Roster / 61.8% Right Inspector) -->
+    <main class="flex-1 p-fib-13 lg:p-fib-21 grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 items-stretch">
+
+      <!-- Left Column (38.2%): Live Classroom Roster -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 shadow-[0_8px_24px_-6px_rgba(35,41,70,0.06)] min-w-0">
+        <div class="flex items-center justify-between gap-fib-8">
+          <h1 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Live Roster</h1>
+          <span class="inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-run-cta animate-pulse" aria-hidden="true"></span>
+            12 Students Online
+          </span>
+        </div>
+
+        <!-- Search & Filter Pills -->
+        <div class="flex flex-col gap-fib-13">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center">
+            <span class="sr-only">Search students</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-fib-13 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search student name..." class="w-full bg-surface-container-low border border-outline-variant rounded-full pl-10 pr-fib-13 py-fib-8 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container">
+          </label>
+
+          <div class="flex items-center gap-fib-8 flex-wrap">
+            <button type="button" onclick="filterRoster(&#39;all&#39;, this)" class="filter-pill bg-primary text-on-primary font-headline text-label-sm px-fib-13 py-fib-5 rounded-full">All (12)</button>
+            <button type="button" onclick="filterRoster(&#39;help&#39;, this)" class="filter-pill bg-surface-container-low text-on-surface-variant hover:text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-5 rounded-full">Needs Help (2)</button>
+            <button type="button" onclick="filterRoster(&#39;error&#39;, this)" class="filter-pill bg-surface-container-low text-on-surface-variant hover:text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-5 rounded-full">Error (3)</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Compact Student Cards -->
+        <div class="flex flex-col gap-fib-8 overflow-y-auto pr-fib-5">
+
+          <!-- Selected Student Card (#F1EDFF + 2px #5B6CFF) -->
+          <div role="button" tabindex="0" data-status="error" data-component-id="card-interactive-selected" data-component-type="card" data-component-variant="interactive" class="student-card bg-lilac-pastel border-2 border-primary rounded-md p-fib-13 flex items-center justify-between gap-fib-13 cursor-pointer">
+            <div class="flex items-center gap-fib-13">
+              <div class="relative">
+                <span class="w-10 h-10 rounded-full bg-surface-container text-on-surface font-headline text-label-sm flex items-center justify-center border border-outline-variant">MP</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-run-cta border-2 border-surface-container absolute bottom-0 right-0" aria-hidden="true"></span>
+              </div>
+              <div>
+                <p class="font-headline text-body-lg text-on-lilac-pastel" data-design-text-token="body-lg">Mateo Perez</p>
+                <p class="font-body text-label-sm text-on-lilac-pastel tabular-nums" data-design-text-token="label-sm">Typing now • Line 4</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-fib-5">
+              <span class="bg-peach-pastel text-on-peach-pastel font-label text-label-sm px-fib-8 py-fib-5 rounded-full" data-design-text-token="label-sm">Used AI Hint</span>
+              <span class="bg-error-container text-on-error-container font-label text-label-sm px-fib-8 py-fib-5 rounded-full" data-design-text-token="label-sm">Error</span>
+            </div>
+          </div>
+
+          <!-- Student 2: Passed -->
+          <div role="button" tabindex="0" data-status="passed" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="student-card bg-surface-container hover:bg-surface-container-low border border-outline-variant rounded-md p-fib-13 flex items-center justify-between gap-fib-13 transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center gap-fib-13">
+              <div class="relative">
+                <span class="w-10 h-10 rounded-full bg-mint-pastel text-on-mint-pastel font-headline text-label-sm flex items-center justify-center">AL</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-run-cta border-2 border-surface-container absolute bottom-0 right-0" aria-hidden="true"></span>
+              </div>
+              <div>
+                <p class="font-headline text-body-lg text-on-surface" data-design-text-token="body-lg">Anika Lin</p>
+                <p class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Active 14s ago</p>
+              </div>
+            </div>
+            <span class="bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">Passed</span>
+          </div>
+
+          <!-- Student 3: Needs Help -->
+          <div role="button" tabindex="0" data-status="help" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="student-card bg-surface-container hover:bg-surface-container-low border border-outline-variant rounded-md p-fib-13 flex items-center justify-between gap-fib-13 transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center gap-fib-13">
+              <div class="relative">
+                <span class="w-10 h-10 rounded-full bg-peach-pastel text-on-peach-pastel font-headline text-label-sm flex items-center justify-center">JK</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-run-cta border-2 border-surface-container absolute bottom-0 right-0" aria-hidden="true"></span>
+              </div>
+              <div>
+                <p class="font-headline text-body-lg text-on-surface" data-design-text-token="body-lg">Jordan Kim</p>
+                <p class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Raised hand • 1m ago</p>
+              </div>
+            </div>
+            <span class="bg-hint-cta text-on-hint-cta font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">Needs Help</span>
+          </div>
+
+          <!-- Student 4: Typing -->
+          <div role="button" tabindex="0" data-status="typing" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="student-card bg-surface-container hover:bg-surface-container-low border border-outline-variant rounded-md p-fib-13 flex items-center justify-between gap-fib-13 transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center gap-fib-13">
+              <div class="relative">
+                <span class="w-10 h-10 rounded-full bg-lilac-pastel text-on-lilac-pastel font-headline text-label-sm flex items-center justify-center">SR</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-run-cta border-2 border-surface-container absolute bottom-0 right-0" aria-hidden="true"></span>
+              </div>
+              <div>
+                <p class="font-headline text-body-lg text-on-surface" data-design-text-token="body-lg">Sofia Rossi</p>
+                <p class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Active 28s ago</p>
+              </div>
+            </div>
+            <span class="bg-lilac-pastel text-on-lilac-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">Typing...</span>
+          </div>
+
+          <!-- Student 5: Passed -->
+          <div role="button" tabindex="0" data-status="passed" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="student-card bg-surface-container hover:bg-surface-container-low border border-outline-variant rounded-md p-fib-13 flex items-center justify-between gap-fib-13 transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center gap-fib-13">
+              <div class="relative">
+                <span class="w-10 h-10 rounded-full bg-mint-pastel text-on-mint-pastel font-headline text-label-sm flex items-center justify-center">DW</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-run-cta border-2 border-surface-container absolute bottom-0 right-0" aria-hidden="true"></span>
+              </div>
+              <div>
+                <p class="font-headline text-body-lg text-on-surface" data-design-text-token="body-lg">Devon Brooks</p>
+                <p class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Active 45s ago</p>
+              </div>
+            </div>
+            <span class="bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">Passed</span>
+          </div>
+
+          <!-- Student 6: Error -->
+          <div role="button" tabindex="0" data-status="error" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="student-card bg-surface-container hover:bg-surface-container-low border border-outline-variant rounded-md p-fib-13 flex items-center justify-between gap-fib-13 transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center gap-fib-13">
+              <div class="relative">
+                <span class="w-10 h-10 rounded-full bg-error-container text-on-error-container font-headline text-label-sm flex items-center justify-center">TN</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-run-cta border-2 border-surface-container absolute bottom-0 right-0" aria-hidden="true"></span>
+              </div>
+              <div>
+                <p class="font-headline text-body-lg text-on-surface" data-design-text-token="body-lg">Tariq Nasser</p>
+                <p class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Active 1m ago</p>
+              </div>
+            </div>
+            <span class="bg-error-container text-on-error-container font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">Error</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Right Column (61.8%): Vertical Golden Ratio Split (61.8% Inspector / 38.2% Output & AI Log) -->
+      <div class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0">
+
+        <!-- Top Area (61.8%): Live Student Code Inspector -->
+        <section class="bg-surface-container border border-outline-variant rounded-lg flex flex-col overflow-hidden shadow-[0_8px_24px_-6px_rgba(35,41,70,0.06)] min-w-0">
+          <div class="px-fib-21 py-fib-13 border-b border-outline-variant bg-surface-container flex flex-wrap items-center justify-between gap-fib-13">
+            <div class="flex items-center gap-fib-13 flex-wrap">
+              <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Mateo Perez • main.py</span>
+              <span class="inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-run-cta animate-pulse" aria-hidden="true"></span>
+                Live Co-Edit Active
+              </span>
+            </div>
+
+            <button type="button" onclick="highlightStudentLine()" class="inline-flex items-center gap-fib-8 bg-lilac-pastel hover:bg-primary/15 text-on-lilac-pastel border border-primary/30 font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">edit</span>
+              <span data-design-text-token="label-sm">Highlight Line 4</span>
+            </button>
+          </div>
+
+          <!-- Dual-Cursor Monaco Inspector -->
+          <div class="flex-1 bg-surface-container-low p-fib-13 font-code text-code overflow-x-auto flex flex-col gap-fib-5">
+            <div class="grid grid-cols-[36px_1fr] gap-fib-13 items-center px-fib-8 py-fib-5">
+              <span class="text-on-surface-variant text-right select-none tabular-nums">1</span>
+              <pre class="text-on-surface"><span class="text-primary-hover font-semibold">def</span> <span class="font-semibold">sum_evens</span>(nums):</pre>
+            </div>
+            <div class="grid grid-cols-[36px_1fr] gap-fib-13 items-center px-fib-8 py-fib-5">
+              <span class="text-on-surface-variant text-right select-none tabular-nums">2</span>
+              <pre class="text-on-surface">    total = <span class="text-on-mint-pastel font-semibold">0</span></pre>
+            </div>
+            <!-- Teacher Cursor on Line 3 -->
+            <div class="grid grid-cols-[36px_1fr] gap-fib-13 items-center px-fib-8 py-fib-5 rounded-sm bg-lilac-pastel border border-primary/40">
+              <span class="text-primary-hover font-bold text-right select-none tabular-nums">3</span>
+              <div class="flex items-center justify-between gap-fib-13 min-w-0">
+                <pre class="text-on-lilac-pastel">    <span class="text-primary-hover font-semibold">for</span> n <span class="text-primary-hover font-semibold">in</span> nums:<span class="inline-block w-1 h-4 bg-primary align-middle ml-1 animate-pulse"></span></pre>
+                <span class="bg-surface-container text-on-surface border border-primary font-label text-label-sm px-fib-8 py-fib-5 rounded-full shrink-0" data-design-text-token="label-sm">You (Teacher)</span>
+              </div>
+            </div>
+            <!-- Student Cursor on Line 4 -->
+            <div id="inspected-line-4" class="grid grid-cols-[36px_1fr] gap-fib-13 items-center px-fib-8 py-fib-5 rounded-sm bg-error-container/80 border border-error/50">
+              <span class="text-on-error-container font-bold text-right select-none tabular-nums">4</span>
+              <div class="flex items-center justify-between gap-fib-13 min-w-0">
+                <pre class="text-on-error-container">        <span class="font-semibold">if</span> n % 2 = 0:<span class="inline-block w-1 h-4 bg-hint-cta align-middle ml-1 animate-pulse"></span></pre>
+                <span class="bg-hint-cta text-on-hint-cta font-label text-label-sm px-fib-8 py-fib-5 rounded-full shrink-0" data-design-text-token="label-sm">Mateo</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[36px_1fr] gap-fib-13 items-center px-fib-8 py-fib-5">
+              <span class="text-on-surface-variant text-right select-none tabular-nums">5</span>
+              <pre class="text-on-surface">            total += n</pre>
+            </div>
+            <div class="grid grid-cols-[36px_1fr] gap-fib-13 items-center px-fib-8 py-fib-5">
+              <span class="text-on-surface-variant text-right select-none tabular-nums">6</span>
+              <pre class="text-on-surface">    <span class="text-primary-hover font-semibold">return</span> total</pre>
+            </div>
+            <div class="grid grid-cols-[36px_1fr] gap-fib-13 items-center px-fib-8 py-fib-5">
+              <span class="text-on-surface-variant text-right select-none tabular-nums">7</span>
+              <pre class="text-on-surface"></pre>
+            </div>
+            <div class="grid grid-cols-[36px_1fr] gap-fib-13 items-center px-fib-8 py-fib-5">
+              <span class="text-on-surface-variant text-right select-none tabular-nums">8</span>
+              <pre class="text-on-surface"><span class="text-primary-hover font-semibold">print</span>(sum_evens([3, 8, 5, 12, 7]))</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Area (38.2%): Synced Student Output & AI Hint Log -->
+        <section class="grid grid-cols-1 md:grid-cols-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0">
+
+          <!-- Latest Run Output / Stderr -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 shadow-[0_8px_24px_-6px_rgba(35,41,70,0.06)]">
+            <div class="flex items-center justify-between gap-fib-8">
+              <h2 class="font-headline text-title-lg text-on-surface flex items-center gap-fib-8" data-design-text-token="title-lg">
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">terminal</span>
+                Student Run Output
+              </h2>
+              <span class="font-code text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">18 ms • Pyodide</span>
+            </div>
+
+            <div class="bg-error-container border border-error rounded-md p-fib-13 flex flex-col gap-fib-8">
+              <span class="self-start bg-error text-on-error font-headline text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">
+                Stderr • Line 4
+              </span>
+              <pre class="font-code text-code text-on-error-container whitespace-pre-wrap">SyntaxError: invalid syntax (&#39;main.py&#39;, line 4)</pre>
+            </div>
+          </div>
+
+          <!-- AI Hint Activity Log -->
+          <div class="bg-peach-pastel border border-outline-variant rounded-lg p-fib-21 flex flex-col justify-between gap-fib-13 shadow-[0_8px_24px_-6px_rgba(35,41,70,0.06)]">
+            <div class="flex items-center justify-between gap-fib-8">
+              <h2 class="font-headline text-title-lg text-on-peach-pastel" data-design-text-token="title-lg">AI Hint Log</h2>
+              <span class="bg-hint-cta text-on-hint-cta font-label text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums" data-design-text-token="label-sm">1 Hint Used</span>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-md p-fib-13 flex flex-col gap-fib-5">
+              <span class="font-headline text-label-sm text-on-surface" data-design-text-token="label-sm">10:14 AM • Socratic Hint #1</span>
+              <p class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+                Buddy guided Mateo to compare <code class="font-code">=</code> vs <code class="font-code">==</code> on line 4 without revealing the answer.
+              </p>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    function copyRoomCode() {
+      const txt = document.getElementById('copy-room-text');
+      txt.textContent = 'HUY402 • Copied!';
+      setTimeout(() => { txt.textContent = 'HUY402 • Copy Link'; }, 1800);
+    }
+
+    let aiOn = true;
+    function toggleAiHints() {
+      aiOn = !aiOn;
+      const btn = document.getElementById('ai-toggle-btn');
+      const lbl = document.getElementById('ai-toggle-label');
+      btn.setAttribute('aria-checked', String(aiOn));
+      lbl.textContent = aiOn ? 'AI Hints: ON' : 'AI Hints: OFF';
+      if (aiOn) {
+        btn.classList.add('bg-peach-pastel', 'text-on-peach-pastel');
+        btn.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+      } else {
+        btn.classList.remove('bg-peach-pastel', 'text-on-peach-pastel');
+        btn.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+      }
+    }
+
+    function filterRoster(type, el) {
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        p.classList.remove('bg-primary', 'text-on-primary');
+        p.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant');
+      });
+      el.classList.add('bg-primary', 'text-on-primary');
+      el.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant');
+
+      document.querySelectorAll('.student-card').forEach(card => {
+        if (type === 'all' || card.dataset.status === type) {
+          card.hidden = false;
+        } else {
+          card.hidden = true;
+        }
+      });
+    }
+
+    function highlightStudentLine() {
+      const line4 = document.getElementById('inspected-line-4');
+      line4.classList.add('ring-2', 'ring-primary');
+      setTimeout(() => line4.classList.remove('ring-2', 'ring-primary'), 1500);
+    }
+  </script>
+
+
+
+</body></html>

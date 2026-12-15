@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HuyRoom — Live Coding Classroom</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F8FAFF',
+        'on-surface': '#232946',
+        'on-surface-variant': '#64708A',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F4F6FC',
+        'outline': '#64708A',
+        'outline-variant': '#E3E8F7',
+        'primary': '#5B6CFF',
+        'on-primary': '#111111',
+        'primary-hover': '#4657EE',
+        'run-cta': '#1FB88A',
+        'on-run-cta': '#232946',
+        'hint-cta': '#FF9F43',
+        'on-hint-cta': '#232946',
+        'error': '#FF6B7A',
+        'on-error': '#232946',
+        'error-container': '#FFF0F2',
+        'on-error-container': '#8C1D2B',
+        'mint-pastel': '#E8F8F2',
+        'on-mint-pastel': '#14533E',
+        'peach-pastel': '#FFF1E6',
+        'on-peach-pastel': '#232946',
+        'lilac-pastel': '#F1EDFF',
+        'on-lilac-pastel': '#232946',
+        'terminal-surface': '#1E243D',
+        'on-terminal-surface': '#F8FAFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '13px',
+        'md': '13px',
+        'lg': '21px',
+        'full': '999px',
+      },
+      spacing: {
+        'fib-5': '5px',
+        'fib-8': '8px',
+        'fib-13': '13px',
+        'fib-21': '21px',
+        'fib-34': '34px',
+        'nav-height': '55px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['41.9px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['25.9px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '800' }],
+        'title-lg': ['20.4px', { lineHeight: '28px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '26px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-sm': ['12.6px', { lineHeight: '18px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Nunito:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .dot-grid-bg {
+      background-image: radial-gradient(#E3E8F7 1.5px, transparent 1.5px);
+      background-size: 21px 21px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] dot-grid-bg relative overflow-hidden flex flex-col justify-center items-center p-fib-21 lg:p-fib-34" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Floating Decorative Code Symbols -->
+    <div class="pointer-events-none select-none hidden md:block" aria-hidden="true">
+      <span class="absolute top-fib-34 left-[8%] font-code text-headline-md text-primary/30 rotate-[-12deg]">{ }</span>
+      <span class="absolute bottom-fib-34 left-[12%] font-code text-title-lg text-run-cta/40 rotate-[8deg]">&lt;/&gt;</span>
+      <span class="absolute top-[14%] right-[10%] font-code text-headline-md text-hint-cta/40 rotate-[14deg]">λ</span>
+      <span class="absolute bottom-[12%] right-[8%] font-code text-title-lg text-primary/25 rotate-[-8deg]">def( )</span>
+    </div>
+
+    <!-- Centered Brand Bar -->
+    <header class="w-full max-w-[1120px] flex items-center justify-between mb-fib-21 relative z-10">
+      <div class="flex items-center gap-fib-13 min-w-0">
+        <img src="/assets/mascot-avatar.png" alt="HuyRoom AI Buddy" class="w-10 h-10 rounded-md object-cover border border-outline-variant shadow-sm shrink-0">
+        <div class="min-w-0">
+          <span class="font-headline text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">HuyRoom</span>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full shrink-0" data-component-id="badge-live-status" data-component-type="badge" data-component-variant="success">
+        <span class="w-2 h-2 rounded-full bg-run-cta animate-pulse" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm">Live Classroom Ready</span>
+      </span>
+    </header>
+
+    <!-- Main Golden Ratio Split Container (38.2% Left / 61.8% Right) -->
+    <main class="w-full max-w-[1120px] grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-21 items-stretch relative z-10">
+
+      <!-- Left Column (38.2%): Pastel Lilac-to-Mint Gradient Mascot Card -->
+      <section class="bg-gradient-to-br from-lilac-pastel via-surface to-mint-pastel border border-outline-variant rounded-lg p-fib-21 lg:p-fib-34 flex flex-col justify-between gap-fib-21 shadow-[0_8px_24px_-6px_rgba(35,41,70,0.06)]">
+        <div class="flex flex-col gap-fib-13">
+          <div class="bg-surface-container/80 border border-outline-variant rounded-lg p-fib-13 flex items-center justify-center overflow-hidden">
+            <img src="/assets/mascot-hero.png" alt="Friendly HuyRoom robot cat mascot wearing tiny glasses waving hello" class="w-full max-w-[240px] aspect-square object-cover rounded-md">
+          </div>
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+            Code live with your teacher &amp; AI buddy!
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Jump into a shared coding room in seconds. Run Python in your browser and get gentle Socratic nudges whenever you get stuck.
+          </p>
+        </div>
+
+        <!-- 3 Mini Feature Pills -->
+        <div class="flex flex-wrap gap-fib-8">
+          <span class="inline-flex items-center gap-fib-5 bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">sync</span>
+            Realtime Sync
+          </span>
+          <span class="inline-flex items-center gap-fib-5 bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-[16px] text-run-cta" aria-hidden="true">bolt</span>
+            Instant Compiler
+          </span>
+          <span class="inline-flex items-center gap-fib-5 bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm px-fib-13 py-fib-5 rounded-full" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-[16px] text-hint-cta" aria-hidden="true">lightbulb</span>
+            Smart Hints
+          </span>
+        </div>
+      </section>
+
+      <!-- Right Column (61.8%): Clean White Join / Create Card -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 lg:p-fib-34 flex flex-col justify-between gap-fib-21 shadow-[0_8px_24px_-6px_rgba(35,41,70,0.06)]">
+
+        <!-- Pill Tab Switcher -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-fib-21">
+          <div role="tablist" aria-label="Classroom entry mode" class="grid grid-cols-2 gap-fib-5 bg-surface-container-low p-fib-5 rounded-full border border-outline-variant">
+            <button role="tab" id="tab-student" aria-selected="true" aria-controls="panel-student" tabindex="0" onclick="switchTab(&#39;student&#39;)" class="bg-surface-container text-on-surface shadow-sm font-headline text-body-lg py-fib-13 px-fib-13 rounded-full transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="body-lg">Student Join Room</span>
+            </button>
+            <button role="tab" id="tab-teacher" aria-selected="false" aria-controls="panel-teacher" tabindex="-1" onclick="switchTab(&#39;teacher&#39;)" class="text-on-surface-variant hover:text-on-surface font-headline text-body-lg py-fib-13 px-fib-13 rounded-full transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="body-lg">Teacher Create Room</span>
+            </button>
+          </div>
+
+          <!-- Student Join Room Panel -->
+          <div role="tabpanel" id="panel-student" aria-labelledby="tab-student" tabindex="0" class="flex flex-col gap-fib-21">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface mb-fib-5" data-design-text-token="headline-md">Ready to code?</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Enter the 6-character room code from your teacher to open your live workspace.
+              </p>
+            </div>
+
+            <form class="flex flex-col gap-fib-21" onsubmit="event.preventDefault(); window.location.href=&#39;../workspace/workspace.html&#39;;">
+              <!-- Room Code Input -->
+              <label data-component-id="input-field-room" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-fib-8">
+                <span class="font-headline text-label-sm text-on-surface" data-design-text-token="label-sm">Room Code</span>
+                <input type="text" value="HUY402" maxlength="8" placeholder="HUY402" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-21 py-fib-13 font-code text-headline-md uppercase tracking-widest text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container transition-colors duration-state-change" required>
+              </label>
+
+              <!-- Display Name Input -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-fib-8">
+                <span class="font-headline text-label-sm text-on-surface" data-design-text-token="label-sm">Your Display Name</span>
+                <input type="text" placeholder="e.g. Mateo Perez" value="Mateo Perez" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-21 py-fib-13 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container transition-colors duration-state-change" required>
+              </label>
+
+              <!-- Full-Width Join Classroom CTA -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-fib-8 bg-primary hover:bg-primary-hover text-on-primary font-headline text-body-lg px-fib-21 py-fib-13 rounded-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99]">
+                <span data-design-text-token="body-lg">Join Classroom</span>
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Teacher Create Room Panel -->
+          <div role="tabpanel" id="panel-teacher" aria-labelledby="tab-teacher" tabindex="0" hidden class="flex flex-col gap-fib-21">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface mb-fib-5" data-design-text-token="headline-md">Start a live session</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Create a classroom room to monitor student editors in real time and co-edit code together.
+              </p>
+            </div>
+
+            <form class="flex flex-col gap-fib-21" onsubmit="event.preventDefault(); window.location.href=&#39;../teacher/teacher.html&#39;;">
+              <label data-component-id="input-field-class-title" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-fib-8">
+                <span class="font-headline text-label-sm text-on-surface" data-design-text-token="label-sm">Classroom Title</span>
+                <input type="text" value="Python Basics — Period 3" placeholder="e.g. Python Basics — Period 3" class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-21 py-fib-13 font-body text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface-container transition-colors duration-state-change" required>
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-fib-13">
+                <label class="flex flex-col gap-fib-8">
+                  <span class="font-headline text-label-sm text-on-surface" data-design-text-token="label-sm">Language Runtime</span>
+                  <select class="w-full bg-surface-container-low border border-outline-variant rounded-md px-fib-13 py-fib-13 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <option selected>Python 3 (Pyodide)</option>
+                    <option>JavaScript (Browser)</option>
+                    <option>C++ 17 (WASM)</option>
+                  </select>
+                </label>
+
+                <div class="flex flex-col gap-fib-8 justify-end">
+                  <div class="bg-peach-pastel border border-outline-variant rounded-md px-fib-13 py-fib-13 flex items-center justify-between">
+                    <span class="font-headline text-label-sm text-on-peach-pastel" data-design-text-token="label-sm">AI Hint Buddy</span>
+                    <span class="bg-surface-container text-on-surface font-label text-label-sm px-fib-8 py-fib-5 rounded-full border border-outline-variant" data-design-text-token="label-sm">Enabled</span>
+                  </div>
+                </div>
+              </div>
+
+              <button data-component-id="button-primary-teacher" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-fib-8 bg-primary hover:bg-primary-hover text-on-primary font-headline text-body-lg px-fib-21 py-fib-13 rounded-md transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="body-lg">Create Live Room</span>
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">rocket_launch</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Gentle Reassurance Footer -->
+        <div class="pt-fib-13 border-t border-outline-variant flex items-center justify-between gap-fib-13 flex-wrap">
+          <div class="flex items-center gap-fib-8 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[18px] text-run-cta" aria-hidden="true">verified_user</span>
+            <span class="font-body text-label-sm" data-design-text-token="label-sm">No account needed • Runs safely in your browser</span>
+          </div>
+          <span class="font-code text-label-sm text-on-surface-variant" data-design-text-token="label-sm">v2.4 • Pyodide</span>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function switchTab(role) {
+      const studentTab = document.getElementById('tab-student');
+      const teacherTab = document.getElementById('tab-teacher');
+      const studentPanel = document.getElementById('panel-student');
+      const teacherPanel = document.getElementById('panel-teacher');
+
+      if (role === 'student') {
+        studentTab.setAttribute('aria-selected', 'true');
+        studentTab.classList.add('bg-surface-container', 'text-on-surface', 'shadow-sm');
+        studentTab.classList.remove('text-on-surface-variant');
+
+        teacherTab.setAttribute('aria-selected', 'false');
+        teacherTab.classList.remove('bg-surface-container', 'text-on-surface', 'shadow-sm');
+        teacherTab.classList.add('text-on-surface-variant');
+
+        studentPanel.hidden = false;
+        teacherPanel.hidden = true;
+      } else {
+        teacherTab.setAttribute('aria-selected', 'true');
+        teacherTab.classList.add('bg-surface-container', 'text-on-surface', 'shadow-sm');
+        teacherTab.classList.remove('text-on-surface-variant');
+
+        studentTab.setAttribute('aria-selected', 'false');
+        studentTab.classList.remove('bg-surface-container', 'text-on-surface', 'shadow-sm');
+        studentTab.classList.add('text-on-surface-variant');
+
+        teacherPanel.hidden = false;
+        studentPanel.hidden = true;
+      }
+    }
+  </script>
+
+
+
+</body></html>
