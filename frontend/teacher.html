@@ -133,6 +133,12 @@
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
           <span>Giao đề bài mới</span>
         </button>
+
+        <!-- Fullscreen Toggle (Shortcut: K or Alt+K) -->
+        <button id="btn-fullscreen" type="button" title="Toàn màn hình (Phím K hoặc Alt+K)" class="inline-flex items-center justify-center gap-fib-5 bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-8 rounded-full transition-colors duration-state-change ease-state-change">
+          <span id="btn-fullscreen-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">fullscreen</span>
+          <span id="btn-fullscreen-label" class="hidden xl:inline">Toàn màn hình (K)</span>
+        </button>
       </div>
     </header>
 
@@ -183,10 +189,17 @@
               </span>
             </div>
 
-            <button id="btn-highlight-line" type="button" class="inline-flex items-center gap-fib-8 bg-lilac-pastel hover:bg-primary/15 text-on-lilac-pastel border border-primary/30 font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">edit</span>
-              <span>Đánh dấu dòng đang trỏ</span>
-            </button>
+            <div class="flex items-center gap-fib-8 flex-wrap">
+              <button id="btn-highlight-line" type="button" class="inline-flex items-center gap-fib-8 bg-lilac-pastel hover:bg-primary/15 text-on-lilac-pastel border border-primary/30 font-headline text-label-sm px-fib-13 py-fib-8 rounded-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">edit</span>
+                <span>Đánh dấu dòng đang trỏ</span>
+              </button>
+
+              <button id="btn-teacher-run" type="button" class="inline-flex items-center justify-center gap-fib-8 bg-run-cta text-on-run-cta font-headline text-body-lg px-fib-21 py-fib-8 rounded-md transition-transform duration-state-change ease-state-change hover:brightness-95 active:scale-[0.98] disabled:opacity-60">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                <span>Chạy code</span>
+              </button>
+            </div>
           </div>
 
           <!-- Real Monaco Editor Mount Point -->
@@ -208,7 +221,9 @@
               </span>
             </div>
 
-            <pre id="student-output" class="hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[90px]">Chọn một học sinh để xem kết quả chạy code gần nhất...</pre>
+            <input id="teacher-stdin" type="text" placeholder="Input (stdin) tùy chọn khi thầy chạy thử code..." class="w-full bg-surface-container-low border border-outline-variant rounded-sm px-fib-13 py-fib-5 font-code text-label-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 shrink-0" />
+
+            <pre id="student-output" class="hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[90px]">Bấm "Chạy code" hoặc chọn một học sinh để xem kết quả chạy gần nhất...</pre>
           </div>
 
           <!-- AI Hint Activity Log -->
@@ -277,14 +292,31 @@
     import { APP_CONFIG } from "/js/config.js";
     import { HuyRoomSocketClient } from "/js/ws-client.js";
     import { SyncedMonacoEditor } from "/js/editor.js";
+    import { HybridCodeRunner } from "/js/compiler/runner.js";
+    import { initFullscreenShortcut } from "/js/fullscreen.js";
+
+    initFullscreenShortcut({
+      buttonEl: document.getElementById("btn-fullscreen"),
+      iconEl: document.getElementById("btn-fullscreen-icon"),
+      labelEl: document.getElementById("btn-fullscreen-label"),
+    });
 
     const roomCode = new URLSearchParams(window.location.search).get("room")?.toUpperCase();
-    const rawTeacher = roomCode ? sessionStorage.getItem(`huyroom_teacher_${roomCode}`) : null;
+    const rawTeacher = roomCode
+      ? (localStorage.getItem(`huyroom_teacher_${roomCode}`) || sessionStorage.getItem(`huyroom_teacher_${roomCode}`))
+      : null;
     if (!rawTeacher) {
       window.location.href = "/index.html";
       throw new Error("Missing teacher session");
     }
     const teacherData = JSON.parse(rawTeacher);
+    localStorage.setItem(`huyroom_teacher_${roomCode}`, JSON.stringify(teacherData));
+
+    const TEACHER_DRAFT_KEY = `huyroom_teacher_draft_${roomCode}`;
+    const TEACHER_STDIN_KEY = `huyroom_teacher_stdin_${roomCode}`;
+    const TEACHER_OUTPUT_KEY = `huyroom_teacher_output_${roomCode}`;
+    const TEACHER_SELECTED_KEY = `huyroom_teacher_selected_${roomCode}`;
+    const TEACHER_ASSIGN_DRAFT_KEY = `huyroom_teacher_assign_draft_${roomCode}`;
 
     document.getElementById("room-title-heading").textContent = teacherData.title || "HuyRoom Giáo viên";
     document.getElementById("room-code-badge").textContent = `Mã phòng: ${roomCode}`;
@@ -295,12 +327,48 @@
     const classLangSelect = document.getElementById("class-lang-select");
     const rosterSearch = document.getElementById("roster-search");
     const assignModal = document.getElementById("assign-modal");
+    const teacherStdin = document.getElementById("teacher-stdin");
+    const btnTeacherRun = document.getElementById("btn-teacher-run");
     const studentOutput = document.getElementById("student-output");
     const studentRunBadge = document.getElementById("student-run-badge");
     const aiHintLogBox = document.getElementById("ai-hint-log");
     const aiHintCountBadge = document.getElementById("ai-hint-count");
 
     classLangSelect.value = teacherData.default_language || "python";
+
+    const savedTeacherStdin = localStorage.getItem(TEACHER_STDIN_KEY);
+    if (savedTeacherStdin) teacherStdin.value = savedTeacherStdin;
+    teacherStdin.addEventListener("input", () => {
+      localStorage.setItem(TEACHER_STDIN_KEY, teacherStdin.value);
+    });
+
+    // Restore unfinished assignment draft if teacher reloaded while writing an exercise
+    const assignTitleEl = document.getElementById("assign-title");
+    const assignPromptEl = document.getElementById("assign-prompt");
+    const assignStarterEl = document.getElementById("assign-starter");
+    try {
+      const savedAssignDraft = JSON.parse(localStorage.getItem(TEACHER_ASSIGN_DRAFT_KEY) || "null");
+      if (savedAssignDraft) {
+        if (savedAssignDraft.title) assignTitleEl.value = savedAssignDraft.title;
+        if (savedAssignDraft.prompt) assignPromptEl.value = savedAssignDraft.prompt;
+        if (savedAssignDraft.starter) assignStarterEl.value = savedAssignDraft.starter;
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+    function persistAssignDraft() {
+      localStorage.setItem(
+        TEACHER_ASSIGN_DRAFT_KEY,
+        JSON.stringify({
+          title: assignTitleEl.value,
+          prompt: assignPromptEl.value,
+          starter: assignStarterEl.value,
+        })
+      );
+    }
+    assignTitleEl.addEventListener("input", persistAssignDraft);
+    assignPromptEl.addEventListener("input", persistAssignDraft);
+    assignStarterEl.addEventListener("input", persistAssignDraft);
 
     function syncAiToggleUI(enabled) {
       toggleAi.checked = Boolean(enabled);
@@ -489,12 +557,19 @@
       }
     }
 
+    const initialTeacherCode =
+      localStorage.getItem(TEACHER_DRAFT_KEY) ||
+      "# Nhập code để chạy thử hoặc bấm vào tên học sinh ở cột bên trái để xem & sửa trực tiếp...\n";
+
     const editor = new SyncedMonacoEditor({
       container: document.getElementById("teacher-editor"),
       language: teacherData.default_language || "python",
-      initialValue: "# Bấm vào thẻ học sinh ở cột bên trái để xem và sửa code trực tiếp...\n",
+      initialValue: initialTeacherCode,
       onLocalChange: ({ content, cursor }) => {
-        if (!selectedStudentId) return;
+        if (!selectedStudentId) {
+          localStorage.setItem(TEACHER_DRAFT_KEY, content);
+          return;
+        }
         currentRevision += 1;
         wsClient.send({
           type: "teacher_edit",
@@ -508,8 +583,19 @@
     });
     await editor.init();
 
+    // Restore saved teacher scratchpad output if no student selected yet
+    try {
+      const savedOut = JSON.parse(localStorage.getItem(TEACHER_OUTPUT_KEY) || "null");
+      if (savedOut && savedOut.status) {
+        renderOutputBox(savedOut.status, savedOut.stdout || "", savedOut.stderr || "", savedOut.runtimeMs ?? 0);
+      }
+    } catch {
+      // ignore
+    }
+
     async function selectStudent(pid) {
       selectedStudentId = pid;
+      localStorage.setItem(TEACHER_SELECTED_KEY, pid);
       const st = studentsMap.get(pid);
       document.getElementById("watching-title").textContent = `${st?.display_name || pid} • Live Inspector`;
       const liveStatus = document.getElementById("live-status");
@@ -602,6 +688,74 @@
       },
     });
     wsClient.connect();
+
+    // Restore fresh room settings & roster from DB immediately on reload
+    try {
+      const overviewRes = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}`, {
+        headers: { "X-Teacher-Token": teacherData.teacher_token },
+      });
+      if (overviewRes.ok) {
+        const overview = await overviewRes.json();
+        teacherData.title = overview.title;
+        teacherData.ai_enabled = overview.ai_enabled;
+        teacherData.default_language = overview.default_language;
+        localStorage.setItem(`huyroom_teacher_${roomCode}`, JSON.stringify(teacherData));
+        document.getElementById("room-title-heading").textContent = overview.title || "HuyRoom Giáo viên";
+        syncAiToggleUI(Boolean(overview.ai_enabled));
+        classLangSelect.value = overview.default_language || "python";
+        editor.setLanguage(classLangSelect.value);
+
+        for (const p of overview.participants || []) {
+          studentsMap.set(p.id, { ...studentsMap.get(p.id), ...p });
+        }
+        renderStudentList();
+
+        const prevSelected = localStorage.getItem(TEACHER_SELECTED_KEY);
+        if (prevSelected && studentsMap.has(prevSelected)) {
+          await selectStudent(prevSelected);
+        }
+      }
+    } catch {
+      // Keep WS-driven state if offline
+    }
+
+    // Teacher Run Code button (Hybrid Pyodide / Piston)
+    const teacherRunner = new HybridCodeRunner({ timeoutMs: 5000 });
+    btnTeacherRun.addEventListener("click", async () => {
+      btnTeacherRun.disabled = true;
+      studentRunBadge.className = "bg-lilac-pastel text-on-lilac-pastel font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
+      studentRunBadge.textContent = "Đang chạy...";
+      studentOutput.className = "hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[90px]";
+      studentOutput.textContent = "Đang biên dịch và thực thi mã nguồn...";
+
+      try {
+        const code = editor.getValue();
+        if (!selectedStudentId) {
+          localStorage.setItem(TEACHER_DRAFT_KEY, code);
+        }
+        const result = await teacherRunner.run({
+          language: classLangSelect.value,
+          code,
+          stdin: teacherStdin.value,
+          roomCode: selectedStudentId ? roomCode : null,
+          participantId: selectedStudentId || null,
+        });
+        const status = result.timed_out ? "timeout" : (result.exit_code === 0 ? "success" : "error");
+        renderOutputBox(status, result.stdout || "", result.stderr || "", result.runtime_ms ?? 0);
+        const engineLabel = result.engine === "pyodide" ? "Pyodide" : "Piston";
+        studentRunBadge.textContent = `${status === "success" ? "Đã chạy đạt" : "Có lỗi"} • ${result.runtime_ms ?? 0}ms • ${engineLabel}`;
+        if (!selectedStudentId) {
+          localStorage.setItem(
+            TEACHER_OUTPUT_KEY,
+            JSON.stringify({ status, stdout: result.stdout || "", stderr: result.stderr || "", runtimeMs: result.runtime_ms ?? 0 })
+          );
+        }
+      } catch (err) {
+        renderOutputBox("error", "", err.message || "Không thể chạy code lúc này.", 0);
+      } finally {
+        btnTeacherRun.disabled = false;
+      }
+    });
 
     // Copy invite link
     const btnCopyLink = document.getElementById("btn-copy-link");
@@ -717,6 +871,7 @@
         }),
       });
       if (res.ok) {
+        localStorage.removeItem(TEACHER_ASSIGN_DRAFT_KEY);
         const label = btnPushAssignment.querySelector("span:last-child");
         if (label) label.textContent = "Đã gửi xuống lớp!";
         window.setTimeout(() => {

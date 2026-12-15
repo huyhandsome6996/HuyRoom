@@ -331,7 +331,10 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Không thể vào phòng. Hãy kiểm tra lại mã phòng nhé.");
-        sessionStorage.setItem("huyroom_student", JSON.stringify(data));
+        const serialized = JSON.stringify(data);
+        localStorage.setItem(`huyroom_student_${data.room_code}`, serialized);
+        localStorage.setItem("huyroom_student", serialized);
+        sessionStorage.setItem("huyroom_student", serialized);
         window.location.href = `/workspace.html?room=${encodeURIComponent(data.room_code)}`;
       } catch (err) {
         showError(err.message);
@@ -354,7 +357,9 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Không thể tạo phòng lúc này.");
-        sessionStorage.setItem(`huyroom_teacher_${data.room_code}`, JSON.stringify(data));
+        const serialized = JSON.stringify(data);
+        localStorage.setItem(`huyroom_teacher_${data.room_code}`, serialized);
+        sessionStorage.setItem(`huyroom_teacher_${data.room_code}`, serialized);
         window.location.href = `/teacher.html?room=${encodeURIComponent(data.room_code)}`;
       } catch (err) {
         showError(err.message);

@@ -240,6 +240,7 @@ def test_full_e2e_classroom_flow() -> None:
             "/css/tokens.css",
             "/css/main.css",
             "/js/editor.js",
+            "/js/fullscreen.js",
             "/js/compiler/runner.js",
         ]
         for path in static_paths:
@@ -257,13 +258,13 @@ def test_full_e2e_classroom_flow() -> None:
                 "room-badge", "sync-badge", "teacher-editing-pill", "student-name-badge",
                 "assignment-title", "lang-pill", "assignment-body", "btn-ai-hint",
                 "ai-hint-box", "lang-select", "btn-reset", "btn-run", "editor-container",
-                "run-meta", "stdin-input", "output-box",
+                "run-meta", "stdin-input", "output-box", "btn-fullscreen",
             ],
             "/teacher.html": [
                 "room-code-badge", "btn-copy-link", "toggle-ai", "student-count",
                 "student-list", "assign-title", "assign-prompt", "assign-starter",
                 "btn-push-assignment", "watching-title", "live-status", "teacher-editor",
-                "student-run-badge", "student-output",
+                "student-run-badge", "student-output", "btn-teacher-run", "btn-fullscreen",
             ],
         }
         for route, required_ids in dom_contracts.items():

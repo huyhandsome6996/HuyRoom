@@ -182,6 +182,73 @@ async def join_room(
     )
 
 
+@router.get("/rooms/{room_code}/me", response_model=JoinRoomResponse)
+def get_student_session_state(
+    room_code: str,
+    x_session_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+) -> JoinRoomResponse:
+    room = room_service.get_room_by_code(db, room_code)
+    if not x_session_token:
+        raise HTTPException(status_code=403, detail="Thiếu mã phiên học sinh.")
+    participant = db.scalar(
+        select(Participant).where(
+            Participant.room_id == room.id,
+            Participant.session_token == x_session_token,
+        )
+    )
+    if not participant:
+        raise HTTPException(status_code=404, detail="Phiên học sinh không tồn tại.")
+
+    current = room_service.get_current_assignment(db, room.id)
+    snap = db.scalar(select(CodeSnapshot).where(CodeSnapshot.participant_id == participant.id))
+    cached = room_hub.get_cached_code(room.room_code, participant.id)
+    db_revision = snap.revision if snap else 0
+
+    if cached and int(cached.get("revision", 0)) >= db_revision:
+        content = str(cached.get("content", ""))
+        revision = int(cached.get("revision", db_revision))
+        language = str(cached.get("language", snap.language if snap else room.default_language))
+        last_editor_role = str(cached.get("last_editor_role", snap.last_editor_role if snap else "student"))
+    else:
+        content = snap.content if snap else ""
+        revision = db_revision
+        language = snap.language if snap else room.default_language
+        last_editor_role = snap.last_editor_role if snap else "student"
+
+    return JoinRoomResponse(
+        participant_id=participant.id,
+        session_token=participant.session_token,
+        room_code=room.room_code,
+        display_name=participant.display_name,
+        room={
+            "title": room.title,
+            "teacher_name": room.teacher_name,
+            "default_language": room.default_language,
+            "ai_enabled": room.ai_enabled,
+        },
+        current_assignment=(
+            AssignmentOut(
+                id=current.id,
+                title=current.title,
+                prompt_markdown=current.prompt_markdown,
+                starter_code=current.starter_code,
+                language=current.language,
+                is_current=current.is_current,
+                created_at=current.created_at,
+            )
+            if current
+            else None
+        ),
+        snapshot=SnapshotOut(
+            content=content,
+            revision=revision,
+            language=language,
+            last_editor_role=last_editor_role,
+        ),
+    )
+
+
 @router.get("/rooms/{room_code}/participants/{participant_id}/snapshot")
 def get_participant_snapshot(
     room_code: str,

@@ -123,6 +123,11 @@ Base URL (WebSocket): `/ws`
 }
 ```
 
+#### Khôi phục phiên học sinh khi tải lại trang (F5)
+- **`GET /api/v1/rooms/{room_code}/me`**
+- Header bắt buộc: `X-Session-Token: <session_token>`
+- Response `200 OK`: Trả về cấu trúc giống `JoinRoomResponse` với đề bài mới nhất, cài đặt phòng mới nhất và `snapshot` code mới nhất (kết hợp RAM cache + DB).
+
 #### Giáo viên giao đề bài mới xuống lớp
 - **`POST /api/v1/rooms/{room_code}/assignments`**
 - Header bắt buộc: `X-Teacher-Token: <teacher_token>`

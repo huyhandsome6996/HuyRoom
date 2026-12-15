@@ -128,6 +128,12 @@
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">front_hand</span>
           <span id="raise-hand-label">Giơ tay</span>
         </button>
+
+        <!-- Fullscreen Toggle (Shortcut: K or Alt+K) -->
+        <button id="btn-fullscreen" type="button" title="Toàn màn hình (Phím K hoặc Alt+K)" class="inline-flex items-center justify-center gap-fib-5 bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-8 rounded-full transition-colors duration-state-change ease-state-change">
+          <span id="btn-fullscreen-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">fullscreen</span>
+          <span id="btn-fullscreen-label" class="hidden md:inline">Toàn màn hình (K)</span>
+        </button>
       </div>
     </header>
 
@@ -260,13 +266,63 @@
     import { HuyRoomSocketClient } from "/js/ws-client.js";
     import { SyncedMonacoEditor } from "/js/editor.js";
     import { HybridCodeRunner } from "/js/compiler/runner.js";
+    import { initFullscreenShortcut } from "/js/fullscreen.js";
 
-    const rawSession = sessionStorage.getItem("huyroom_student");
+    initFullscreenShortcut({
+      buttonEl: document.getElementById("btn-fullscreen"),
+      iconEl: document.getElementById("btn-fullscreen-icon"),
+      labelEl: document.getElementById("btn-fullscreen-label"),
+    });
+
+    const urlRoomCode = new URLSearchParams(window.location.search).get("room")?.toUpperCase();
+    const rawSession =
+      (urlRoomCode && localStorage.getItem(`huyroom_student_${urlRoomCode}`)) ||
+      localStorage.getItem("huyroom_student") ||
+      sessionStorage.getItem("huyroom_student");
     if (!rawSession) {
-      window.location.href = "/index.html";
+      window.location.href = urlRoomCode ? `/index.html?room=${encodeURIComponent(urlRoomCode)}` : "/index.html";
       throw new Error("Missing student session");
     }
-    const session = JSON.parse(rawSession);
+    let session = JSON.parse(rawSession);
+
+    const DRAFT_KEY = `huyroom_student_draft_${session.room_code}_${session.participant_id}`;
+    function loadDraft() {
+      try {
+        return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+    function saveDraft(patch) {
+      const next = { ...(loadDraft() || {}), ...patch };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(next));
+    }
+
+    // Fetch fresh room state, assignment & code snapshot from server on reload
+    try {
+      const meRes = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(session.room_code)}/me`, {
+        headers: { "X-Session-Token": session.session_token },
+      });
+      if (meRes.ok) {
+        const fresh = await meRes.json();
+        session = fresh;
+        const serialized = JSON.stringify(fresh);
+        localStorage.setItem(`huyroom_student_${fresh.room_code}`, serialized);
+        localStorage.setItem("huyroom_student", serialized);
+        sessionStorage.setItem("huyroom_student", serialized);
+      }
+    } catch {
+      // Keep local cached session if offline
+    }
+
+    const savedDraft = loadDraft();
+    const serverRev = session.snapshot?.revision || 0;
+    const draftRev = savedDraft?.revision || 0;
+    const useLocalDraft = Boolean(
+      savedDraft &&
+      typeof savedDraft.content === "string" &&
+      (draftRev > serverRev || (savedDraft.content.length > 0 && !session.snapshot?.content))
+    );
 
     const FILE_NAMES = {
       python: "main.py",
@@ -275,9 +331,9 @@
       java: "Main.java",
     };
 
-    let revision = session.snapshot?.revision || 0;
+    let revision = useLocalDraft ? Math.max(draftRev, serverRev) : serverRev;
     let starterCode = session.current_assignment?.starter_code || "";
-    let lastStderr = "";
+    let lastStderr = savedDraft?.lastStderr || "";
     let handRaised = false;
     let teacherPillTimer = null;
 
@@ -295,6 +351,7 @@
     const aiHintBox = document.getElementById("ai-hint-box");
     const btnRun = document.getElementById("btn-run");
     const runMeta = document.getElementById("run-meta");
+    const stdinInput = document.getElementById("stdin-input");
     const outputBox = document.getElementById("output-box");
     const btnRaiseHand = document.getElementById("btn-raise-hand");
     const raiseHandLabel = document.getElementById("raise-hand-label");
@@ -303,10 +360,23 @@
     roomBadge.textContent = `${roomTitlePrefix}Phòng: ${session.room_code}`;
     studentNameBadge.textContent = session.display_name;
 
-    const initialLang = session.snapshot?.language || session.room?.default_language || "python";
+    const initialLang = (useLocalDraft && savedDraft?.language) || session.snapshot?.language || session.room?.default_language || "python";
     langSelect.value = initialLang;
     langPill.textContent = initialLang;
     editorFilename.textContent = FILE_NAMES[initialLang] || "main.py";
+
+    if (savedDraft?.stdin) {
+      stdinInput.value = savedDraft.stdin;
+    }
+    if (savedDraft?.lastOutput) {
+      outputBox.textContent = savedDraft.lastOutput;
+      outputBox.className = savedDraft.lastOutputClass || "hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[100px]";
+      if (savedDraft.lastRunMeta) runMeta.textContent = savedDraft.lastRunMeta;
+    }
+
+    stdinInput.addEventListener("input", () => {
+      saveDraft({ stdin: stdinInput.value });
+    });
 
     function setAiEnabled(enabled) {
       btnAiHint.disabled = !enabled;
@@ -392,6 +462,7 @@
         if (msg.type === "code_sync_from_teacher") {
           revision = msg.revision || revision + 1;
           editor.applyRemoteValue(msg.content || "", msg.highlight_line || null);
+          saveDraft({ content: msg.content || "", revision, language: langSelect.value });
           teacherEditingPill.hidden = false;
           window.clearTimeout(teacherPillTimer);
           teacherPillTimer = window.setTimeout(() => {
@@ -402,6 +473,7 @@
           if (msg.push_starter_to_students && msg.assignment?.starter_code) {
             revision += 1;
             editor.applyRemoteValue(msg.assignment.starter_code);
+            saveDraft({ content: msg.assignment.starter_code, revision, language: langSelect.value });
           }
         } else if (msg.type === "room_settings_updated") {
           setAiEnabled(Boolean(msg.ai_enabled));
@@ -410,17 +482,23 @@
             langPill.textContent = msg.default_language;
             editorFilename.textContent = FILE_NAMES[msg.default_language];
             editor.setLanguage(msg.default_language);
+            saveDraft({ language: msg.default_language });
           }
         }
       },
     });
 
+    const initialCode = useLocalDraft
+      ? savedDraft.content
+      : (session.snapshot?.content || starterCode || 'print("Xin chào HuyRoom!")\n');
+
     const editor = new SyncedMonacoEditor({
       container: document.getElementById("editor-container"),
       language: langSelect.value,
-      initialValue: session.snapshot?.content || starterCode || 'print("Xin chào HuyRoom!")\n',
+      initialValue: initialCode,
       onLocalChange: ({ content, cursor }) => {
         revision += 1;
+        saveDraft({ content, revision, language: langSelect.value });
         wsClient.send({
           type: "code_change",
           content,
@@ -440,6 +518,7 @@
       langPill.textContent = lang;
       editorFilename.textContent = FILE_NAMES[lang] || "main.py";
       editor.setLanguage(lang);
+      saveDraft({ language: lang });
     });
 
     btnRaiseHand.addEventListener("click", () => {
@@ -498,6 +577,13 @@
           runMeta.className = "bg-error-container text-on-error-container border border-error font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
           runMeta.textContent = `Có lỗi • ${result.runtime_ms} ms • ${engineLabel}`;
         }
+
+        saveDraft({
+          lastStderr,
+          lastOutput: outputBox.textContent,
+          lastOutputClass: outputBox.className,
+          lastRunMeta: runMeta.textContent,
+        });
 
         if (result.engine === "pyodide") {
           wsClient.send({ type: "execution_result", ...result });
