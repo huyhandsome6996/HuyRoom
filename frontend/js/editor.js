@@ -27,15 +27,22 @@ export class SyncedMonacoEditor {
     this.debounceTimer = null;
     this.decorations = [];
     this.resizeObserver = null;
+    this._onThemeChange = (e) => {
+      const nextTheme = e.detail?.monaco || document.documentElement.dataset.monacoTheme || "vs";
+      if (window.monaco && this.editor) {
+        window.monaco.editor.setTheme(nextTheme);
+      }
+    };
   }
 
   async init() {
     try {
       await loadMonacoLoader();
+      const initialTheme = document.documentElement.dataset.monacoTheme || "vs";
       this.editor = window.monaco.editor.create(this.container, {
         value: this.initialValue,
         language: this.language,
-        theme: "vs",
+        theme: initialTheme,
         automaticLayout: true,
         minimap: { enabled: false },
         fontSize: 14,
@@ -45,6 +52,8 @@ export class SyncedMonacoEditor {
         scrollBeyondLastLine: false,
         padding: { top: 13, bottom: 13 },
       });
+
+      window.addEventListener("huyroom:themechange", this._onThemeChange);
 
       if (typeof ResizeObserver !== "undefined") {
         this.resizeObserver = new ResizeObserver(() => {
@@ -132,6 +141,7 @@ export class SyncedMonacoEditor {
 
   dispose() {
     window.clearTimeout(this.debounceTimer);
+    window.removeEventListener("huyroom:themechange", this._onThemeChange);
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
       this.resizeObserver = null;

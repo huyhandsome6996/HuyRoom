@@ -8,6 +8,22 @@ body {
   color: var(--hr-text-main);
   background-color: var(--hr-bg-canvas);
   -webkit-font-smoothing: antialiased;
+  transition: background-color var(--hr-motion-fast), color var(--hr-motion-fast);
+}
+
+@keyframes hr-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hr-theme-popover {
+  animation: hr-popover-in 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 [hidden] {

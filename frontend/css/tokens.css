@@ -1,40 +1,69 @@
-:root {
+:root,
+:root[data-theme="default"] {
   /* Golden Ratio Constants (1 : 1.618) */
   --hr-phi: 1.618;
   --hr-ratio-minor: 38.2%;
   --hr-ratio-major: 61.8%;
 
-  /* Canvas & Surfaces (Synced with Stitch Design System) */
-  --hr-bg-canvas: #F8FAFF;
-  --hr-bg-surface: #FFFFFF;
-  --hr-bg-surface-low: #F4F6FC;
-  --hr-terminal-surface: #1E243D;
-  --hr-on-terminal-surface: #F8FAFF;
+  /* RGB Channel Tokens (Default — Periwinkle Pastel) */
+  --hr-surface-rgb: 248 250 255;            /* #F8FAFF */
+  --hr-surface-container-rgb: 255 255 255;  /* #FFFFFF */
+  --hr-surface-low-rgb: 244 246 252;        /* #F4F6FC */
+  --hr-terminal-surface-rgb: 30 36 61;      /* #1E243D */
+  --hr-on-terminal-rgb: 248 250 255;        /* #F8FAFF */
 
-  /* Pastel Accents */
-  --hr-bg-pastel-mint: #E8F8F2;
-  --hr-on-pastel-mint: #14533E;
-  --hr-bg-pastel-peach: #FFF1E6;
-  --hr-on-pastel-peach: #232946;
-  --hr-bg-pastel-lilac: #F1EDFF;
-  --hr-on-pastel-lilac: #232946;
+  --hr-pastel-mint-rgb: 232 248 242;        /* #E8F8F2 */
+  --hr-on-pastel-mint-rgb: 20 83 62;        /* #14533E */
+  --hr-pastel-peach-rgb: 255 241 230;       /* #FFF1E6 */
+  --hr-on-pastel-peach-rgb: 35 41 70;       /* #232946 */
+  --hr-pastel-lilac-rgb: 241 237 255;       /* #F1EDFF */
+  --hr-on-pastel-lilac-rgb: 35 41 70;       /* #232946 */
 
-  /* Interactive & Semantic Colors (WCAG AA Contrast) */
-  --hr-primary: #5B6CFF;
-  --hr-primary-hover: #4657EE;
-  --hr-on-primary: #FFFFFF;
-  --hr-accent-mint: #1FB88A;
-  --hr-on-run-cta: #232946;
-  --hr-accent-amber: #FF9F43;
-  --hr-on-hint-cta: #232946;
-  --hr-danger-soft: #FF6B7A;
-  --hr-danger-container: #FFF0F2;
-  --hr-on-danger-container: #8C1D2B;
+  --hr-primary-rgb: 91 108 255;             /* #5B6CFF */
+  --hr-primary-hover-rgb: 70 87 238;        /* #4657EE */
+  --hr-on-primary-rgb: 255 255 255;         /* #FFFFFF */
+  --hr-run-cta-rgb: 31 184 138;             /* #1FB88A */
+  --hr-on-run-cta-rgb: 35 41 70;            /* #232946 */
+  --hr-hint-cta-rgb: 255 159 67;            /* #FF9F43 */
+  --hr-on-hint-cta-rgb: 35 41 70;           /* #232946 */
 
-  /* Text & Borders */
-  --hr-text-main: #232946;
-  --hr-text-muted: #64708A;
-  --hr-border-soft: #E3E8F7;
+  --hr-error-rgb: 255 107 122;              /* #FF6B7A */
+  --hr-on-error-rgb: 35 41 70;              /* #232946 */
+  --hr-error-container-rgb: 255 240 242;    /* #FFF0F2 */
+  --hr-on-error-container-rgb: 140 29 43;   /* #8C1D2B */
+
+  --hr-on-surface-rgb: 35 41 70;            /* #232946 */
+  --hr-on-surface-variant-rgb: 100 112 138; /* #64708A */
+  --hr-outline-variant-rgb: 227 232 247;    /* #E3E8F7 */
+
+  /* Semantic Aliases */
+  --hr-bg-canvas: rgb(var(--hr-surface-rgb));
+  --hr-bg-surface: rgb(var(--hr-surface-container-rgb));
+  --hr-bg-surface-low: rgb(var(--hr-surface-low-rgb));
+  --hr-terminal-surface: rgb(var(--hr-terminal-surface-rgb));
+  --hr-on-terminal-surface: rgb(var(--hr-on-terminal-rgb));
+
+  --hr-bg-pastel-mint: rgb(var(--hr-pastel-mint-rgb));
+  --hr-on-pastel-mint: rgb(var(--hr-on-pastel-mint-rgb));
+  --hr-bg-pastel-peach: rgb(var(--hr-pastel-peach-rgb));
+  --hr-on-pastel-peach: rgb(var(--hr-on-pastel-peach-rgb));
+  --hr-bg-pastel-lilac: rgb(var(--hr-pastel-lilac-rgb));
+  --hr-on-pastel-lilac: rgb(var(--hr-on-pastel-lilac-rgb));
+
+  --hr-primary: rgb(var(--hr-primary-rgb));
+  --hr-primary-hover: rgb(var(--hr-primary-hover-rgb));
+  --hr-on-primary: rgb(var(--hr-on-primary-rgb));
+  --hr-accent-mint: rgb(var(--hr-run-cta-rgb));
+  --hr-on-run-cta: rgb(var(--hr-on-run-cta-rgb));
+  --hr-accent-amber: rgb(var(--hr-hint-cta-rgb));
+  --hr-on-hint-cta: rgb(var(--hr-on-hint-cta-rgb));
+  --hr-danger-soft: rgb(var(--hr-error-rgb));
+  --hr-danger-container: rgb(var(--hr-error-container-rgb));
+  --hr-on-danger-container: rgb(var(--hr-on-error-container-rgb));
+
+  --hr-text-main: rgb(var(--hr-on-surface-rgb));
+  --hr-text-muted: rgb(var(--hr-on-surface-variant-rgb));
+  --hr-border-soft: rgb(var(--hr-outline-variant-rgb));
 
   /* Typography Families */
   --hr-font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -67,4 +96,155 @@
   --hr-shadow-soft: 0 8px 24px -6px rgba(35, 41, 70, 0.06);
   --hr-motion-fast: 150ms ease-out;
   --hr-motion-enter: 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Theme 2: Matcha Garden (Trà Xanh Dịu Mắt) */
+:root[data-theme="matcha"] {
+  --hr-surface-rgb: 244 249 245;            /* #F4F9F5 */
+  --hr-surface-container-rgb: 255 255 255;  /* #FFFFFF */
+  --hr-surface-low-rgb: 235 244 238;        /* #EBF4EE */
+  --hr-terminal-surface-rgb: 24 41 34;      /* #182922 */
+  --hr-on-terminal-rgb: 238 249 243;        /* #EEF9F3 */
+
+  --hr-pastel-mint-rgb: 226 246 236;        /* #E2F6EC */
+  --hr-on-pastel-mint-rgb: 20 83 62;        /* #14533E */
+  --hr-pastel-peach-rgb: 255 245 228;       /* #FFF5E4 */
+  --hr-on-pastel-peach-rgb: 46 36 23;       /* #2E2417 */
+  --hr-pastel-lilac-rgb: 230 243 238;       /* #E6F3EE */
+  --hr-on-pastel-lilac-rgb: 27 46 38;       /* #1B2E26 */
+
+  --hr-primary-rgb: 45 138 104;             /* #2D8A68 */
+  --hr-primary-hover-rgb: 34 110 82;        /* #226E52 */
+  --hr-on-primary-rgb: 255 255 255;         /* #FFFFFF */
+  --hr-run-cta-rgb: 52 199 138;             /* #34C78A */
+  --hr-on-run-cta-rgb: 18 41 32;            /* #122920 */
+  --hr-hint-cta-rgb: 245 166 66;            /* #F5A642 */
+  --hr-on-hint-cta-rgb: 43 31 14;           /* #2B1F0E */
+
+  --hr-on-surface-rgb: 27 46 38;            /* #1B2E26 */
+  --hr-on-surface-variant-rgb: 85 112 99;   /* #557063 */
+  --hr-outline-variant-rgb: 212 230 218;    /* #D4E6DA */
+  --hr-shadow-soft: 0 8px 24px -6px rgba(27, 46, 38, 0.07);
+}
+
+/* Theme 3: Sakura Blossom (Anh Đào Pastel) */
+:root[data-theme="sakura"] {
+  --hr-surface-rgb: 255 247 250;            /* #FFF7FA */
+  --hr-surface-container-rgb: 255 255 255;  /* #FFFFFF */
+  --hr-surface-low-rgb: 253 240 245;        /* #FDF0F5 */
+  --hr-terminal-surface-rgb: 43 27 41;      /* #2B1B29 */
+  --hr-on-terminal-rgb: 255 245 249;        /* #FFF5F9 */
+
+  --hr-pastel-mint-rgb: 230 248 243;        /* #E6F8F3 */
+  --hr-on-pastel-mint-rgb: 19 82 68;        /* #135244 */
+  --hr-pastel-peach-rgb: 255 241 232;       /* #FFF1E8 */
+  --hr-on-pastel-peach-rgb: 46 31 43;       /* #2E1F2B */
+  --hr-pastel-lilac-rgb: 253 235 243;       /* #FDEBF3 */
+  --hr-on-pastel-lilac-rgb: 46 31 43;       /* #2E1F2B */
+
+  --hr-primary-rgb: 217 75 124;             /* #D94B7C */
+  --hr-primary-hover-rgb: 191 54 102;       /* #BF3666 */
+  --hr-on-primary-rgb: 255 255 255;         /* #FFFFFF */
+  --hr-run-cta-rgb: 32 181 150;             /* #20B596 */
+  --hr-on-run-cta-rgb: 19 43 38;            /* #132B26 */
+  --hr-hint-cta-rgb: 255 162 76;            /* #FFA24C */
+  --hr-on-hint-cta-rgb: 46 31 43;           /* #2E1F2B */
+
+  --hr-on-surface-rgb: 46 31 43;            /* #2E1F2B */
+  --hr-on-surface-variant-rgb: 122 94 114;  /* #7A5E72 */
+  --hr-outline-variant-rgb: 242 216 228;    /* #F2D8E4 */
+  --hr-shadow-soft: 0 8px 24px -6px rgba(46, 31, 43, 0.07);
+}
+
+/* Theme 4: Warm Latte (Giấy Ấm Chống Mỏi Mắt) */
+:root[data-theme="latte"] {
+  --hr-surface-rgb: 250 245 238;            /* #FAF5EE */
+  --hr-surface-container-rgb: 255 253 249;  /* #FFFDF9 */
+  --hr-surface-low-rgb: 243 235 224;        /* #F3EBE0 */
+  --hr-terminal-surface-rgb: 38 30 25;      /* #261E19 */
+  --hr-on-terminal-rgb: 250 245 238;        /* #FAF5EE */
+
+  --hr-pastel-mint-rgb: 230 245 238;        /* #E6F5EE */
+  --hr-on-pastel-mint-rgb: 25 79 60;        /* #194F3C */
+  --hr-pastel-peach-rgb: 252 239 224;       /* #FCEFE0 */
+  --hr-on-pastel-peach-rgb: 45 36 30;       /* #2D241E */
+  --hr-pastel-lilac-rgb: 245 234 226;       /* #F5EAE2 */
+  --hr-on-pastel-lilac-rgb: 45 36 30;       /* #2D241E */
+
+  --hr-primary-rgb: 200 90 50;              /* #C85A32 */
+  --hr-primary-hover-rgb: 174 72 35;        /* #AE4823 */
+  --hr-on-primary-rgb: 255 255 255;         /* #FFFFFF */
+  --hr-run-cta-rgb: 43 182 137;             /* #2BB689 */
+  --hr-on-run-cta-rgb: 20 43 35;            /* #142B23 */
+  --hr-hint-cta-rgb: 242 162 60;            /* #F2A23C */
+  --hr-on-hint-cta-rgb: 45 36 30;           /* #2D241E */
+
+  --hr-on-surface-rgb: 45 36 30;            /* #2D241E */
+  --hr-on-surface-variant-rgb: 115 99 87;   /* #736357 */
+  --hr-outline-variant-rgb: 230 217 200;    /* #E6D9C8 */
+  --hr-shadow-soft: 0 8px 24px -6px rgba(45, 36, 30, 0.07);
+}
+
+/* Theme 5: Ocean Breeze (Biển Xanh Mát Mẻ) */
+:root[data-theme="ocean"] {
+  --hr-surface-rgb: 242 249 255;            /* #F2F9FF */
+  --hr-surface-container-rgb: 255 255 255;  /* #FFFFFF */
+  --hr-surface-low-rgb: 232 243 252;        /* #E8F3FC */
+  --hr-terminal-surface-rgb: 18 35 56;      /* #122338 */
+  --hr-on-terminal-rgb: 240 248 255;        /* #F0F8FF */
+
+  --hr-pastel-mint-rgb: 227 249 242;        /* #E3F9F2 */
+  --hr-on-pastel-mint-rgb: 16 82 65;        /* #105241 */
+  --hr-pastel-peach-rgb: 255 243 228;       /* #FFF3E4 */
+  --hr-on-pastel-peach-rgb: 22 41 66;       /* #162942 */
+  --hr-pastel-lilac-rgb: 228 242 254;       /* #E4F2FE */
+  --hr-on-pastel-lilac-rgb: 22 41 66;       /* #162942 */
+
+  --hr-primary-rgb: 2 132 199;              /* #0284C7 */
+  --hr-primary-hover-rgb: 3 105 161;        /* #0369A1 */
+  --hr-on-primary-rgb: 255 255 255;         /* #FFFFFF */
+  --hr-run-cta-rgb: 24 184 148;             /* #18B894 */
+  --hr-on-run-cta-rgb: 15 42 36;            /* #0F2A24 */
+  --hr-hint-cta-rgb: 255 162 61;            /* #FFA23D */
+  --hr-on-hint-cta-rgb: 22 41 66;           /* #162942 */
+
+  --hr-on-surface-rgb: 22 41 66;            /* #162942 */
+  --hr-on-surface-variant-rgb: 85 111 140;  /* #556F8C */
+  --hr-outline-variant-rgb: 207 227 245;    /* #CFE3F5 */
+  --hr-shadow-soft: 0 8px 24px -6px rgba(22, 41, 66, 0.07);
+}
+
+/* Theme 6: Midnight Indigo (Chế Độ Tối Dịu Mắt) */
+:root[data-theme="midnight"] {
+  color-scheme: dark;
+  --hr-surface-rgb: 18 22 41;               /* #121629 */
+  --hr-surface-container-rgb: 27 33 58;     /* #1B213A */
+  --hr-surface-low-rgb: 35 43 74;           /* #232B4A */
+  --hr-terminal-surface-rgb: 13 17 32;      /* #0D1120 */
+  --hr-on-terminal-rgb: 234 240 255;        /* #EAF0FF */
+
+  --hr-pastel-mint-rgb: 22 54 50;           /* #163632 */
+  --hr-on-pastel-mint-rgb: 123 240 200;     /* #7BF0C8 */
+  --hr-pastel-peach-rgb: 51 39 36;          /* #332724 */
+  --hr-on-pastel-peach-rgb: 255 215 179;    /* #FFD7B3 */
+  --hr-pastel-lilac-rgb: 38 40 79;          /* #26284F */
+  --hr-on-pastel-lilac-rgb: 216 212 255;    /* #D8D4FF */
+
+  --hr-primary-rgb: 116 132 255;            /* #7484FF */
+  --hr-primary-hover-rgb: 93 111 245;       /* #5D6FF5 */
+  --hr-on-primary-rgb: 255 255 255;         /* #FFFFFF */
+  --hr-run-cta-rgb: 46 211 162;             /* #2ED3A2 */
+  --hr-on-run-cta-rgb: 14 28 26;            /* #0E1C1A */
+  --hr-hint-cta-rgb: 255 179 87;            /* #FFB357 */
+  --hr-on-hint-cta-rgb: 31 24 16;           /* #1F1810 */
+
+  --hr-error-rgb: 255 122 136;              /* #FF7A88 */
+  --hr-on-error-rgb: 31 14 20;              /* #1F0E14 */
+  --hr-error-container-rgb: 59 30 42;       /* #3B1E2A */
+  --hr-on-error-container-rgb: 255 214 220; /* #FFD6DC */
+
+  --hr-on-surface-rgb: 234 240 255;         /* #EAF0FF */
+  --hr-on-surface-variant-rgb: 154 167 199; /* #9AA7C7 */
+  --hr-outline-variant-rgb: 46 56 94;       /* #2E385E */
+  --hr-shadow-soft: 0 10px 28px -6px rgba(4, 7, 18, 0.45);
 }

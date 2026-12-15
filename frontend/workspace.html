@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HuyRoom — Không gian Thực hành Học sinh</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("huyroom_theme") || "default";
+        document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.dataset.monacoTheme = t === "midnight" ? "vs-dark" : "vs";
+        if (t === "midnight") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     globalThis.tailwind = globalThis.tailwind || {};
@@ -12,32 +22,32 @@
       theme: {
         extend: {
           colors: {
-            'surface': '#F8FAFF',
-            'on-surface': '#232946',
-            'on-surface-variant': '#64708A',
-            'surface-container': '#FFFFFF',
-            'surface-container-low': '#F4F6FC',
-            'outline': '#64708A',
-            'outline-variant': '#E3E8F7',
-            'primary': '#5B6CFF',
-            'on-primary': '#FFFFFF',
-            'primary-hover': '#4657EE',
-            'run-cta': '#1FB88A',
-            'on-run-cta': '#232946',
-            'hint-cta': '#FF9F43',
-            'on-hint-cta': '#232946',
-            'error': '#FF6B7A',
-            'on-error': '#232946',
-            'error-container': '#FFF0F2',
-            'on-error-container': '#8C1D2B',
-            'mint-pastel': '#E8F8F2',
-            'on-mint-pastel': '#14533E',
-            'peach-pastel': '#FFF1E6',
-            'on-peach-pastel': '#232946',
-            'lilac-pastel': '#F1EDFF',
-            'on-lilac-pastel': '#232946',
-            'terminal-surface': '#1E243D',
-            'on-terminal-surface': '#F8FAFF',
+            'surface': 'rgb(var(--hr-surface-rgb) / <alpha-value>)',
+            'on-surface': 'rgb(var(--hr-on-surface-rgb) / <alpha-value>)',
+            'on-surface-variant': 'rgb(var(--hr-on-surface-variant-rgb) / <alpha-value>)',
+            'surface-container': 'rgb(var(--hr-surface-container-rgb) / <alpha-value>)',
+            'surface-container-low': 'rgb(var(--hr-surface-low-rgb) / <alpha-value>)',
+            'outline': 'rgb(var(--hr-on-surface-variant-rgb) / <alpha-value>)',
+            'outline-variant': 'rgb(var(--hr-outline-variant-rgb) / <alpha-value>)',
+            'primary': 'rgb(var(--hr-primary-rgb) / <alpha-value>)',
+            'on-primary': 'rgb(var(--hr-on-primary-rgb) / <alpha-value>)',
+            'primary-hover': 'rgb(var(--hr-primary-hover-rgb) / <alpha-value>)',
+            'run-cta': 'rgb(var(--hr-run-cta-rgb) / <alpha-value>)',
+            'on-run-cta': 'rgb(var(--hr-on-run-cta-rgb) / <alpha-value>)',
+            'hint-cta': 'rgb(var(--hr-hint-cta-rgb) / <alpha-value>)',
+            'on-hint-cta': 'rgb(var(--hr-on-hint-cta-rgb) / <alpha-value>)',
+            'error': 'rgb(var(--hr-error-rgb) / <alpha-value>)',
+            'on-error': 'rgb(var(--hr-on-error-rgb) / <alpha-value>)',
+            'error-container': 'rgb(var(--hr-error-container-rgb) / <alpha-value>)',
+            'on-error-container': 'rgb(var(--hr-on-error-container-rgb) / <alpha-value>)',
+            'mint-pastel': 'rgb(var(--hr-pastel-mint-rgb) / <alpha-value>)',
+            'on-mint-pastel': 'rgb(var(--hr-on-pastel-mint-rgb) / <alpha-value>)',
+            'peach-pastel': 'rgb(var(--hr-pastel-peach-rgb) / <alpha-value>)',
+            'on-peach-pastel': 'rgb(var(--hr-on-pastel-peach-rgb) / <alpha-value>)',
+            'lilac-pastel': 'rgb(var(--hr-pastel-lilac-rgb) / <alpha-value>)',
+            'on-lilac-pastel': 'rgb(var(--hr-on-pastel-lilac-rgb) / <alpha-value>)',
+            'terminal-surface': 'rgb(var(--hr-terminal-surface-rgb) / <alpha-value>)',
+            'on-terminal-surface': 'rgb(var(--hr-on-terminal-rgb) / <alpha-value>)',
           },
           borderRadius: {
             'sm': '8px',
@@ -134,6 +144,9 @@
           <span id="btn-fullscreen-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">fullscreen</span>
           <span id="btn-fullscreen-label" class="hidden md:inline">Toàn màn hình (K)</span>
         </button>
+
+        <!-- Theme Palette Switcher -->
+        <div id="theme-switcher-mount"></div>
       </div>
     </header>
 
@@ -267,6 +280,9 @@
     import { SyncedMonacoEditor } from "/js/editor.js";
     import { HybridCodeRunner } from "/js/compiler/runner.js";
     import { initFullscreenShortcut } from "/js/fullscreen.js";
+    import { initThemeSwitcher } from "/js/theme.js";
+
+    initThemeSwitcher(document.getElementById("theme-switcher-mount"));
 
     initFullscreenShortcut({
       buttonEl: document.getElementById("btn-fullscreen"),
