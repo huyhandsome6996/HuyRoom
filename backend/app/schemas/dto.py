@@ -6,7 +6,7 @@ SupportedLanguage = Literal["python", "cpp", "javascript", "java", "inkscape"]
 
 
 class RoomCreateRequest(BaseModel):
-    title: str = Field(..., min_length=2, max_length=160)
+    title: str = Field(..., min_length=1, max_length=160)
     teacher_name: str = Field(..., min_length=1, max_length=80)
     default_language: SupportedLanguage = "python"
     ai_enabled: bool = True

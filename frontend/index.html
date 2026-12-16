@@ -350,7 +350,7 @@
           body: JSON.stringify({ display_name: displayName }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Không thể vào phòng. Hãy kiểm tra lại mã phòng nhé.");
+        if (!res.ok) throw new Error(formatApiError(data.detail, "Không thể vào phòng. Hãy kiểm tra lại mã phòng nhé."));
         const serialized = JSON.stringify(data);
         localStorage.setItem(`huyroom_student_${data.room_code}`, serialized);
         localStorage.setItem("huyroom_student", serialized);
@@ -361,6 +361,15 @@
         showError(err.message);
       }
     });
+
+    function formatApiError(detail, fallback) {
+      if (!detail) return fallback;
+      if (typeof detail === "string") return detail;
+      if (Array.isArray(detail)) {
+        return detail.map((item) => item?.msg || JSON.stringify(item)).join(" • ") || fallback;
+      }
+      return detail.message || JSON.stringify(detail) || fallback;
+    }
 
     formTeacher.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -377,7 +386,7 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Không thể tạo phòng lúc này.");
+        if (!res.ok) throw new Error(formatApiError(data.detail, "Không thể tạo phòng lúc này."));
         const serialized = JSON.stringify(data);
         localStorage.setItem(`huyroom_teacher_${data.room_code}`, serialized);
         sessionStorage.setItem(`huyroom_teacher_${data.room_code}`, serialized);
