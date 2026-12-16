@@ -663,9 +663,12 @@
         outputPanelTitle.textContent = ink ? "Thống kê bản vẽ SVG" : "Kết quả chạy của học sinh";
       }
       if (!selectedStudentId) {
-        watchingTitle.textContent = ink
-          ? "Chọn một học sinh để xem & sửa bản vẽ SVG"
-          : "Chọn một học sinh để xem & sửa code";
+        const wt = document.getElementById("watching-title");
+        if (wt) {
+          wt.textContent = ink
+            ? "Chọn một học sinh để xem & sửa bản vẽ SVG"
+            : "Chọn một học sinh để xem & sửa code";
+        }
       }
       if (ink) {
         const eng = ensureTeacherInkscape();
@@ -936,7 +939,14 @@
       try {
         await navigator.clipboard.writeText(invite);
       } catch {
-        // Fallback when clipboard API is restricted
+        const ta = document.createElement("textarea");
+        ta.value = invite;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
       }
       const labelSpan = btnCopyLink.querySelector("span:last-child");
       if (labelSpan) {
