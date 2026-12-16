@@ -67,8 +67,9 @@
       <div id="ink-ruler-corner" class="ink-ruler-corner" title="Lock/Unlock all guides (Khóa đường gióng)"></div>
       <canvas id="ruler-h" class="ink-ruler-h" height="20"></canvas>
       <canvas id="ruler-v" class="ink-ruler-v" width="20"></canvas>
-      <main id="inkscape-canvas-host" class="w-full h-full overflow-hidden relative">
-        <!-- Cute Playful Live Teacher Cursor Overlay -->
+      <div class="w-full h-full overflow-hidden relative">
+        <main id="inkscape-canvas-host" class="w-full h-full overflow-hidden relative"></main>
+        <!-- Cute Playful Live Teacher Cursor Overlay (kept outside canvas-host so engine._buildDOM never wipes it) -->
         <div id="teacher-remote-cursor" hidden class="ink-teacher-cursor" aria-hidden="true">
           <div class="ink-teacher-cursor-ring"></div>
           <svg class="ink-teacher-cursor-paw" viewBox="0 0 36 36" fill="none">
@@ -86,7 +87,7 @@
             <span id="teacher-cursor-label">Thầy đang hướng dẫn</span>
           </div>
         </div>
-      </main>
+      </div>
     </div>
 
     <!-- Right Vertical Inkscape Commands Bar -->
