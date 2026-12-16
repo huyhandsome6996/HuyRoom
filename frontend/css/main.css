@@ -249,3 +249,13 @@ body {
   background-color: #555555;
   flex-shrink: 0;
 }
+
+.hr-teacher-inline-tag {
+  color: #db2777 !important;
+  font-weight: 700 !important;
+  font-style: italic;
+  background: rgba(252, 231, 243, 0.85);
+  border-radius: 9999px;
+  padding: 1px 8px;
+  margin-left: 8px;
+}

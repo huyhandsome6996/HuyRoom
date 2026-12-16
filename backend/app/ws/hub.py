@@ -125,6 +125,24 @@ class RoomHub:
             self.disconnect_student(room_code, participant_id)
         return ok
 
+    async def kick_student(self, room_code: str, participant_id: str, reason: str = "Giáo viên đã mời bạn ra khỏi phòng học.") -> bool:
+        room = self._rooms.get(room_code.upper())
+        if not room:
+            return False
+        room.latest_code.pop(participant_id, None)
+        for tws, focused in list(room.teacher_focus.items()):
+            if focused == participant_id:
+                room.teacher_focus[tws] = None
+        student_ws = room.students.pop(participant_id, None)
+        if student_ws:
+            await self._safe_send(student_ws, {"type": "kicked", "reason": reason})
+            try:
+                await student_ws.close(code=4003)
+            except Exception:
+                pass
+        self._cleanup_if_empty(room_code)
+        return student_ws is not None
+
     async def broadcast_room(self, room_code: str, payload: dict[str, Any]) -> None:
         room = self._rooms.get(room_code.upper())
         if not room:

@@ -580,7 +580,26 @@
         }
         right.appendChild(statusBadge);
 
-        card.append(left, right);
+        const kickBtn = document.createElement("button");
+        kickBtn.type = "button";
+        kickBtn.className = "inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container transition-colors shrink-0";
+        kickBtn.title = `Mời ${st.display_name || "học sinh"} ra khỏi phòng`;
+        kickBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_remove</span>`;
+        kickBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!window.confirm(`Mời học sinh "${st.display_name || "Học sinh"}" ra khỏi phòng học?`)) return;
+          wsClient.send({
+            type: "kick_participant",
+            participant_id: st.id,
+            reason: `Giáo viên ${teacherData.teacher_name || "Giáo viên"} đã mời bạn ra khỏi phòng học.`,
+          });
+        });
+
+        const rightGroup = document.createElement("div");
+        rightGroup.className = "flex items-center gap-1.5 shrink-0";
+        rightGroup.append(right, kickBtn);
+
+        card.append(left, rightGroup);
         card.addEventListener("click", () => selectStudent(st.id));
         card.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -699,6 +718,7 @@
       URL.revokeObjectURL(url);
     });
 
+    let lastCodeCursorSentAt = 0;
     const editor = new SyncedMonacoEditor({
       container: teacherEditorEl,
       language: teacherData.default_language === "inkscape" ? "xml" : (teacherData.default_language || "python"),
@@ -716,6 +736,21 @@
           revision: currentRevision,
           cursor,
           language: classLangSelect.value,
+        });
+      },
+      onCursorChange: ({ line, column }) => {
+        if (!selectedStudentId || isInkscapeMode()) return;
+        const now = performance.now();
+        if (now - lastCodeCursorSentAt < 120) return;
+        lastCodeCursorSentAt = now;
+        wsClient.send({
+          type: "teacher_cursor",
+          participant_id: selectedStudentId,
+          mode: "code",
+          line,
+          column,
+          active: true,
+          teacher_name: teacherData.teacher_name || "Giáo viên",
         });
       },
     });
@@ -841,6 +876,19 @@
         } else if (msg.type === "student_raised_hand") {
           const st = studentsMap.get(msg.participant_id);
           if (st) st.raised_hand = Boolean(msg.raised);
+          renderStudentList();
+        } else if (msg.type === "participant_kicked") {
+          studentsMap.delete(msg.participant_id);
+          hintLogsByStudent.delete(msg.participant_id);
+          if (selectedStudentId === msg.participant_id) {
+            selectedStudentId = null;
+            localStorage.removeItem(TEACHER_SELECTED_KEY);
+            document.getElementById("watching-title").textContent = "Chọn một học sinh để xem & sửa code";
+            const liveStatus = document.getElementById("live-status");
+            liveStatus.textContent = "Chưa chọn học sinh";
+            editor.applyRemoteValue(localStorage.getItem(TEACHER_DRAFT_KEY) || "");
+            renderAiHintLog(null);
+          }
           renderStudentList();
         }
       },

@@ -508,6 +508,28 @@
             editor.setLanguage(msg.default_language);
             saveDraft({ language: msg.default_language });
           }
+        } else if (msg.type === "teacher_cursor_sync" && msg.mode === "code") {
+          editor.showTeacherCursor({
+            line: msg.line,
+            column: msg.column,
+            teacherName: msg.teacher_name || "Giáo viên",
+            active: Boolean(msg.active),
+          });
+          if (msg.active && msg.line) {
+            teacherEditingPill.textContent = `🐾 ${msg.teacher_name || "Thầy"} đang chỉ dòng ${msg.line}`;
+            teacherEditingPill.hidden = false;
+            window.clearTimeout(teacherPillTimer);
+            teacherPillTimer = window.setTimeout(() => {
+              teacherEditingPill.hidden = true;
+            }, 6500);
+          }
+        } else if (msg.type === "kicked") {
+          wsClient.close();
+          if (session?.room_code) localStorage.removeItem(`huyroom_student_${session.room_code}`);
+          localStorage.removeItem("huyroom_student");
+          sessionStorage.removeItem("huyroom_student");
+          window.alert(msg.reason || "Giáo viên đã mời bạn ra khỏi phòng học.");
+          window.location.href = "/index.html";
         }
       },
     });

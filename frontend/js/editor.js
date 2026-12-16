@@ -16,16 +16,19 @@ function loadMonacoLoader() {
 }
 
 export class SyncedMonacoEditor {
-  constructor({ container, language = "python", initialValue = "", onLocalChange }) {
+  constructor({ container, language = "python", initialValue = "", onLocalChange, onCursorChange }) {
     this.container = container;
     this.language = language;
     this.initialValue = initialValue;
     this.onLocalChange = onLocalChange || (() => {});
+    this.onCursorChange = onCursorChange || null;
     this.editor = null;
     this.fallbackTextarea = null;
     this.isApplyingRemoteChange = false;
     this.debounceTimer = null;
     this.decorations = [];
+    this.teacherCursorDecorations = [];
+    this.teacherCursorTimer = null;
     this.resizeObserver = null;
     this._onThemeChange = (e) => {
       const nextTheme = e.detail?.monaco || document.documentElement.dataset.monacoTheme || "vs";
@@ -75,6 +78,16 @@ export class SyncedMonacoEditor {
           });
         }, 150);
       });
+
+      if (this.onCursorChange) {
+        this.editor.onDidChangeCursorPosition((e) => {
+          if (this.isApplyingRemoteChange || !e?.position) return;
+          this.onCursorChange({
+            line: e.position.lineNumber,
+            column: e.position.column,
+          });
+        });
+      }
     } catch {
       // Graceful fallback textarea if CDN is offline
       const ta = document.createElement("textarea");
@@ -130,6 +143,37 @@ export class SyncedMonacoEditor {
     } finally {
       this.isApplyingRemoteChange = false;
     }
+  }
+
+  showTeacherCursor({ line, column = 1, teacherName = "Giáo viên", active = true }) {
+    if (!this.editor || !window.monaco) return;
+    window.clearTimeout(this.teacherCursorTimer);
+    if (!active || !line) {
+      this.teacherCursorDecorations = this.editor.deltaDecorations(this.teacherCursorDecorations, []);
+      return;
+    }
+    const model = this.editor.getModel();
+    const maxLine = model ? model.getLineCount() : line;
+    const safeLine = Math.max(1, Math.min(Number(line) || 1, maxLine));
+    const maxCol = model ? model.getLineMaxColumn(safeLine) : 1;
+    this.teacherCursorDecorations = this.editor.deltaDecorations(this.teacherCursorDecorations, [
+      {
+        range: new window.monaco.Range(safeLine, 1, safeLine, maxCol),
+        options: {
+          isWholeLine: true,
+          className: "hr-remote-highlight",
+          after: {
+            content: `  🐾 ${teacherName} đang chỉ dòng ${safeLine}`,
+            inlineClassName: "hr-teacher-inline-tag",
+          },
+        },
+      },
+    ]);
+    this.teacherCursorTimer = window.setTimeout(() => {
+      if (this.editor) {
+        this.teacherCursorDecorations = this.editor.deltaDecorations(this.teacherCursorDecorations, []);
+      }
+    }, 6500);
   }
 
   setLanguage(lang) {

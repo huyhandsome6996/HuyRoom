@@ -1,5 +1,5 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 
 from app.core.database import SessionLocal
 from app.models.entities import Participant, Room
@@ -82,30 +82,36 @@ async def classroom_websocket(
         if role == "teacher":
             room_hub.disconnect_teacher(code, websocket)
         elif role == "student" and participant_id:
-            cached = room_hub.get_cached_code(code, participant_id)
-            if cached:
-                room_obj = db.scalar(select(Room).where(Room.room_code == code))
-                if room_obj:
-                    room_service.upsert_code_snapshot(
-                        db,
-                        room_id=room_obj.id,
-                        participant_id=participant_id,
-                        content=str(cached.get("content", "")),
-                        revision=int(cached.get("revision", 0)),
-                        language=str(cached.get("language", "python")),
-                        editor_role=str(cached.get("last_editor_role", "student")),
-                    )
-            room_hub.disconnect_student(code, participant_id)
-            db.execute(
-                update(Participant)
-                .where(Participant.id == participant_id)
-                .values(is_online=False)
+            still_exists = db.scalar(
+                select(Participant.id).where(Participant.id == participant_id)
             )
-            db.commit()
-            await room_hub.send_to_teachers(
-                code,
-                {"type": "participant_left", "participant_id": participant_id},
-            )
+            if still_exists:
+                cached = room_hub.get_cached_code(code, participant_id)
+                if cached:
+                    room_obj = db.scalar(select(Room).where(Room.room_code == code))
+                    if room_obj:
+                        room_service.upsert_code_snapshot(
+                            db,
+                            room_id=room_obj.id,
+                            participant_id=participant_id,
+                            content=str(cached.get("content", "")),
+                            revision=int(cached.get("revision", 0)),
+                            language=str(cached.get("language", "python")),
+                            editor_role=str(cached.get("last_editor_role", "student")),
+                        )
+                room_hub.disconnect_student(code, participant_id)
+                db.execute(
+                    update(Participant)
+                    .where(Participant.id == participant_id)
+                    .values(is_online=False)
+                )
+                db.commit()
+                await room_hub.send_to_teachers(
+                    code,
+                    {"type": "participant_left", "participant_id": participant_id},
+                )
+            else:
+                room_hub.disconnect_student(code, participant_id)
         db.close()
 
 
@@ -180,14 +186,39 @@ async def _handle_teacher_loop(websocket: WebSocket, room_code: str, room_id: st
                 pid,
                 {
                     "type": "teacher_cursor_sync",
+                    "mode": str(msg.get("mode", "canvas")),
                     "x_mm": msg.get("x_mm"),
                     "y_mm": msg.get("y_mm"),
+                    "ui_target": msg.get("ui_target"),
+                    "studio_x": msg.get("studio_x"),
+                    "studio_y": msg.get("studio_y"),
+                    "line": msg.get("line"),
+                    "column": msg.get("column"),
                     "active": bool(msg.get("active", True)),
                     "clicking": bool(msg.get("clicking", False)),
                     "tool": str(msg.get("tool", "select")),
                     "action": str(msg.get("action", "")),
                     "teacher_name": str(msg.get("teacher_name", "Giáo viên")),
                 },
+            )
+
+        elif msg_type == "kick_participant":
+            pid = msg.get("participant_id")
+            if not pid:
+                continue
+            reason = str(msg.get("reason") or "Giáo viên đã mời bạn ra khỏi phòng học.")
+            with SessionLocal() as db:
+                db.execute(
+                    delete(Participant).where(
+                        Participant.id == pid,
+                        Participant.room_id == room_id,
+                    )
+                )
+                db.commit()
+            await room_hub.kick_student(room_code, pid, reason=reason)
+            await room_hub.send_to_teachers(
+                room_code,
+                {"type": "participant_kicked", "participant_id": pid},
             )
 
 

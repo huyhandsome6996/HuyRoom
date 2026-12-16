@@ -12,29 +12,55 @@
   <style>
     [hidden] { display: none !important; }
     .hr-roster-panel {
-      width: 244px;
-      background: #232323;
-      border-right: 1px solid #151515;
-      color: #e2e2e2;
+      width: 262px;
+      background: linear-gradient(180deg, #fff7fb 0%, #f5f3ff 54%, #ecfdf5 100%);
+      border-right: 2px solid #f3d5e8;
+      color: #2d233a;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
       overflow: hidden;
+      box-shadow: inset -6px 0 18px rgba(236, 72, 153, 0.05);
     }
     .hr-roster-panel[hidden] { display: none !important; }
     .hr-stu-card {
-      background: #2d2d2d;
-      border: 1px solid #3c3c3c;
-      border-radius: 6px;
-      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #eedcf5;
+      border-radius: 14px;
+      padding: 9px 10px;
       cursor: pointer;
-      transition: background-color 120ms ease, border-color 120ms ease;
+      box-shadow: 0 2px 8px rgba(139, 92, 246, 0.06);
+      transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
     }
-    .hr-stu-card:hover { background: #363636; border-color: #555; }
+    .hr-stu-card:hover {
+      background: #ffffff;
+      border-color: #f472b6;
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 14px rgba(236, 72, 153, 0.14);
+    }
     .hr-stu-card--active {
-      background: #1d3654;
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+      background: linear-gradient(135deg, #ffe4f3 0%, #e0e7ff 100%);
+      border-color: #ec4899;
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.22), 0 0 0 2px rgba(236, 72, 153, 0.18);
+    }
+    .hr-kick-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 140ms ease;
+      flex-shrink: 0;
+    }
+    .hr-kick-btn:hover {
+      color: #dc2626;
+      background: #fee2e2;
+      border-color: #fca5a5;
+      transform: scale(1.08);
     }
     .hr-modal-bg {
       background: rgba(0, 0, 0, 0.65);
@@ -98,42 +124,54 @@
   <!-- Main Split: Left Dark Classroom Roster | Right 100% Authentic Inkscape Desktop Co-Edit Studio -->
   <div class="flex-1 min-h-0 flex overflow-hidden">
 
-    <!-- Left Classroom Roster Drawer -->
+    <!-- Left Playful Pastel Classroom Roster Drawer -->
     <aside id="teacher-roster-panel" class="hr-roster-panel">
-      <div class="p-2.5 border-b border-[#181818] flex items-center justify-between gap-2 shrink-0">
-        <span class="font-bold text-[12.5px] text-white">Danh sách lớp</span>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#193829] text-[#4ade80] text-[10.5px] font-semibold">
+      <div class="p-3 border-b border-[#f3d5e8] bg-white/70 backdrop-blur-sm flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <img src="/assets/mascot-avatar.png" alt="Lớp học" class="w-7 h-7 rounded-full border-2 border-[#f9a8d4] shadow-sm shrink-0" />
+          <div class="min-w-0">
+            <div class="font-bold text-[12.5px] text-[#4c1d95] leading-tight truncate">Lớp học của thầy ✨</div>
+            <div class="text-[10px] text-[#7c3aed]/80 font-medium">Bấm vào em để sửa live 🐾</div>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#dcfce7] border border-[#86efac] text-[#15803d] text-[10.5px] font-bold shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e] animate-pulse"></span>
           <span id="student-count">0 online</span>
         </span>
       </div>
 
-      <div class="p-2 border-b border-[#181818] flex flex-col gap-1.5 shrink-0">
-        <input id="roster-search" type="search" placeholder="Tìm học sinh..." class="w-full bg-[#1a1a1a] border border-[#3a3a3a] rounded px-2 py-1 text-[11.5px] text-white placeholder:text-[#888] outline-none focus:border-[#3b82f6]" />
-        <div class="flex items-center gap-1">
-          <button type="button" data-filter="all" class="filter-pill flex-1 py-0.5 rounded text-[11px] font-semibold bg-[#1e5ca8] text-white">Tất cả</button>
-          <button type="button" data-filter="help" class="filter-pill flex-1 py-0.5 rounded text-[11px] font-semibold bg-[#2f2f2f] text-[#ccc] hover:bg-[#3a3a3a]">Cần hỗ trợ</button>
+      <div class="p-2.5 border-b border-[#f3d5e8]/80 bg-white/40 flex flex-col gap-2 shrink-0">
+        <div class="relative">
+          <span class="material-symbols-outlined text-[15px] text-[#a855f7] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <input id="roster-search" type="search" placeholder="Tìm tên học sinh..." class="w-full bg-white border border-[#e9d5ff] rounded-full pl-8 pr-3 py-1.5 text-[11.5px] text-[#3b0764] placeholder:text-[#a78bfa] outline-none focus:border-[#ec4899] focus:ring-2 focus:ring-[#fbcfe8]" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-filter="all" class="filter-pill flex-1 py-1 rounded-full text-[11px] font-bold bg-[#ec4899] text-white shadow-sm">Tất cả</button>
+          <button type="button" data-filter="help" class="filter-pill flex-1 py-1 rounded-full text-[11px] font-bold bg-white text-[#7e22ce] border border-[#e9d5ff] hover:bg-[#fdf2f8]">✋ Cần hỗ trợ</button>
         </div>
       </div>
 
-      <div id="student-list" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5">
-        <p class="text-[#999] text-[11.5px] leading-relaxed p-1">Chưa có học sinh nào vào phòng. Bấm <b>Sao chép link mời</b> gửi cho lớp nhé!</p>
+      <div id="student-list" class="flex-1 overflow-y-auto p-2.5 flex flex-col gap-2">
+        <div class="bg-white/80 border border-dashed border-[#f472b6] rounded-2xl p-3 text-center text-[#6b21a8] text-[11.5px] leading-relaxed">
+          <div class="text-[22px] mb-1">🎨</div>
+          Chưa có học sinh nào vào phòng.<br/>Bấm <b>Sao chép link mời</b> gửi cho lớp nhé!
+        </div>
       </div>
 
-      <!-- Compact SVG Stats + AI Hint Log -->
-      <div class="border-t border-[#181818] bg-[#1e1e1e] p-2 flex flex-col gap-1.5 max-h-[175px] shrink-0">
+      <!-- Playful Compact SVG Stats + AI Hint Log -->
+      <div class="border-t border-[#f3d5e8] bg-white/85 p-2.5 flex flex-col gap-1.5 max-h-[178px] shrink-0">
         <div class="flex items-center justify-between text-[11px]">
-          <span class="font-semibold text-[#fbbf24]">Nhật ký AI &amp; SVG</span>
-          <span id="svg-stat-badge" class="px-1.5 py-0.5 rounded bg-[#2d2d2d] text-[#a3e635] font-mono text-[10px]">0 hình</span>
+          <span class="font-bold text-[#9333ea] flex items-center gap-1"><span>✨</span><span>Nhật ký AI &amp; SVG</span></span>
+          <span id="svg-stat-badge" class="px-2 py-0.5 rounded-full bg-[#fef3c7] border border-[#fcd34d] text-[#b45309] font-mono font-bold text-[10px]">0 hình</span>
         </div>
-        <div id="ai-hint-log" class="overflow-y-auto flex-1 flex flex-col gap-1 text-[11px] text-[#bbb]">
-          <div class="text-[#888] italic">Chọn học sinh để xem &amp; sửa trực tiếp bản vẽ. Con trỏ 🐾 của thầy sẽ hiện live trên màn hình học sinh!</div>
+        <div id="ai-hint-log" class="overflow-y-auto flex-1 flex flex-col gap-1 text-[11px] text-[#581c87]">
+          <div class="text-[#7c3aed]/75 italic">Chọn học sinh để xem &amp; sửa trực tiếp bản vẽ. Con trỏ 🐾 của thầy sẽ hiện live trên màn hình học sinh!</div>
         </div>
       </div>
     </aside>
 
     <!-- Right Full Authentic Inkscape 1.4 Co-Edit Studio -->
-    <div class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
+    <div id="inkscape-studio-shell" class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
       <!-- Row 1: Inkscape Menu Bar -->
       <nav id="inkscape-menubar" aria-label="Inkscape Menu Bar" class="ink-menubar relative z-20 shrink-0"></nav>
 
@@ -348,7 +386,17 @@
     const activeToolSet = new Set(LESSON_4_12.activeTools);
     const activeMenuSet = new Set(LESSON_4_12.activeMenuActions);
 
-    function sendTeacherCursor({ xMm, yMm, active = true, clicking = teacherPointerDown, action = "" }) {
+    function sendTeacherCursor({
+      mode = "canvas",
+      xMm = null,
+      yMm = null,
+      uiTarget = null,
+      studioX = null,
+      studioY = null,
+      active = true,
+      clicking = teacherPointerDown,
+      action = "",
+    }) {
       if (!selectedStudentId || !wsClient) return;
       const now = performance.now();
       if (active && !action && !clicking && now - lastCursorSentAt < 45) return;
@@ -356,8 +404,12 @@
       wsClient.send({
         type: "teacher_cursor",
         participant_id: selectedStudentId,
+        mode,
         x_mm: xMm != null ? Number(xMm.toFixed(2)) : null,
         y_mm: yMm != null ? Number(yMm.toFixed(2)) : null,
+        ui_target: uiTarget || null,
+        studio_x: studioX != null ? Number(studioX.toFixed(4)) : null,
+        studio_y: studioY != null ? Number(studioY.toFixed(4)) : null,
         active,
         clicking,
         tool: engine.activeTool,
@@ -455,12 +507,19 @@
           statusRotInput.value = "0.00°";
         }
       },
-      onCursorMove: ({ xMm, yMm }) => {
+      onCursorMove: ({ xMm, yMm, clientX, clientY }) => {
         lastCursorMm = { xMm, yMm };
         statusX.textContent = xMm.toFixed(2);
         statusY.textContent = yMm.toFixed(2);
         drawRulers(engine.getViewportMetrics());
-        sendTeacherCursor({ xMm, yMm, active: true, clicking: teacherPointerDown });
+        const hr = canvasHost.getBoundingClientRect();
+        const insideCanvas =
+          clientX >= hr.left && clientX <= hr.right &&
+          clientY >= hr.top && clientY <= hr.bottom;
+        if (insideCanvas) {
+          lastUiCursorState = null;
+          sendTeacherCursor({ mode: "canvas", xMm, yMm, active: true, clicking: teacherPointerDown });
+        }
       },
       onViewportChange: (metrics) => {
         zoomInput.value = `${Math.round(metrics.zoom * 100)}%`;
@@ -474,17 +533,76 @@
       },
     });
 
-    canvasHost.addEventListener("pointerdown", () => {
+    const studioShell = document.getElementById("inkscape-studio-shell");
+    let lastUiCursorState = null;
+
+    function describeUiTarget(target) {
+      if (!target || !studioShell.contains(target)) return { uiTarget: null, action: "" };
+      const uiEl = target.closest("[data-ink-ui], [id^='ctl-'], #swatch-none-btn, #zoom-minus, #zoom-plus, #rot-minus, #rot-plus");
+      if (!uiEl) return { uiTarget: null, action: "Thanh công cụ" };
+      const uiTarget = uiEl.dataset.inkUi || (uiEl.id ? `id:${uiEl.id}` : null);
+      let action = "";
+      if (uiTarget?.startsWith("tool:")) {
+        action = `Công cụ: ${(uiEl.title || uiTarget.slice(5)).split("—")[0].trim()}`;
+      } else if (uiTarget?.startsWith("menu:")) {
+        action = `Menu ${uiTarget.slice(5)}`;
+      } else if (uiTarget?.startsWith("color:")) {
+        action = `Màu ${(uiEl.title || "").split("—")[0].trim()}`;
+      } else if (uiEl.id === "swatch-none-btn") {
+        action = "Bỏ màu (None)";
+      } else if (uiEl.title) {
+        action = uiEl.title.split("—")[0].trim();
+      } else {
+        action = "Thanh công cụ";
+      }
+      return { uiTarget, action: action.slice(0, 42) };
+    }
+
+    function sendStudioUiPointer(e, clickingOverride = null) {
+      if (!selectedStudentId) return;
+      const hr = canvasHost.getBoundingClientRect();
+      const insideCanvas =
+        e.clientX >= hr.left && e.clientX <= hr.right &&
+        e.clientY >= hr.top && e.clientY <= hr.bottom;
+      if (insideCanvas) return;
+
+      const sr = studioShell.getBoundingClientRect();
+      if (sr.width <= 0 || sr.height <= 0) return;
+      const studioX = Math.max(0, Math.min(1, (e.clientX - sr.left) / sr.width));
+      const studioY = Math.max(0, Math.min(1, (e.clientY - sr.top) / sr.height));
+      const { uiTarget, action } = describeUiTarget(e.target);
+      const clicking = clickingOverride !== null ? clickingOverride : teacherPointerDown;
+      lastUiCursorState = { uiTarget, studioX, studioY, action };
+      sendTeacherCursor({ mode: "ui", uiTarget, studioX, studioY, active: true, clicking, action });
+    }
+
+    studioShell.addEventListener("pointermove", (e) => {
+      sendStudioUiPointer(e);
+    });
+    studioShell.addEventListener("pointerdown", (e) => {
       teacherPointerDown = true;
-      sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, active: true, clicking: true });
+      const hr = canvasHost.getBoundingClientRect();
+      const insideCanvas =
+        e.clientX >= hr.left && e.clientX <= hr.right &&
+        e.clientY >= hr.top && e.clientY <= hr.bottom;
+      if (insideCanvas) {
+        sendTeacherCursor({ mode: "canvas", xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, active: true, clicking: true });
+      } else {
+        sendStudioUiPointer(e, true);
+      }
     });
     window.addEventListener("pointerup", () => {
       if (!teacherPointerDown) return;
       teacherPointerDown = false;
-      sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, active: true, clicking: false });
+      if (lastUiCursorState) {
+        sendTeacherCursor({ mode: "ui", ...lastUiCursorState, active: true, clicking: false });
+      } else {
+        sendTeacherCursor({ mode: "canvas", xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, active: true, clicking: false });
+      }
     });
-    canvasHost.addEventListener("pointerleave", () => {
+    studioShell.addEventListener("pointerleave", () => {
       teacherPointerDown = false;
+      lastUiCursorState = null;
       sendTeacherCursor({ active: false });
     });
 
@@ -533,21 +651,63 @@
           const st = studentsMap.get(msg.participant_id);
           if (st) st.raised_hand = msg.raised;
           renderStudentList();
+        } else if (msg.type === "participant_kicked") {
+          studentsMap.delete(msg.participant_id);
+          hintLogsByStudent.delete(msg.participant_id);
+          if (selectedStudentId === msg.participant_id) {
+            selectedStudentId = null;
+            activeStudentLabel.textContent = "Chưa chọn học sinh";
+            engine.clear();
+            updateSvgBadge();
+            renderAiHintLog(null);
+          }
+          renderStudentList();
         }
       },
     });
     wsClient.connect();
 
+    const CUTE_AVATARS = [
+      { emoji: "🐱", bg: "#ffe4e6", border: "#fda4af" },
+      { emoji: "🐶", bg: "#fef3c7", border: "#fcd34d" },
+      { emoji: "🦊", bg: "#ffedd5", border: "#fdba74" },
+      { emoji: "🐼", bg: "#e0e7ff", border: "#a5b4fc" },
+      { emoji: "🐰", bg: "#fce7f3", border: "#f9a8d4" },
+      { emoji: "🐸", bg: "#dcfce7", border: "#86efac" },
+      { emoji: "🐨", bg: "#e0f2fe", border: "#7dd3fc" },
+      { emoji: "🦄", bg: "#f3e8ff", border: "#d8b4fe" },
+      { emoji: "🐧", bg: "#cffafe", border: "#67e8f9" },
+      { emoji: "🦁", bg: "#fef9c3", border: "#fde047" },
+    ];
+    function pickCuteAvatar(seed) {
+      const s = String(seed || "HS");
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return CUTE_AVATARS[h % CUTE_AVATARS.length];
+    }
+
+    function kickStudent(st) {
+      if (!st || !wsClient) return;
+      const ok = window.confirm(`Mời học sinh "${st.display_name || "Học sinh"}" ra khỏi phòng học?`);
+      if (!ok) return;
+      wsClient.send({
+        type: "kick_participant",
+        participant_id: st.id,
+        reason: `Giáo viên ${teacherDisplayName} đã mời bạn ra khỏi phòng học.`,
+      });
+      showStatusMsg(`Đã mời ${st.display_name || "học sinh"} ra khỏi phòng.`, true);
+    }
+
     function renderAiHintLog(pid) {
-      const logs = hintLogsByStudent.get(pid) || [];
+      const logs = pid ? (hintLogsByStudent.get(pid) || []) : [];
       aiHintLogEl.innerHTML = "";
       if (logs.length === 0) {
-        aiHintLogEl.innerHTML = `<div class="text-[#888] italic">Học sinh chưa dùng trợ lý AI. Mọi thao tác của thầy sẽ hiện con trỏ 🐾 trực tiếp bên máy em ấy!</div>`;
+        aiHintLogEl.innerHTML = `<div class="text-[#7c3aed]/75 italic">Học sinh chưa dùng trợ lý AI. Mọi thao tác của thầy sẽ hiện con trỏ 🐾 trực tiếp bên máy em ấy!</div>`;
         return;
       }
       for (const item of logs.slice(0, 6)) {
         const div = document.createElement("div");
-        div.className = "bg-[#2a2a2a] border border-[#3a3a3a] rounded p-1.5 text-[11px] text-[#ddd]";
+        div.className = "bg-[#fdf2f8] border border-[#fbcfe8] rounded-lg p-1.5 text-[11px] text-[#581c87]";
         div.textContent = `[${item.time}] ${item.summary}`;
         aiHintLogEl.appendChild(div);
       }
@@ -563,25 +723,73 @@
       });
       studentListEl.innerHTML = "";
       if (filtered.length === 0) {
-        studentListEl.innerHTML = `<p class="text-[#888] text-[11.5px] p-1">Không có học sinh nào phù hợp.</p>`;
+        studentListEl.innerHTML = `
+          <div class="bg-white/80 border border-dashed border-[#f472b6] rounded-2xl p-3 text-center text-[#6b21a8] text-[11.5px] leading-relaxed">
+            <div class="text-[22px] mb-1">🎨</div>
+            ${all.length === 0 ? "Chưa có học sinh nào vào phòng.<br/>Bấm <b>Sao chép link mời</b> gửi cho lớp nhé!" : "Không có học sinh nào phù hợp bộ lọc."}
+          </div>`;
         return;
       }
       for (const st of filtered) {
         const card = document.createElement("div");
         const active = st.id === selectedStudentId;
+        const av = pickCuteAvatar(st.display_name || st.id);
         card.className = `hr-stu-card ${active ? "hr-stu-card--active" : ""}`;
-        const statusText = !st.is_online ? "Offline" : (st.raised_hand ? "✋ Cần hỗ trợ" : (st.is_typing ? "Đang vẽ..." : "Đang trực tuyến"));
-        const dotColor = st.is_online ? "#22c55e" : "#666";
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2 h-2 rounded-full shrink-0" style="background:${dotColor}"></span>
-              <span class="font-semibold text-[12px] text-white truncate">${st.display_name || "Học sinh"}</span>
-            </div>
-            ${st.used_ai_hint ? '<span class="px-1.5 py-0.5 rounded bg-[#422006] text-[#fbbf24] text-[10px]">AI</span>' : ""}
-          </div>
-          <div class="text-[10.5px] mt-0.5 ${st.raised_hand ? "text-[#fbbf24] font-semibold" : "text-[#a3a3a3]"}">${statusText}</div>
-        `;
+        const statusText = !st.is_online ? "Offline" : (st.raised_hand ? "✋ Giơ tay cần giúp" : (st.is_typing ? "🎨 Đang vẽ..." : "✨ Đang trực tuyến"));
+        const dotColor = st.is_online ? "#22c55e" : "#cbd5e1";
+
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2";
+
+        const avatarWrap = document.createElement("div");
+        avatarWrap.className = "relative shrink-0";
+        const avatarCircle = document.createElement("div");
+        avatarCircle.className = "w-9 h-9 rounded-full flex items-center justify-center text-[18px] shadow-sm select-none";
+        avatarCircle.style.background = av.bg;
+        avatarCircle.style.border = `2px solid ${av.border}`;
+        avatarCircle.textContent = av.emoji;
+        const dot = document.createElement("span");
+        dot.className = "w-2.5 h-2.5 rounded-full border-2 border-white absolute -bottom-0.5 -right-0.5";
+        dot.style.background = dotColor;
+        avatarWrap.append(avatarCircle, dot);
+
+        const info = document.createElement("div");
+        info.className = "min-w-0 flex-1";
+        const topLine = document.createElement("div");
+        topLine.className = "flex items-center gap-1 min-w-0";
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "font-bold text-[12.5px] text-[#3b0764] truncate";
+        nameSpan.textContent = st.display_name || "Học sinh";
+        topLine.appendChild(nameSpan);
+        if (active) {
+          const paw = document.createElement("span");
+          paw.className = "text-[11px] shrink-0";
+          paw.textContent = "🐾";
+          topLine.appendChild(paw);
+        }
+        if (st.used_ai_hint) {
+          const aiPill = document.createElement("span");
+          aiPill.className = "px-1.5 py-0.5 rounded-full bg-[#fef3c7] border border-[#fcd34d] text-[#b45309] text-[9.5px] font-bold shrink-0";
+          aiPill.textContent = "AI";
+          topLine.appendChild(aiPill);
+        }
+        const sub = document.createElement("div");
+        sub.className = `text-[10.5px] mt-0.5 truncate ${st.raised_hand ? "text-[#d97706] font-bold" : (st.is_online ? "text-[#7c3aed]" : "text-[#94a3b8]")}`;
+        sub.textContent = statusText;
+        info.append(topLine, sub);
+
+        const kickBtn = document.createElement("button");
+        kickBtn.type = "button";
+        kickBtn.className = "hr-kick-btn";
+        kickBtn.title = `Mời ${st.display_name || "học sinh"} ra khỏi phòng`;
+        kickBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">person_remove</span>`;
+        kickBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          kickStudent(st);
+        });
+
+        row.append(avatarWrap, info, kickBtn);
+        card.appendChild(row);
         card.addEventListener("click", () => selectStudent(st.id));
         studentListEl.appendChild(card);
       }
@@ -707,8 +915,8 @@
         currentFilter = b.dataset.filter;
         document.querySelectorAll(".filter-pill").forEach((x) => {
           x.className = x === b
-            ? "filter-pill flex-1 py-0.5 rounded text-[11px] font-semibold bg-[#1e5ca8] text-white"
-            : "filter-pill flex-1 py-0.5 rounded text-[11px] font-semibold bg-[#2f2f2f] text-[#ccc] hover:bg-[#3a3a3a]";
+            ? "filter-pill flex-1 py-1 rounded-full text-[11px] font-bold bg-[#ec4899] text-white shadow-sm"
+            : "filter-pill flex-1 py-1 rounded-full text-[11px] font-bold bg-white text-[#7e22ce] border border-[#e9d5ff] hover:bg-[#fdf2f8]";
         });
         renderStudentList();
       });
@@ -765,6 +973,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "ink-menu-trigger";
+      btn.dataset.inkUi = `menu:${menu.label}`;
       btn.textContent = menu.label;
       const dd = document.createElement("div");
       dd.hidden = true;
@@ -879,6 +1088,7 @@
       const isLive = activeToolSet.has(tool.id);
       const b = document.createElement("button");
       b.type = "button";
+      b.dataset.inkUi = `tool:${tool.id}`;
       b.title = tool.name;
       b.className = isLive ? "ink-tool-btn" : "ink-tool-btn ink-tool-btn--locked";
       b.innerHTML = tool.icon;
@@ -894,6 +1104,7 @@
       for (const cmd of group) {
         const b = document.createElement("button");
         b.type = "button";
+        b.dataset.inkUi = `cmd:${cmd.action || cmd.title}`;
         b.title = cmd.title;
         b.className = cmd.lockedHint ? "ink-cmd-btn ink-cmd-btn--locked" : "ink-cmd-btn";
         b.innerHTML = cmd.icon;
@@ -1006,6 +1217,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ink-palette-cell";
+        b.dataset.inkUi = `color:${sw.color}`;
         b.style.backgroundColor = sw.color;
         b.title = `${sw.label} — Click: Tô nền | Shift+Click: Tô viền`;
         b.addEventListener("click", (e) => applyColor(sw.color, e.shiftKey));
