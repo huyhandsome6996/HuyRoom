@@ -450,6 +450,10 @@
     let teacherPillTimer = null;
     let wsClient = null;
     let lastSelection = null;
+    const teacherRemoteCursor = document.getElementById("teacher-remote-cursor");
+    const teacherCursorLabel = document.getElementById("teacher-cursor-label");
+    let teacherCursorHideTimer = null;
+    let lastTeacherCursorData = null;
 
     const engine = new InkscapeCanvasEngine({
       container: document.getElementById("inkscape-canvas-host"),
@@ -567,11 +571,6 @@
     }
 
     // Live Cute Teacher Remote Cursor Renderer
-    const teacherRemoteCursor = document.getElementById("teacher-remote-cursor");
-    const teacherCursorLabel = document.getElementById("teacher-cursor-label");
-    let teacherCursorHideTimer = null;
-    let lastTeacherCursorData = null;
-
     function positionTeacherRemoteCursor() {
       if (!lastTeacherCursorData || !teacherRemoteCursor || teacherRemoteCursor.hidden) return;
       const metrics = engine.getViewportMetrics();
