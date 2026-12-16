@@ -171,6 +171,25 @@ async def _handle_teacher_loop(websocket: WebSocket, room_code: str, room_id: st
                     editor_role="teacher",
                 )
 
+        elif msg_type == "teacher_cursor":
+            pid = msg.get("participant_id")
+            if not pid:
+                continue
+            await room_hub.send_to_student(
+                room_code,
+                pid,
+                {
+                    "type": "teacher_cursor_sync",
+                    "x_mm": msg.get("x_mm"),
+                    "y_mm": msg.get("y_mm"),
+                    "active": bool(msg.get("active", True)),
+                    "clicking": bool(msg.get("clicking", False)),
+                    "tool": str(msg.get("tool", "select")),
+                    "action": str(msg.get("action", "")),
+                    "teacher_name": str(msg.get("teacher_name", "Giáo viên")),
+                },
+            )
+
 
 async def _handle_student_loop(
     websocket: WebSocket, room_code: str, room_id: str, participant_id: str

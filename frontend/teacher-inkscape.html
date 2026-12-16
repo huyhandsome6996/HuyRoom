@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HuyRoom Giáo viên — Inkscape §4.12 Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/inkscape-desktop.css" />
+  <style>
+    .hr-roster-panel {
+      width: 244px;
+      background: #232323;
+      border-right: 1px solid #151515;
+      color: #e2e2e2;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .hr-roster-panel[hidden] { display: none !important; }
+    .hr-stu-card {
+      background: #2d2d2d;
+      border: 1px solid #3c3c3c;
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .hr-stu-card:hover { background: #363636; border-color: #555; }
+    .hr-stu-card--active {
+      background: #1d3654;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+    .hr-modal-bg {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(2px);
+    }
+    body.ink-fullscreen-mode #teacher-roster-panel { display: none !important; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col">
+
+  <!-- Top Compact Dark Teacher Bar (hidden in Ctrl+K Pure Inkscape Fullscreen) -->
+  <header id="huyroom-bar" class="h-[36px] bg-[#1d1d1d] border-b border-[#111] px-2.5 flex items-center justify-between gap-2 text-[12px] text-[#e0e0e0] shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <a href="/index.html" class="inline-flex items-center gap-1.5 font-bold text-white hover:opacity-90 shrink-0">
+        <img src="/assets/mascot.png" alt="HuyRoom" class="w-5 h-5 rounded object-cover" />
+        <span id="room-title-heading" class="truncate max-w-[140px]">HuyRoom GV</span>
+      </a>
+      <span id="room-code-badge" class="px-2 py-0.5 rounded bg-[#2c2c2c] border border-[#444] font-mono text-[11px] text-[#d4d4d4] shrink-0">Mã: ---</span>
+      <button id="btn-copy-link" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1e5ca8] hover:bg-[#2a6fc2] text-white font-semibold text-[11px] shrink-0">
+        <span class="material-symbols-outlined text-[14px]">content_copy</span>
+        <span>Sao chép link mời</span>
+      </button>
+      <span id="active-student-pill" class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#2a2a2a] border border-[#444] text-[11px] text-[#fcd34d] truncate max-w-[260px]">
+        <span>🐾</span>
+        <span id="active-student-label">Chưa chọn học sinh</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#2d2d2d] hover:bg-[#3a3a3a] border border-[#444] cursor-pointer select-none text-[11px]">
+        <input id="toggle-ai" type="checkbox" checked class="sr-only" />
+        <span class="material-symbols-outlined text-[14px] text-[#fbbf24]">lightbulb</span>
+        <span id="toggle-ai-label">AI: BẬT</span>
+      </label>
+
+      <select id="class-lang-select" aria-label="Môn học" class="bg-[#2b2b2b] border border-[#444] rounded px-1.5 py-0.5 text-[11px] text-[#e6e6e6] outline-none">
+        <option value="inkscape" selected>Inkscape — §4.12 (Tin 10)</option>
+        <option value="python">Python 3 (Pyodide)</option>
+        <option value="cpp">C++ (Piston)</option>
+        <option value="javascript">JavaScript (Piston)</option>
+        <option value="java">Java (Piston)</option>
+      </select>
+
+      <button id="btn-open-assign-modal" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#db2777] hover:bg-[#be185d] text-white font-semibold text-[11px]">
+        <span class="material-symbols-outlined text-[14px]">add</span>
+        <span class="hidden sm:inline">Giao đề</span>
+      </button>
+
+      <button id="btn-toggle-roster" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#333] hover:bg-[#444] border border-[#4a4a4a] text-[#e6e6e6] text-[11px]">
+        <span class="material-symbols-outlined text-[14px]">groups</span>
+        <span class="hidden sm:inline">Lớp học</span>
+      </button>
+
+      <button id="btn-ctrl-k" type="button" title="Toàn màn hình thuần Inkscape (Ctrl+K)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1e5ca8] hover:bg-[#2a6fc2] text-white font-semibold text-[11px]">
+        <span class="material-symbols-outlined text-[14px]">fullscreen</span>
+        <span class="hidden lg:inline">Full (Ctrl+K)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split: Left Dark Classroom Roster | Right 100% Authentic Inkscape Desktop Co-Edit Studio -->
+  <div class="flex-1 min-h-0 flex overflow-hidden">
+
+    <!-- Left Classroom Roster Drawer -->
+    <aside id="teacher-roster-panel" class="hr-roster-panel">
+      <div class="p-2.5 border-b border-[#181818] flex items-center justify-between gap-2 shrink-0">
+        <span class="font-bold text-[12.5px] text-white">Danh sách lớp</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#193829] text-[#4ade80] text-[10.5px] font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e] animate-pulse"></span>
+          <span id="student-count">0 online</span>
+        </span>
+      </div>
+
+      <div class="p-2 border-b border-[#181818] flex flex-col gap-1.5 shrink-0">
+        <input id="roster-search" type="search" placeholder="Tìm học sinh..." class="w-full bg-[#1a1a1a] border border-[#3a3a3a] rounded px-2 py-1 text-[11.5px] text-white placeholder:text-[#888] outline-none focus:border-[#3b82f6]" />
+        <div class="flex items-center gap-1">
+          <button type="button" data-filter="all" class="filter-pill flex-1 py-0.5 rounded text-[11px] font-semibold bg-[#1e5ca8] text-white">Tất cả</button>
+          <button type="button" data-filter="help" class="filter-pill flex-1 py-0.5 rounded text-[11px] font-semibold bg-[#2f2f2f] text-[#ccc] hover:bg-[#3a3a3a]">Cần hỗ trợ</button>
+        </div>
+      </div>
+
+      <div id="student-list" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5">
+        <p class="text-[#999] text-[11.5px] leading-relaxed p-1">Chưa có học sinh nào vào phòng. Bấm <b>Sao chép link mời</b> gửi cho lớp nhé!</p>
+      </div>
+
+      <!-- Compact SVG Stats + AI Hint Log -->
+      <div class="border-t border-[#181818] bg-[#1e1e1e] p-2 flex flex-col gap-1.5 max-h-[175px] shrink-0">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-semibold text-[#fbbf24]">Nhật ký AI &amp; SVG</span>
+          <span id="svg-stat-badge" class="px-1.5 py-0.5 rounded bg-[#2d2d2d] text-[#a3e635] font-mono text-[10px]">0 hình</span>
+        </div>
+        <div id="ai-hint-log" class="overflow-y-auto flex-1 flex flex-col gap-1 text-[11px] text-[#bbb]">
+          <div class="text-[#888] italic">Chọn học sinh để xem &amp; sửa trực tiếp bản vẽ. Con trỏ 🐾 của thầy sẽ hiện live trên màn hình học sinh!</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Full Authentic Inkscape 1.4 Co-Edit Studio -->
+    <div class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
+      <!-- Row 1: Inkscape Menu Bar -->
+      <nav id="inkscape-menubar" aria-label="Inkscape Menu Bar" class="ink-menubar relative z-20 shrink-0"></nav>
+
+      <!-- Row 2: Dynamic Inkscape Tool Controls Bar -->
+      <div id="inkscape-controls-bar" class="ink-controls-bar z-10 shrink-0"></div>
+
+      <!-- Row 3: Resizable Toolbox | Rulers + A4 Desk | Right Commands Bar -->
+      <div class="flex-1 min-h-0 flex overflow-hidden relative">
+        <aside id="inkscape-toolbox" aria-label="Inkscape Toolbox" class="ink-toolbox-panel"></aside>
+        <div id="ink-toolbox-resizer" class="ink-toolbox-resizer" title="Kéo trái/phải để đổi độ rộng hộp công cụ"></div>
+
+        <div class="ink-canvas-grid">
+          <div id="ink-ruler-corner" class="ink-ruler-corner" title="Lock/Unlock guides"></div>
+          <canvas id="ruler-h" class="ink-ruler-h" height="20"></canvas>
+          <canvas id="ruler-v" class="ink-ruler-v" width="20"></canvas>
+          <main id="inkscape-canvas-host" class="w-full h-full overflow-hidden relative"></main>
+        </div>
+
+        <aside id="inkscape-commands-bar" aria-label="Inkscape Commands Bar" class="ink-commands-bar"></aside>
+
+        <!-- Context Menu -->
+        <div id="canvas-context-menu" hidden class="fixed z-50 w-[210px] bg-[#2f2f2f] border border-[#141414] shadow-xl py-1 text-[12px] text-[#e6e6e6]">
+          <button data-ctx="duplicate" class="ink-menu-item"><span>Duplicate (Nhân bản)</span><span class="font-mono text-[11px] text-[#aaa]">Ctrl+D</span></button>
+          <div class="my-1 border-t border-[#444]"></div>
+          <button data-ctx="raise_top" class="ink-menu-item"><span>Raise to Top</span><span class="font-mono text-[11px] text-[#aaa]">Home</span></button>
+          <button data-ctx="raise" class="ink-menu-item"><span>Raise</span><span class="font-mono text-[11px] text-[#aaa]">PgUp</span></button>
+          <button data-ctx="lower" class="ink-menu-item"><span>Lower</span><span class="font-mono text-[11px] text-[#aaa]">PgDn</span></button>
+          <button data-ctx="lower_bottom" class="ink-menu-item"><span>Lower to Bottom</span><span class="font-mono text-[11px] text-[#aaa]">End</span></button>
+          <div class="my-1 border-t border-[#444]"></div>
+          <button data-ctx="delete" class="ink-menu-item"><span>Delete</span><span class="font-mono text-[11px] text-[#aaa]">Del</span></button>
+        </div>
+      </div>
+
+      <!-- Row 4: Full 431-Color Inkscape Palette -->
+      <div class="ink-palette-bar">
+        <button id="swatch-none-btn" type="button" class="ink-swatch-none" title="None (Không màu) — Click: bỏ màu nền | Shift+Click: bỏ màu viền"></button>
+        <div id="palette-scroll-box" class="ink-palette-scroll">
+          <div class="ink-palette-rows">
+            <div id="palette-row-1" class="ink-palette-row"></div>
+            <div id="palette-row-2" class="ink-palette-row"></div>
+          </div>
+        </div>
+        <div class="ink-palette-right-ctrl">
+          <button id="btn-pal-left" type="button" class="ink-palette-ctrl-btn" title="Cuộn trái">‹</button>
+          <button id="btn-pal-right" type="button" class="ink-palette-ctrl-btn" title="Cuộn phải">›</button>
+          <button id="btn-pal-menu" type="button" class="ink-palette-ctrl-btn" title="431 màu chuẩn Inkscape">≡</button>
+        </div>
+      </div>
+
+      <!-- Row 5: Inkscape Status Bar -->
+      <footer class="ink-statusbar">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="ink-fill-stroke-grid">
+            <span class="text-[#bdbdbd]">Fill:</span>
+            <span id="status-fill-swatch" class="ink-fs-bar" style="background:#DA251D"></span>
+            <span class="text-[#bdbdbd]">Stroke:</span>
+            <span id="status-stroke-swatch" class="ink-fs-bar" style="background:#000000"></span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[#bdbdbd]">O:</span>
+            <div class="ink-spinbox" style="height:20px;">
+              <input type="text" value="100" readonly style="width:32px;font-size:10.5px;" />
+              <span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 text-[#dcdcdc]">
+            <span class="w-px h-4 bg-[#444]"></span>
+            <span>Layer 1</span>
+          </div>
+        </div>
+        <div id="status-tip" class="flex-1 truncate text-[#dcdcdc] px-2">
+          Chọn một học sinh ở cột bên trái để xem &amp; sửa trực tiếp bản vẽ (con trỏ 🐾 của thầy sẽ hiện live trên màn hình học sinh).
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="ink-coords-grid">
+            <span class="text-[#9e9e9e]">X:</span><span id="status-x">0.00</span>
+            <span class="text-[#9e9e9e]">Y:</span><span id="status-y">0.00</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[#bdbdbd]">Z:</span>
+            <div class="ink-spinbox" style="height:20px;">
+              <input id="zoom-input" type="text" value="66%" readonly style="width:40px;font-size:10.5px;" />
+              <button id="zoom-minus" type="button" class="ink-spin-btn" title="Thu nhỏ">−</button>
+              <button id="zoom-plus" type="button" class="ink-spin-btn" title="Phóng to">+</button>
+            </div>
+          </div>
+          <div class="hidden sm:flex items-center gap-1">
+            <span class="text-[#bdbdbd]">R:</span>
+            <div class="ink-spinbox" style="height:20px;">
+              <input id="status-rot-input" type="text" value="0.00°" readonly style="width:44px;font-size:10.5px;" />
+              <button id="rot-minus" type="button" class="ink-spin-btn" title="Xoay -15°">−</button>
+              <button id="rot-plus" type="button" class="ink-spin-btn" title="Xoay +15°">+</button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Locked Feature Toast -->
+  <div id="ink-locked-toast" hidden role="alert" class="ink-locked-toast">
+    <span class="material-symbols-outlined text-[#f59e0b] text-[20px] shrink-0 mt-0.5">lock</span>
+    <div class="flex-1 min-w-0">
+      <div class="font-bold text-[#fde68a] text-[12.5px]">Chức năng ngoài phạm vi Tiết 18 (§4.12)</div>
+      <div id="ink-locked-toast-body" class="text-[#e5e7eb] text-[12px] mt-0.5"></div>
+    </div>
+    <button id="ink-locked-toast-close" type="button" class="text-[#9ca3af] hover:text-white text-[15px] leading-none px-1">×</button>
+  </div>
+
+  <!-- Assignment Push Modal -->
+  <div id="assign-modal" hidden class="fixed inset-0 z-50 hr-modal-bg flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" class="w-full max-w-[560px] bg-[#262626] border border-[#444] rounded-lg p-5 text-[#e5e5e5] flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-[15px] text-white">Giao đề bài Inkscape xuống lớp</h2>
+        <button id="btn-close-assign-modal" type="button" class="text-[#aaa] hover:text-white text-[18px]">×</button>
+      </div>
+      <label class="flex flex-col gap-1 text-[12px]">
+        <span class="text-[#bbb]">Tiêu đề bài thực hành</span>
+        <input id="assign-title" type="text" class="bg-[#1b1b1b] border border-[#444] rounded px-2.5 py-1.5 text-white outline-none focus:border-[#3b82f6]" />
+      </label>
+      <label class="flex flex-col gap-1 text-[12px]">
+        <span class="text-[#bbb]">Nội dung hướng dẫn / nhiệm vụ</span>
+        <textarea id="assign-prompt" rows="6" class="bg-[#1b1b1b] border border-[#444] rounded px-2.5 py-1.5 text-white outline-none focus:border-[#3b82f6]"></textarea>
+      </label>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btn-cancel-assign" type="button" class="px-3 py-1.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-[12px]">Hủy</button>
+        <button id="btn-push-assignment" type="button" class="px-4 py-1.5 rounded bg-[#db2777] hover:bg-[#be185d] text-white font-semibold text-[12px]">Phát đề bài cho lớp</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="svg-file-input" type="file" accept=".svg,image/svg+xml" hidden />
+
+  <script type="module">
+    import { APP_CONFIG } from "/js/config.js";
+    import { HuyRoomSocketClient } from "/js/ws-client.js";
+    import {
+      LESSON_4_12,
+      INKSCAPE_TOOLBOX,
+      INKSCAPE_COMMANDS_GROUPS,
+      INKSCAPE_MENUS,
+      INKSCAPE_PALETTE_ROW1,
+      INKSCAPE_PALETTE_ROW2,
+      getUpstreamIcon,
+    } from "/js/inkscape/lesson-profiles.js";
+    import { InkscapeCanvasEngine } from "/js/inkscape/canvas-engine.js";
+
+    const roomCode = (new URLSearchParams(window.location.search).get("room") || "").toUpperCase();
+    const rawTeacher =
+      (roomCode && localStorage.getItem(`huyroom_teacher_${roomCode}`)) ||
+      (roomCode && sessionStorage.getItem(`huyroom_teacher_${roomCode}`));
+    if (!roomCode || !rawTeacher) {
+      window.location.href = "/index.html";
+      throw new Error("Missing teacher session");
+    }
+    const teacherData = JSON.parse(rawTeacher);
+    const teacherDisplayName = teacherData.teacher_name || "Giáo viên";
+
+    document.getElementById("room-title-heading").textContent = teacherData.title || "HuyRoom GV";
+    document.getElementById("room-code-badge").textContent = `Mã: ${roomCode}`;
+
+    const rosterPanel = document.getElementById("teacher-roster-panel");
+    const studentListEl = document.getElementById("student-list");
+    const studentCountEl = document.getElementById("student-count");
+    const rosterSearch = document.getElementById("roster-search");
+    const aiHintLogEl = document.getElementById("ai-hint-log");
+    const svgStatBadge = document.getElementById("svg-stat-badge");
+    const activeStudentLabel = document.getElementById("active-student-label");
+    const toggleAi = document.getElementById("toggle-ai");
+    const toggleAiLabel = document.getElementById("toggle-ai-label");
+    const classLangSelect = document.getElementById("class-lang-select");
+    const statusFillSwatch = document.getElementById("status-fill-swatch");
+    const statusStrokeSwatch = document.getElementById("status-stroke-swatch");
+    const statusTip = document.getElementById("status-tip");
+    const statusX = document.getElementById("status-x");
+    const statusY = document.getElementById("status-y");
+    const zoomInput = document.getElementById("zoom-input");
+    const statusRotInput = document.getElementById("status-rot-input");
+    const ctxMenu = document.getElementById("canvas-context-menu");
+    const rulerH = document.getElementById("ruler-h");
+    const rulerV = document.getElementById("ruler-v");
+    const lockedToast = document.getElementById("ink-locked-toast");
+    const lockedToastBody = document.getElementById("ink-locked-toast-body");
+
+    let lockedToastTimer = null;
+    function showStatusMsg(msg, highlight = false) {
+      statusTip.textContent = msg;
+      statusTip.style.color = highlight ? "#ffd782" : "#dcdcdc";
+    }
+    function showLockedNotice(name, hint = "") {
+      const msg = `Nút "${name}" không nằm trong nội dung Tiết 18 (§4.12) nên tạm khóa.${hint ? " " + hint : ""}`;
+      lockedToastBody.textContent = msg;
+      lockedToast.hidden = false;
+      showStatusMsg(msg, true);
+      window.clearTimeout(lockedToastTimer);
+      lockedToastTimer = window.setTimeout(() => { lockedToast.hidden = true; }, 3200);
+    }
+    document.getElementById("ink-locked-toast-close").addEventListener("click", () => { lockedToast.hidden = true; });
+
+    // Classroom state
+    const studentsMap = new Map();
+    const hintLogsByStudent = new Map();
+    let selectedStudentId = null;
+    let currentRevision = 0;
+    let currentFilter = "all";
+    let searchQuery = "";
+    let lastSelection = null;
+    let lastCursorMm = { xMm: 0, yMm: 0 };
+    let lastCursorSentAt = 0;
+    let teacherPointerDown = false;
+
+    const activeToolSet = new Set(LESSON_4_12.activeTools);
+    const activeMenuSet = new Set(LESSON_4_12.activeMenuActions);
+
+    function sendTeacherCursor({ xMm, yMm, active = true, clicking = teacherPointerDown, action = "" }) {
+      if (!selectedStudentId || !wsClient) return;
+      const now = performance.now();
+      if (active && !action && !clicking && now - lastCursorSentAt < 45) return;
+      lastCursorSentAt = now;
+      wsClient.send({
+        type: "teacher_cursor",
+        participant_id: selectedStudentId,
+        x_mm: xMm != null ? Number(xMm.toFixed(2)) : null,
+        y_mm: yMm != null ? Number(yMm.toFixed(2)) : null,
+        active,
+        clicking,
+        tool: engine.activeTool,
+        action,
+        teacher_name: teacherDisplayName,
+      });
+    }
+
+    // Authentic Rulers
+    function drawRulers(metrics) {
+      if (!metrics || !metrics.pxPerMmOnScreen) return;
+      const ppm = metrics.pxPerMmOnScreen;
+      const hw = rulerH.parentElement.clientWidth - 20;
+      if (hw > 0) {
+        rulerH.width = hw;
+        rulerH.height = 20;
+        const ctx = rulerH.getContext("2d");
+        ctx.fillStyle = "#2b2b2b";
+        ctx.fillRect(0, 0, hw, 20);
+        ctx.strokeStyle = "#8a8a8a";
+        ctx.fillStyle = "#cfcfcf";
+        ctx.font = "9.5px Consolas, monospace";
+        const startMm = Math.floor(-metrics.originX / ppm / 25) * 25 - 25;
+        const endMm = Math.ceil((hw - metrics.originX) / ppm / 25) * 25 + 25;
+        for (let mm = startMm; mm <= endMm; mm += 5) {
+          const x = Math.round(metrics.originX + mm * ppm) + 0.5;
+          if (x < 0 || x > hw) continue;
+          const isMajor = mm % 25 === 0;
+          ctx.beginPath();
+          ctx.moveTo(x, isMajor ? 2 : 13);
+          ctx.lineTo(x, 20);
+          ctx.stroke();
+          if (isMajor) ctx.fillText(String(mm), x + 2, 10);
+        }
+        const cx = metrics.originX + lastCursorMm.xMm * ppm;
+        if (cx >= 0 && cx <= hw) { ctx.fillStyle = "#f97316"; ctx.fillRect(cx - 1, 0, 2, 20); }
+      }
+      const vh = rulerV.parentElement.clientHeight - 20;
+      if (vh > 0) {
+        rulerV.width = 20;
+        rulerV.height = vh;
+        const ctx = rulerV.getContext("2d");
+        ctx.fillStyle = "#2b2b2b";
+        ctx.fillRect(0, 0, 20, vh);
+        ctx.strokeStyle = "#8a8a8a";
+        ctx.fillStyle = "#cfcfcf";
+        ctx.font = "9.5px Consolas, monospace";
+        const startMm = Math.floor(-metrics.originY / ppm / 25) * 25 - 25;
+        const endMm = Math.ceil((vh - metrics.originY) / ppm / 25) * 25 + 25;
+        for (let mm = startMm; mm <= endMm; mm += 5) {
+          const y = Math.round(metrics.originY + mm * ppm) + 0.5;
+          if (y < 0 || y > vh) continue;
+          const isMajor = mm % 25 === 0;
+          ctx.beginPath();
+          ctx.moveTo(isMajor ? 2 : 13, y);
+          ctx.lineTo(20, y);
+          ctx.stroke();
+          if (isMajor) {
+            ctx.save();
+            ctx.translate(10, y + 3);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(String(mm), 0, 0);
+            ctx.restore();
+          }
+        }
+        const cy = metrics.originY + lastCursorMm.yMm * ppm;
+        if (cy >= 0 && cy <= vh) { ctx.fillStyle = "#f97316"; ctx.fillRect(0, cy - 1, 20, 2); }
+      }
+    }
+
+    const canvasHost = document.getElementById("inkscape-canvas-host");
+    const engine = new InkscapeCanvasEngine({
+      container: canvasHost,
+      initialZoom: 0.62,
+      onChange: (svgText) => {
+        updateSvgBadge();
+        if (!selectedStudentId) return;
+        currentRevision += 1;
+        wsClient.send({
+          type: "teacher_edit",
+          participant_id: selectedStudentId,
+          content: svgText,
+          revision: currentRevision,
+          language: "inkscape",
+        });
+      },
+      onSelectionChange: (sel) => {
+        lastSelection = sel;
+        renderToolControls(engine.activeTool, sel);
+        if (sel) {
+          updateSwatchPreview(sel.fill, sel.stroke);
+          statusRotInput.value = `${sel.rot.toFixed(2)}°`;
+        } else {
+          updateSwatchPreview(engine.defaultFill, engine.defaultStroke);
+          statusRotInput.value = "0.00°";
+        }
+      },
+      onCursorMove: ({ xMm, yMm }) => {
+        lastCursorMm = { xMm, yMm };
+        statusX.textContent = xMm.toFixed(2);
+        statusY.textContent = yMm.toFixed(2);
+        drawRulers(engine.getViewportMetrics());
+        sendTeacherCursor({ xMm, yMm, active: true, clicking: teacherPointerDown });
+      },
+      onViewportChange: (metrics) => {
+        zoomInput.value = `${Math.round(metrics.zoom * 100)}%`;
+        drawRulers(metrics);
+      },
+      onContextMenu: ({ clientX, clientY, hasSelection }) => {
+        if (!hasSelection) { ctxMenu.hidden = true; return; }
+        ctxMenu.style.left = `${Math.min(clientX, window.innerWidth - 220)}px`;
+        ctxMenu.style.top = `${Math.min(clientY, window.innerHeight - 240)}px`;
+        ctxMenu.hidden = false;
+      },
+    });
+
+    canvasHost.addEventListener("pointerdown", () => {
+      teacherPointerDown = true;
+      sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, active: true, clicking: true });
+    });
+    window.addEventListener("pointerup", () => {
+      if (!teacherPointerDown) return;
+      teacherPointerDown = false;
+      sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, active: true, clicking: false });
+    });
+    canvasHost.addEventListener("pointerleave", () => {
+      teacherPointerDown = false;
+      sendTeacherCursor({ active: false });
+    });
+
+    function updateSvgBadge() {
+      const s = engine.getSummary();
+      svgStatBadge.textContent = `${s.total} hình`;
+    }
+
+    function updateSwatchPreview(fill, stroke) {
+      statusFillSwatch.style.background = fill === "none" ? "linear-gradient(135deg,#fff 44%,#d92626 46%,#d92626 54%,#fff 56%)" : fill;
+      statusStrokeSwatch.style.background = stroke === "none" ? "linear-gradient(135deg,#fff 44%,#d92626 46%,#d92626 54%,#fff 56%)" : stroke;
+    }
+
+    // WebSocket connection
+    const wsClient = new HuyRoomSocketClient({
+      url: APP_CONFIG.getWsUrl(roomCode, { role: "teacher", token: teacherData.teacher_token }),
+      onMessage: (msg) => {
+        if (msg.type === "room_state") {
+          for (const p of msg.participants || []) studentsMap.set(p.id, { ...studentsMap.get(p.id), ...p });
+          renderStudentList();
+        } else if (msg.type === "participant_joined") {
+          studentsMap.set(msg.participant.id, { ...studentsMap.get(msg.participant.id), ...msg.participant, is_online: true });
+          renderStudentList();
+        } else if (msg.type === "participant_left") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.is_online = false;
+          renderStudentList();
+        } else if (msg.type === "student_code_update") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.is_typing = true;
+          if (msg.participant_id === selectedStudentId && msg.content && msg.content.includes("<svg")) {
+            currentRevision = msg.revision || currentRevision;
+            engine.importSVG(msg.content);
+            updateSvgBadge();
+          }
+          renderStudentList();
+        } else if (msg.type === "student_used_ai_hint") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.used_ai_hint = true;
+          const list = hintLogsByStudent.get(msg.participant_id) || [];
+          list.unshift({ time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }), summary: msg.hint_summary || "Đã xin gợi ý AI" });
+          hintLogsByStudent.set(msg.participant_id, list);
+          renderStudentList();
+          if (msg.participant_id === selectedStudentId) renderAiHintLog(msg.participant_id);
+        } else if (msg.type === "student_hand_raised") {
+          const st = studentsMap.get(msg.participant_id);
+          if (st) st.raised_hand = msg.raised;
+          renderStudentList();
+        }
+      },
+    });
+    wsClient.connect();
+
+    function renderAiHintLog(pid) {
+      const logs = hintLogsByStudent.get(pid) || [];
+      aiHintLogEl.innerHTML = "";
+      if (logs.length === 0) {
+        aiHintLogEl.innerHTML = `<div class="text-[#888] italic">Học sinh chưa dùng trợ lý AI. Mọi thao tác của thầy sẽ hiện con trỏ 🐾 trực tiếp bên máy em ấy!</div>`;
+        return;
+      }
+      for (const item of logs.slice(0, 6)) {
+        const div = document.createElement("div");
+        div.className = "bg-[#2a2a2a] border border-[#3a3a3a] rounded p-1.5 text-[11px] text-[#ddd]";
+        div.textContent = `[${item.time}] ${item.summary}`;
+        aiHintLogEl.appendChild(div);
+      }
+    }
+
+    function renderStudentList() {
+      const all = Array.from(studentsMap.values());
+      studentCountEl.textContent = `${all.filter((s) => s.is_online).length} online`;
+      const filtered = all.filter((s) => {
+        if (searchQuery && !(s.display_name || "").toLowerCase().includes(searchQuery)) return false;
+        if (currentFilter === "help") return Boolean(s.raised_hand);
+        return true;
+      });
+      studentListEl.innerHTML = "";
+      if (filtered.length === 0) {
+        studentListEl.innerHTML = `<p class="text-[#888] text-[11.5px] p-1">Không có học sinh nào phù hợp.</p>`;
+        return;
+      }
+      for (const st of filtered) {
+        const card = document.createElement("div");
+        const active = st.id === selectedStudentId;
+        card.className = `hr-stu-card ${active ? "hr-stu-card--active" : ""}`;
+        const statusText = !st.is_online ? "Offline" : (st.raised_hand ? "✋ Cần hỗ trợ" : (st.is_typing ? "Đang vẽ..." : "Đang trực tuyến"));
+        const dotColor = st.is_online ? "#22c55e" : "#666";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${dotColor}"></span>
+              <span class="font-semibold text-[12px] text-white truncate">${st.display_name || "Học sinh"}</span>
+            </div>
+            ${st.used_ai_hint ? '<span class="px-1.5 py-0.5 rounded bg-[#422006] text-[#fbbf24] text-[10px]">AI</span>' : ""}
+          </div>
+          <div class="text-[10.5px] mt-0.5 ${st.raised_hand ? "text-[#fbbf24] font-semibold" : "text-[#a3a3a3]"}">${statusText}</div>
+        `;
+        card.addEventListener("click", () => selectStudent(st.id));
+        studentListEl.appendChild(card);
+      }
+    }
+
+    async function selectStudent(pid) {
+      if (selectedStudentId && selectedStudentId !== pid) {
+        sendTeacherCursor({ active: false });
+      }
+      selectedStudentId = pid;
+      const st = studentsMap.get(pid);
+      activeStudentLabel.textContent = `Đang sửa bài: ${st?.display_name || pid} (Live 🐾)`;
+      showStatusMsg(`Đang sửa trực tiếp bài của ${st?.display_name || pid} — mọi thao tác & con trỏ 🐾 của thầy đang phát live!`, true);
+      renderStudentList();
+      renderAiHintLog(pid);
+
+      wsClient.send({ type: "teacher_focus_student", participant_id: pid });
+      const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/participants/${encodeURIComponent(pid)}/snapshot`, {
+        headers: { "X-Teacher-Token": teacherData.teacher_token },
+      });
+      if (res.ok) {
+        const snap = await res.json();
+        currentRevision = snap.revision || 0;
+        if (snap.content && snap.content.includes("<svg")) engine.importSVG(snap.content);
+        else engine.clear();
+        updateSvgBadge();
+        requestAnimationFrame(() => engine.fitPage(24));
+        if (Array.isArray(snap.recent_ai_hints) && snap.recent_ai_hints.length > 0) {
+          hintLogsByStudent.set(pid, snap.recent_ai_hints.map((h) => ({
+            time: new Date(h.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+            summary: h.hint_response.slice(0, 120),
+          })));
+          renderAiHintLog(pid);
+        }
+      }
+    }
+
+    // Load initial room state
+    (async () => {
+      try {
+        const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/overview`, {
+          headers: { "X-Teacher-Token": teacherData.teacher_token },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById("room-title-heading").textContent = data.room.title || "HuyRoom GV";
+        toggleAi.checked = Boolean(data.room.ai_enabled);
+        toggleAiLabel.textContent = toggleAi.checked ? "AI: BẬT" : "AI: TẮT";
+        if (data.room.default_language && data.room.default_language !== "inkscape") {
+          window.location.replace(`/teacher.html?room=${encodeURIComponent(roomCode)}`);
+          return;
+        }
+        for (const p of data.participants || []) studentsMap.set(p.id, p);
+        renderStudentList();
+      } catch {}
+    })();
+
+    // Copy invite link with fallback
+    const btnCopyLink = document.getElementById("btn-copy-link");
+    btnCopyLink.addEventListener("click", async () => {
+      const invite = `${window.location.origin}/index.html?room=${encodeURIComponent(roomCode)}`;
+      try {
+        await navigator.clipboard.writeText(invite);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = invite;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      const sp = btnCopyLink.querySelector("span:last-child");
+      if (sp) { sp.textContent = "Đã sao chép!"; setTimeout(() => { sp.textContent = "Sao chép link mời"; }, 2000); }
+    });
+
+    // AI Toggle, Language Switch, Roster Toggle, Ctrl+K Fullscreen
+    toggleAi.addEventListener("change", async () => {
+      toggleAiLabel.textContent = toggleAi.checked ? "AI: BẬT" : "AI: TẮT";
+      await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/settings`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "X-Teacher-Token": teacherData.teacher_token },
+        body: JSON.stringify({ ai_enabled: toggleAi.checked }),
+      });
+    });
+
+    classLangSelect.addEventListener("change", async () => {
+      const lang = classLangSelect.value;
+      await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/settings`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "X-Teacher-Token": teacherData.teacher_token },
+        body: JSON.stringify({ default_language: lang }),
+      });
+      if (lang !== "inkscape") {
+        window.location.href = `/teacher.html?room=${encodeURIComponent(roomCode)}`;
+      }
+    });
+
+    document.getElementById("btn-toggle-roster").addEventListener("click", () => {
+      rosterPanel.hidden = !rosterPanel.hidden;
+      setTimeout(() => drawRulers(engine.getViewportMetrics()), 80);
+    });
+
+    async function togglePureFullscreen() {
+      const entering = !document.fullscreenElement;
+      try {
+        if (entering) { document.body.classList.add("ink-fullscreen-mode"); await document.documentElement.requestFullscreen(); }
+        else { document.body.classList.remove("ink-fullscreen-mode"); await document.exitFullscreen(); }
+      } catch { document.body.classList.toggle("ink-fullscreen-mode", entering); }
+      setTimeout(() => drawRulers(engine.getViewportMetrics()), 120);
+    }
+    document.addEventListener("fullscreenchange", () => {
+      document.body.classList.toggle("ink-fullscreen-mode", Boolean(document.fullscreenElement));
+      setTimeout(() => drawRulers(engine.getViewportMetrics()), 120);
+    });
+    document.getElementById("btn-ctrl-k").addEventListener("click", togglePureFullscreen);
+
+    // Search & filter
+    rosterSearch.addEventListener("input", () => { searchQuery = rosterSearch.value.trim().toLowerCase(); renderStudentList(); });
+    document.querySelectorAll(".filter-pill").forEach((b) => {
+      b.addEventListener("click", () => {
+        currentFilter = b.dataset.filter;
+        document.querySelectorAll(".filter-pill").forEach((x) => {
+          x.className = x === b
+            ? "filter-pill flex-1 py-0.5 rounded text-[11px] font-semibold bg-[#1e5ca8] text-white"
+            : "filter-pill flex-1 py-0.5 rounded text-[11px] font-semibold bg-[#2f2f2f] text-[#ccc] hover:bg-[#3a3a3a]";
+        });
+        renderStudentList();
+      });
+    });
+
+    // Assignment Modal
+    const assignModal = document.getElementById("assign-modal");
+    const assignTitleEl = document.getElementById("assign-title");
+    const assignPromptEl = document.getElementById("assign-prompt");
+    document.getElementById("btn-open-assign-modal").addEventListener("click", () => {
+      if (!assignTitleEl.value) assignTitleEl.value = LESSON_4_12.title;
+      if (!assignPromptEl.value) assignPromptEl.value = LESSON_4_12.defaultPrompt;
+      assignModal.hidden = false;
+    });
+    const closeAssign = () => { assignModal.hidden = true; };
+    document.getElementById("btn-close-assign-modal").addEventListener("click", closeAssign);
+    document.getElementById("btn-cancel-assign").addEventListener("click", closeAssign);
+    document.getElementById("btn-push-assignment").addEventListener("click", async () => {
+      const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/assignments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Teacher-Token": teacherData.teacher_token },
+        body: JSON.stringify({
+          title: assignTitleEl.value.trim() || LESSON_4_12.title,
+          prompt_markdown: assignPromptEl.value.trim() || LESSON_4_12.defaultPrompt,
+          starter_code: "",
+          language: "inkscape",
+          push_starter_to_students: false,
+        }),
+      });
+      if (res.ok) { closeAssign(); showStatusMsg("Đã phát đề bài Inkscape xuống cả lớp!", true); }
+    });
+
+    // Inkscape Menu Bar
+    const menubar = document.getElementById("inkscape-menubar");
+    let openMenu = null;
+    const closeMenus = () => { if (openMenu) { openMenu.hidden = true; openMenu = null; } };
+    for (const menu of INKSCAPE_MENUS) {
+      const wrap = document.createElement("div");
+      wrap.className = "relative";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ink-menu-trigger";
+      btn.textContent = menu.label;
+      const dd = document.createElement("div");
+      dd.hidden = true;
+      dd.className = "ink-menu-dropdown";
+      for (const item of menu.items) {
+        const isLive = activeMenuSet.has(item.action);
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = isLive ? "ink-menu-item" : "ink-menu-item ink-menu-item--locked";
+        row.innerHTML = `<span>${item.label}</span><span class="font-mono text-[10.5px] opacity-70">${item.shortcut || ""}</span>`;
+        row.addEventListener("click", () => {
+          closeMenus();
+          if (!isLive) showLockedNotice(item.label, item.lockedHint || "");
+          else runAction(item.action);
+        });
+        dd.appendChild(row);
+      }
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasHidden = dd.hidden;
+        closeMenus();
+        if (wasHidden) { dd.hidden = false; openMenu = dd; }
+      });
+      wrap.append(btn, dd);
+      menubar.appendChild(wrap);
+    }
+    document.addEventListener("click", () => { closeMenus(); ctxMenu.hidden = true; });
+
+    function saveSvgFile() {
+      const st = studentsMap.get(selectedStudentId);
+      const blob = new Blob([engine.exportSVG()], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `huyroom-${(st?.display_name || roomCode).replace(/\s+/g, "_")}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    const svgFileInput = document.getElementById("svg-file-input");
+    svgFileInput.addEventListener("change", async () => {
+      const f = svgFileInput.files?.[0];
+      if (!f) return;
+      const txt = await f.text();
+      if (txt.includes("<svg")) engine.importSVG(txt, { recordHistory: true });
+      svgFileInput.value = "";
+    });
+
+    function runAction(action) {
+      if (action === "file_new") { if (engine.getSummary().total === 0 || confirm("Xóa trắng bản vẽ hiện tại?")) engine.clear(); }
+      else if (action === "file_open_svg") svgFileInput.click();
+      else if (action === "file_save_svg") saveSvgFile();
+      else if (action === "edit_undo") { engine.undo(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Hoàn tác (Undo)" }); }
+      else if (action === "edit_redo") { engine.redo(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Làm lại (Redo)" }); }
+      else if (action === "edit_duplicate") { engine.duplicateSelected(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Nhân bản (Duplicate)" }); }
+      else if (action === "edit_delete") { engine.deleteSelected(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Xóa đối tượng" }); }
+      else if (action === "object_raise_top") { engine.raiseToTop(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Đưa lên trên cùng" }); }
+      else if (action === "object_raise") { engine.raise(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Đưa lên 1 lớp" }); }
+      else if (action === "object_lower") { engine.lower(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Đưa xuống 1 lớp" }); }
+      else if (action === "object_lower_bottom") { engine.lowerToBottom(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Đưa xuống dưới cùng" }); }
+      else if (action === "view_zoom_fit") engine.fitPage(24);
+    }
+
+    // Ruler corner + Palette scroll + Resizable Toolbox
+    const rulerCornerEl = document.getElementById("ink-ruler-corner");
+    rulerCornerEl.innerHTML = getUpstreamIcon("object-unlocked");
+    rulerCornerEl.addEventListener("click", () => showLockedNotice("Khóa đường gióng"));
+    const palScroll = document.getElementById("palette-scroll-box");
+    document.getElementById("btn-pal-left").addEventListener("click", () => { palScroll.scrollLeft -= 240; });
+    document.getElementById("btn-pal-right").addEventListener("click", () => { palScroll.scrollLeft += 240; });
+
+    const toolboxEl = document.getElementById("inkscape-toolbox");
+    const toolboxResizer = document.getElementById("ink-toolbox-resizer");
+    const savedTbW = Number(localStorage.getItem("huyroom_ink_tb_teacher_w"));
+    if (savedTbW >= 34 && savedTbW <= 164) toolboxEl.style.width = `${savedTbW}px`;
+    let resizingTb = false;
+    toolboxResizer.addEventListener("pointerdown", (e) => { resizingTb = true; toolboxResizer.classList.add("is-dragging"); toolboxResizer.setPointerCapture(e.pointerId); e.preventDefault(); });
+    toolboxResizer.addEventListener("pointermove", (e) => {
+      if (!resizingTb) return;
+      const w = Math.max(34, Math.min(164, Math.round(e.clientX - toolboxEl.getBoundingClientRect().left)));
+      toolboxEl.style.width = `${w}px`;
+      drawRulers(engine.getViewportMetrics());
+    });
+    const stopTb = (e) => {
+      if (!resizingTb) return;
+      resizingTb = false;
+      toolboxResizer.classList.remove("is-dragging");
+      try { toolboxResizer.releasePointerCapture(e.pointerId); } catch {}
+      localStorage.setItem("huyroom_ink_tb_teacher_w", String(parseInt(toolboxEl.style.width, 10) || 126));
+    };
+    toolboxResizer.addEventListener("pointerup", stopTb);
+    toolboxResizer.addEventListener("pointercancel", stopTb);
+
+    const toolBtnMap = new Map();
+    const rowMap = new Map();
+    function selectTool(toolId) {
+      if (!activeToolSet.has(toolId)) {
+        const meta = INKSCAPE_TOOLBOX.find((t) => t.id === toolId);
+        showLockedNotice(meta?.name || toolId, meta?.lockedHint || "");
+        return;
+      }
+      engine.setTool(toolId);
+      toolBtnMap.forEach((b, id) => b.classList.toggle("ink-tool-btn--active", id === toolId));
+      renderToolControls(toolId, lastSelection);
+    }
+    for (const tool of INKSCAPE_TOOLBOX) {
+      if (!rowMap.has(tool.row)) {
+        const r = document.createElement("div");
+        r.className = "ink-tool-row";
+        rowMap.set(tool.row, r);
+        toolboxEl.appendChild(r);
+      }
+      const isLive = activeToolSet.has(tool.id);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.title = tool.name;
+      b.className = isLive ? "ink-tool-btn" : "ink-tool-btn ink-tool-btn--locked";
+      b.innerHTML = tool.icon;
+      b.addEventListener("click", () => selectTool(tool.id));
+      toolBtnMap.set(tool.id, b);
+      rowMap.get(tool.row).appendChild(b);
+    }
+
+    // Right Commands Bar
+    const commandsBar = document.getElementById("inkscape-commands-bar");
+    INKSCAPE_COMMANDS_GROUPS.forEach((group, idx) => {
+      if (idx > 0) { const s = document.createElement("div"); s.className = "w-4 h-px bg-[#444] my-0.5 shrink-0"; commandsBar.appendChild(s); }
+      for (const cmd of group) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.title = cmd.title;
+        b.className = cmd.lockedHint ? "ink-cmd-btn ink-cmd-btn--locked" : "ink-cmd-btn";
+        b.innerHTML = cmd.icon;
+        b.addEventListener("click", () => cmd.lockedHint ? showLockedNotice(cmd.title, cmd.lockedHint) : runAction(cmd.action));
+        commandsBar.appendChild(b);
+      }
+    });
+
+    // Dynamic Tool Controls Bar
+    const controlsBar = document.getElementById("inkscape-controls-bar");
+    controlsBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.id) return;
+      showLockedNotice((btn.title || "Nút điều khiển").replace(/\s*[—-]\s*Vỏ UI/gi, "").replace(/\s*\(Vỏ UI\)/gi, "").trim());
+    });
+
+    function renderToolControls(toolId, sel) {
+      if (toolId === "star" || (sel && sel.tag === "polygon")) {
+        const isStar = sel ? sel.shape !== "polygon" : engine.starSettings.isStar;
+        const corners = sel ? sel.corners : engine.starSettings.corners;
+        const spoke = sel ? sel.spokeRatio : engine.starSettings.spokeRatio;
+        controlsBar.innerHTML = `
+          <span class="text-[#bdbdbd] mr-1">New:</span>
+          <button id="ctl-poly" type="button" class="ink-ctl-btn ${!isStar ? "ink-ctl-btn--active" : ""}" title="Đa giác"><span class="material-symbols-outlined text-[17px]">hexagon</span></button>
+          <button id="ctl-star" type="button" class="ink-ctl-btn ${isStar ? "ink-ctl-btn--active" : ""}" title="Ngôi sao"><span class="material-symbols-outlined text-[17px]">star</span></button>
+          <span class="ink-ctl-sep"></span>
+          <span class="text-[#bdbdbd]">Corners:</span>
+          <div class="ink-spinbox"><input id="ctl-corners" type="number" min="3" max="24" value="${corners}" /><button id="ctl-corners-dec" type="button" class="ink-spin-btn">−</button><button id="ctl-corners-inc" type="button" class="ink-spin-btn">+</button></div>
+          <span class="text-[#bdbdbd] ml-1">Spoke ratio:</span>
+          <div class="ink-spinbox"><input id="ctl-spoke" type="number" min="0.1" max="0.95" step="0.05" value="${spoke.toFixed(3)}" /><button id="ctl-spoke-dec" type="button" class="ink-spin-btn">−</button><button id="ctl-spoke-inc" type="button" class="ink-spin-btn">+</button></div>
+        `;
+        document.getElementById("ctl-poly").onclick = () => { engine.setStarSettings({ isStar: false }); renderToolControls(toolId, sel ? { ...sel, shape: "polygon" } : null); };
+        document.getElementById("ctl-star").onclick = () => { engine.setStarSettings({ isStar: true }); renderToolControls(toolId, sel ? { ...sel, shape: "star" } : null); };
+        const cInp = document.getElementById("ctl-corners"), sInp = document.getElementById("ctl-spoke");
+        cInp.onchange = () => engine.setStarSettings({ corners: Number(cInp.value) });
+        document.getElementById("ctl-corners-dec").onclick = () => { cInp.value = Math.max(3, Number(cInp.value) - 1); engine.setStarSettings({ corners: Number(cInp.value) }); };
+        document.getElementById("ctl-corners-inc").onclick = () => { cInp.value = Math.min(24, Number(cInp.value) + 1); engine.setStarSettings({ corners: Number(cInp.value) }); };
+        sInp.onchange = () => engine.setStarSettings({ spokeRatio: Number(sInp.value) });
+        document.getElementById("ctl-spoke-dec").onclick = () => { sInp.value = Math.max(0.1, Number(sInp.value) - 0.05).toFixed(3); engine.setStarSettings({ spokeRatio: Number(sInp.value) }); };
+        document.getElementById("ctl-spoke-inc").onclick = () => { sInp.value = Math.min(0.95, Number(sInp.value) + 0.05).toFixed(3); engine.setStarSettings({ spokeRatio: Number(sInp.value) }); };
+        return;
+      }
+      if (toolId === "rect" && !sel) {
+        controlsBar.innerHTML = `<span class="text-[#bdbdbd]">Rx:</span><div class="ink-spinbox"><input id="ctl-rx" type="number" min="0" max="50" value="${(engine.rectRx / 3).toFixed(1)}" /></div><span class="text-[#9e9e9e] ml-2">Kéo chuột để vẽ hình chữ nhật • Giữ Shift để vẽ hình vuông</span>`;
+        document.getElementById("ctl-rx").onchange = (e) => engine.setRectRxMm(Number(e.target.value));
+        return;
+      }
+      if (toolId === "ellipse" && !sel) {
+        controlsBar.innerHTML = `<span class="text-[#9e9e9e]">Kéo chuột để vẽ hình elip • Giữ Shift để vẽ hình tròn đều</span>`;
+        return;
+      }
+      const xVal = sel ? sel.xMm.toFixed(3) : "0.000", yVal = sel ? sel.yMm.toFixed(3) : "0.000", wVal = sel ? sel.wMm.toFixed(3) : "0.000", hVal = sel ? sel.hMm.toFixed(3) : "0.000";
+      controlsBar.innerHTML = `
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--locked" title="Select all">${getUpstreamIcon("edit-select-all")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--locked" title="Select all layers">${getUpstreamIcon("edit-select-all-layers")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--locked" title="Deselect">${getUpstreamIcon("edit-select-none")}</button>
+        <span class="ink-ctl-sep"></span>
+        <button id="ctl-rot-ccw" type="button" class="ink-ctl-btn" title="Rotate 90° CCW">${getUpstreamIcon("object-rotate-left")}</button>
+        <button id="ctl-rot-cw" type="button" class="ink-ctl-btn" title="Rotate 90° CW">${getUpstreamIcon("object-rotate-right")}</button>
+        <button id="ctl-flip-h" type="button" class="ink-ctl-btn" title="Flip H">${getUpstreamIcon("object-flip-horizontal")}</button>
+        <button id="ctl-flip-v" type="button" class="ink-ctl-btn" title="Flip V">${getUpstreamIcon("object-flip-vertical")}</button>
+        <span class="ink-ctl-sep"></span>
+        <button id="ctl-lower-bottom" type="button" class="ink-ctl-btn" title="Lower to bottom (End)">${getUpstreamIcon("selection-bottom")}</button>
+        <button id="ctl-lower" type="button" class="ink-ctl-btn" title="Lower (PgDn)">${getUpstreamIcon("selection-lower")}</button>
+        <button id="ctl-raise" type="button" class="ink-ctl-btn" title="Raise (PgUp)">${getUpstreamIcon("selection-raise")}</button>
+        <button id="ctl-raise-top" type="button" class="ink-ctl-btn" title="Raise to top (Home)">${getUpstreamIcon("selection-top")}</button>
+        <span class="ink-ctl-sep"></span>
+        <span class="text-[#bdbdbd]">X:</span><div class="ink-spinbox"><input id="ctl-x" type="number" step="1" value="${xVal}" /></div>
+        <span class="text-[#bdbdbd]">Y:</span><div class="ink-spinbox"><input id="ctl-y" type="number" step="1" value="${yVal}" /></div>
+        <span class="text-[#bdbdbd]">W:</span><div class="ink-spinbox"><input id="ctl-w" type="number" step="1" value="${wVal}" /></div>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--locked" title="Lock aspect ratio">${getUpstreamIcon("object-unlocked")}</button>
+        <span class="text-[#bdbdbd]">H:</span><div class="ink-spinbox"><input id="ctl-h" type="number" step="1" value="${hVal}" /></div>
+        <select class="ink-unit-select"><option selected>mm</option></select>
+        <span class="ink-ctl-sep"></span>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Scale stroke">${getUpstreamIcon("transform-affect-stroke")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Scale corners">${getUpstreamIcon("transform-affect-rounded-corners")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Move gradients">${getUpstreamIcon("transform-affect-gradient")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Move patterns">${getUpstreamIcon("transform-affect-pattern")}</button>
+        <span class="flex-1"></span>
+        <button type="button" class="ink-ctl-btn" title="Enable snapping">${getUpstreamIcon("snap")}</button>
+      `;
+      document.getElementById("ctl-rot-ccw").onclick = () => { engine.rotateSelectedBy(-90); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Xoay -90°" }); };
+      document.getElementById("ctl-rot-cw").onclick = () => { engine.rotateSelectedBy(90); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Xoay +90°" }); };
+      document.getElementById("ctl-flip-h").onclick = () => { engine.flipHorizontal(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Lật ngang" }); };
+      document.getElementById("ctl-flip-v").onclick = () => { engine.flipVertical(); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Lật dọc" }); };
+      document.getElementById("ctl-lower-bottom").onclick = () => runAction("object_lower_bottom");
+      document.getElementById("ctl-lower").onclick = () => runAction("object_lower");
+      document.getElementById("ctl-raise").onclick = () => runAction("object_raise");
+      document.getElementById("ctl-raise-top").onclick = () => runAction("object_raise_top");
+      const bindBounds = () => engine.setSelectedBoundsMm({
+        xMm: Number(document.getElementById("ctl-x").value),
+        yMm: Number(document.getElementById("ctl-y").value),
+        wMm: Number(document.getElementById("ctl-w").value),
+        hMm: Number(document.getElementById("ctl-h").value),
+      });
+      ["ctl-x", "ctl-y", "ctl-w", "ctl-h"].forEach((id) => { document.getElementById(id).onchange = bindBounds; });
+    }
+
+    // 2-Row 431-Color Palette
+    const palRow1 = document.getElementById("palette-row-1");
+    const palRow2 = document.getElementById("palette-row-2");
+    function applyColor(color, isStroke) {
+      if (isStroke) { engine.setStroke(color); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Tô màu viền" }); }
+      else { engine.setFill(color); sendTeacherCursor({ xMm: lastCursorMm.xMm, yMm: lastCursorMm.yMm, action: "Tô màu nền" }); }
+      updateSwatchPreview(engine.defaultFill, engine.defaultStroke);
+    }
+    document.getElementById("swatch-none-btn").addEventListener("click", (e) => applyColor("none", e.shiftKey));
+    function fillPal(container, list) {
+      for (const sw of list) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ink-palette-cell";
+        b.style.backgroundColor = sw.color;
+        b.title = `${sw.label} — Click: Tô nền | Shift+Click: Tô viền`;
+        b.addEventListener("click", (e) => applyColor(sw.color, e.shiftKey));
+        container.appendChild(b);
+      }
+    }
+    fillPal(palRow1, INKSCAPE_PALETTE_ROW1);
+    fillPal(palRow2, INKSCAPE_PALETTE_ROW2);
+
+    // Context menu, Zoom/Rot, Keyboard shortcuts
+    ctxMenu.querySelectorAll("[data-ctx]").forEach((b) => {
+      b.addEventListener("click", () => {
+        ctxMenu.hidden = true;
+        const map = { duplicate: "edit_duplicate", raise_top: "object_raise_top", raise: "object_raise", lower: "object_lower", lower_bottom: "object_lower_bottom", delete: "edit_delete" };
+        if (map[b.dataset.ctx]) runAction(map[b.dataset.ctx]);
+      });
+    });
+    document.getElementById("zoom-minus").addEventListener("click", () => engine.setZoom(engine.zoom - 0.1));
+    document.getElementById("zoom-plus").addEventListener("click", () => engine.setZoom(engine.zoom + 0.1));
+    document.getElementById("rot-minus").addEventListener("click", () => engine.rotateSelectedBy(-15));
+    document.getElementById("rot-plus").addEventListener("click", () => engine.rotateSelectedBy(15));
+
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && key === "k") { e.preventDefault(); togglePureFullscreen(); return; }
+      if ((e.ctrlKey || e.metaKey) && key === "z") { e.preventDefault(); runAction("edit_undo"); return; }
+      if ((e.ctrlKey || e.metaKey) && key === "y") { e.preventDefault(); runAction("edit_redo"); return; }
+      if ((e.ctrlKey || e.metaKey) && key === "d") { e.preventDefault(); runAction("edit_duplicate"); return; }
+      if ((e.ctrlKey || e.metaKey) && key === "s") { e.preventDefault(); runAction("file_save_svg"); return; }
+      if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); runAction("edit_delete"); return; }
+      if (e.key === "Home") { e.preventDefault(); runAction("object_raise_top"); return; }
+      if (e.key === "PageUp") { e.preventDefault(); runAction("object_raise"); return; }
+      if (e.key === "PageDown") { e.preventDefault(); runAction("object_lower"); return; }
+      if (e.key === "End") { e.preventDefault(); runAction("object_lower_bottom"); return; }
+      if (key === "s") selectTool("select");
+      else if (key === "r") selectTool("rect");
+      else if (key === "e") selectTool("ellipse");
+      else if (e.key === "*") selectTool("star");
+    });
+
+    selectTool("select");
+    updateSwatchPreview(engine.defaultFill, engine.defaultStroke);
+    setTimeout(() => drawRulers(engine.getViewportMetrics()), 80);
+  </script>
+</body>
+</html>

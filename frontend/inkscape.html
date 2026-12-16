@@ -67,7 +67,26 @@
       <div id="ink-ruler-corner" class="ink-ruler-corner" title="Lock/Unlock all guides (Khóa đường gióng)"></div>
       <canvas id="ruler-h" class="ink-ruler-h" height="20"></canvas>
       <canvas id="ruler-v" class="ink-ruler-v" width="20"></canvas>
-      <main id="inkscape-canvas-host" class="w-full h-full overflow-hidden relative"></main>
+      <main id="inkscape-canvas-host" class="w-full h-full overflow-hidden relative">
+        <!-- Cute Playful Live Teacher Cursor Overlay -->
+        <div id="teacher-remote-cursor" hidden class="ink-teacher-cursor" aria-hidden="true">
+          <div class="ink-teacher-cursor-ring"></div>
+          <svg class="ink-teacher-cursor-paw" viewBox="0 0 36 36" fill="none">
+            <!-- Cute cartoon cat-paw pointer -->
+            <path d="M5 4L14.5 29L19.5 21.5L28 19L5 4Z" fill="#FF8A3D" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="14.5" cy="14.5" r="2.2" fill="#FFF3E0"/>
+            <circle cx="11.2" cy="11.5" r="1.2" fill="#FFE0B2"/>
+            <circle cx="15.2" cy="10.2" r="1.2" fill="#FFE0B2"/>
+            <circle cx="18.2" cy="12.8" r="1.2" fill="#FFE0B2"/>
+            <!-- Little sparkle star -->
+            <path d="M27 5L28.2 8.2L31.4 9.4L28.2 10.6L27 13.8L25.8 10.6L22.6 9.4L25.8 8.2L27 5Z" fill="#FDE047" stroke="#F59E0B" stroke-width="0.8"/>
+          </svg>
+          <div class="ink-teacher-cursor-tag">
+            <span>🐾</span>
+            <span id="teacher-cursor-label">Thầy đang hướng dẫn</span>
+          </div>
+        </div>
+      </main>
     </div>
 
     <!-- Right Vertical Inkscape Commands Bar -->
@@ -468,6 +487,7 @@
       onViewportChange: (metrics) => {
         zoomInput.value = `${Math.round(metrics.zoom * 100)}%`;
         drawRulers(metrics);
+        if (typeof positionTeacherRemoteCursor === "function") positionTeacherRemoteCursor();
       },
       onContextMenu: ({ clientX, clientY, hasSelection }) => {
         if (!hasSelection) {
@@ -537,11 +557,53 @@
             }
           } else if (msg.type === "room_settings_updated") {
             btnAiHint.disabled = !msg.ai_enabled;
+          } else if (msg.type === "teacher_cursor_sync") {
+            updateTeacherRemoteCursor(msg);
           }
         },
       });
       wsClient.connect();
       btnAiHint.disabled = !session.room?.ai_enabled;
+    }
+
+    // Live Cute Teacher Remote Cursor Renderer
+    const teacherRemoteCursor = document.getElementById("teacher-remote-cursor");
+    const teacherCursorLabel = document.getElementById("teacher-cursor-label");
+    let teacherCursorHideTimer = null;
+    let lastTeacherCursorData = null;
+
+    function positionTeacherRemoteCursor() {
+      if (!lastTeacherCursorData || !teacherRemoteCursor || teacherRemoteCursor.hidden) return;
+      const metrics = engine.getViewportMetrics();
+      if (!metrics || !metrics.pxPerMmOnScreen) return;
+      const px = metrics.originX + Number(lastTeacherCursorData.x_mm || 0) * metrics.pxPerMmOnScreen;
+      const py = metrics.originY + Number(lastTeacherCursorData.y_mm || 0) * metrics.pxPerMmOnScreen;
+      teacherRemoteCursor.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+    }
+
+    function updateTeacherRemoteCursor(data) {
+      if (!teacherRemoteCursor) return;
+      if (!data.active || data.x_mm == null || data.y_mm == null) {
+        teacherRemoteCursor.hidden = true;
+        lastTeacherCursorData = null;
+        return;
+      }
+      lastTeacherCursorData = data;
+      const toolLabelMap = {
+        select: "Chọn / Di chuyển",
+        rect: "Vẽ Hình chữ nhật",
+        ellipse: "Vẽ Hình tròn/Elip",
+        star: "Vẽ Ngôi sao/Đa giác",
+      };
+      const actionText = data.action || toolLabelMap[data.tool] || "Đang hướng dẫn";
+      teacherCursorLabel.textContent = `${data.teacher_name || "Giáo viên"} • ${actionText}`;
+      teacherRemoteCursor.hidden = false;
+      teacherRemoteCursor.classList.toggle("is-clicking", Boolean(data.clicking));
+      positionTeacherRemoteCursor();
+      window.clearTimeout(teacherCursorHideTimer);
+      teacherCursorHideTimer = window.setTimeout(() => {
+        teacherRemoteCursor.hidden = true;
+      }, 4500);
     }
 
     // Build Row 1: Inkscape Menu Bar

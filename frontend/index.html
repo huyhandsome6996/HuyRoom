@@ -390,7 +390,8 @@
         const serialized = JSON.stringify(data);
         localStorage.setItem(`huyroom_teacher_${data.room_code}`, serialized);
         sessionStorage.setItem(`huyroom_teacher_${data.room_code}`, serialized);
-        window.location.href = `/teacher.html?room=${encodeURIComponent(data.room_code)}`;
+        const teacherPage = data.default_language === "inkscape" ? "/teacher-inkscape.html" : "/teacher.html";
+        window.location.href = `${teacherPage}?room=${encodeURIComponent(data.room_code)}`;
       } catch (err) {
         showError(err.message);
       }

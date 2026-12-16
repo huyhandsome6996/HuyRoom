@@ -650,31 +650,15 @@
 
     function syncInspectorMode() {
       const ink = isInkscapeMode();
-      teacherEditorEl.hidden = ink;
-      teacherInkscapeWrap.hidden = !ink;
-      btnTeacherRun.hidden = ink;
-      document.getElementById("btn-highlight-line").hidden = ink;
-      teacherStdin.hidden = ink;
-      if (teacherRightCol) {
-        teacherRightCol.classList.toggle("lg:grid-rows-[61.8fr_38.2fr]", !ink);
-        teacherRightCol.classList.toggle("lg:grid-rows-[78fr_22fr]", ink);
-      }
-      if (outputPanelTitle) {
-        outputPanelTitle.textContent = ink ? "Thống kê bản vẽ SVG" : "Kết quả chạy của học sinh";
-      }
-      if (!selectedStudentId) {
-        const wt = document.getElementById("watching-title");
-        if (wt) {
-          wt.textContent = ink
-            ? "Chọn một học sinh để xem & sửa bản vẽ SVG"
-            : "Chọn một học sinh để xem & sửa code";
-        }
-      }
       if (ink) {
-        const eng = ensureTeacherInkscape();
-        requestAnimationFrame(() => eng.fitPage(16));
-        renderInkscapeStats();
+        window.location.replace(`/teacher-inkscape.html?room=${encodeURIComponent(roomCode)}`);
+        return;
       }
+      teacherEditorEl.hidden = false;
+      teacherInkscapeWrap.hidden = true;
+      btnTeacherRun.hidden = false;
+      document.getElementById("btn-highlight-line").hidden = false;
+      teacherStdin.hidden = false;
       renderStudentList();
     }
 
@@ -973,7 +957,6 @@
     classLangSelect.addEventListener("change", async () => {
       const lang = classLangSelect.value;
       if (lang !== "inkscape") editor.setLanguage(lang);
-      syncInspectorMode();
       await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/settings`, {
         method: "PATCH",
         headers: {
@@ -982,6 +965,7 @@
         },
         body: JSON.stringify({ default_language: lang }),
       });
+      syncInspectorMode();
     });
 
     // Highlight current cursor line for student
