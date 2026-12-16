@@ -58,8 +58,9 @@
   <!-- Row 3: Authentic Inkscape Main Workspace (Left 4-Col Toolbox | Center Rulers + A4 Desk | Right Commands Bar | Optional Collapsible Lesson Drawer) -->
   <div class="flex-1 min-h-0 flex overflow-hidden relative">
 
-    <!-- Left 4-Column Inkscape Toolbox -->
+    <!-- Left Resizable Inkscape Toolbox -->
     <aside id="inkscape-toolbox" aria-label="Inkscape Toolbox" class="ink-toolbox-panel"></aside>
+    <div id="ink-toolbox-resizer" class="ink-toolbox-resizer" title="Kéo sang trái/phải để thu nhỏ hoặc mở rộng thanh công cụ"></div>
 
     <!-- Center Rulers + A4 Artboard Canvas -->
     <div class="ink-canvas-grid">
@@ -195,6 +196,15 @@
     </div>
   </footer>
 
+  <div id="ink-locked-toast" hidden role="alert" class="ink-locked-toast">
+    <span class="material-symbols-outlined text-[#f59e0b] text-[20px] shrink-0 mt-0.5" aria-hidden="true">lock</span>
+    <div class="flex-1 min-w-0">
+      <div id="ink-locked-toast-title" class="font-bold text-[#fde68a] text-[12.5px]">Chức năng ngoài phạm vi tiết học hôm nay</div>
+      <div id="ink-locked-toast-body" class="text-[#e5e7eb] text-[12px] mt-0.5"></div>
+    </div>
+    <button id="ink-locked-toast-close" type="button" class="text-[#9ca3af] hover:text-white text-[15px] leading-none px-1" aria-label="Đóng thông báo">×</button>
+  </div>
+
   <input id="svg-file-input" type="file" accept=".svg,image/svg+xml" hidden />
 
   <script type="module">
@@ -283,6 +293,29 @@
       statusTip.textContent = msg;
       statusTip.style.color = highlight ? "#ffd782" : "#dcdcdc";
     }
+
+    const lockedToast = document.getElementById("ink-locked-toast");
+    const lockedToastTitle = document.getElementById("ink-locked-toast-title");
+    const lockedToastBody = document.getElementById("ink-locked-toast-body");
+    let lockedToastTimer = null;
+
+    function showLockedNotice(featureName, detailHint = "") {
+      const cleanName = featureName ? `Nút "${featureName}"` : "Chức năng này";
+      const msg = `${cleanName} không liên quan đến nội dung tiết học hôm nay (Tiết 18 — §4.12) nên tạm khóa, không bấm được.${detailHint ? " " + detailHint : ""}`;
+      lockedToastTitle.textContent = "Không thuộc bài học hôm nay — Đã khóa";
+      lockedToastBody.textContent = msg;
+      lockedToast.hidden = false;
+      showStatusMsg(msg, true);
+      window.clearTimeout(lockedToastTimer);
+      lockedToastTimer = window.setTimeout(() => {
+        lockedToast.hidden = true;
+      }, 3600);
+    }
+
+    document.getElementById("ink-locked-toast-close").addEventListener("click", () => {
+      lockedToast.hidden = true;
+      window.clearTimeout(lockedToastTimer);
+    });
 
     // Ctrl+K Pure Desktop Inkscape Fullscreen Mode
     async function togglePureInkscapeFullscreen() {
@@ -539,7 +572,7 @@
         row.addEventListener("click", () => {
           closeMenus();
           if (!isLive) {
-            showStatusMsg(item.lockedHint || `"${item.label}" — chỉ là vỏ giao diện làm quen trong Tiết 18.`, true);
+            showLockedNotice(item.label, item.lockedHint || "");
             return;
           }
           runAction(item.action);
@@ -603,7 +636,7 @@
     if (rulerCornerEl) {
       rulerCornerEl.innerHTML = getUpstreamIcon("object-unlocked");
       rulerCornerEl.addEventListener("click", () => {
-        showStatusMsg("Khóa/Mở khóa đường gióng (Guides) — vỏ giao diện chuẩn Inkscape.", true);
+        showLockedNotice("Khóa đường gióng (Guides)");
       });
     }
     const palScroll = document.getElementById("palette-scroll-box");
@@ -613,15 +646,49 @@
       showStatusMsg("Bảng màu Inkscape default (đủ 431 màu chuẩn inkscape.gpl) • Click = Tô nền, Shift+Click = Tô viền.", true);
     });
 
-    // Build Left 5-Column Inkscape Toolbox (exact 3-5-4-4-4-3 Windows desktop layout)
+    // Build Left Resizable Inkscape Toolbox (drag right border to resize from 1 col → 6 cols)
     const toolboxEl = document.getElementById("inkscape-toolbox");
+    const toolboxResizer = document.getElementById("ink-toolbox-resizer");
+    const TOOLBOX_W_KEY = "huyroom_ink_toolbox_w";
+    const savedTbW = Number(localStorage.getItem(TOOLBOX_W_KEY));
+    if (savedTbW >= 34 && savedTbW <= 164) {
+      toolboxEl.style.width = `${savedTbW}px`;
+    }
+
+    if (toolboxResizer) {
+      let resizingTb = false;
+      toolboxResizer.addEventListener("pointerdown", (e) => {
+        resizingTb = true;
+        toolboxResizer.classList.add("is-dragging");
+        toolboxResizer.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      toolboxResizer.addEventListener("pointermove", (e) => {
+        if (!resizingTb) return;
+        const rect = toolboxEl.getBoundingClientRect();
+        const nextW = Math.max(34, Math.min(164, Math.round(e.clientX - rect.left)));
+        toolboxEl.style.width = `${nextW}px`;
+        drawRulers(engine.getViewportMetrics());
+      });
+      const stopTbResize = (e) => {
+        if (!resizingTb) return;
+        resizingTb = false;
+        toolboxResizer.classList.remove("is-dragging");
+        try { toolboxResizer.releasePointerCapture(e.pointerId); } catch {}
+        localStorage.setItem(TOOLBOX_W_KEY, String(parseInt(toolboxEl.style.width, 10) || 126));
+        drawRulers(engine.getViewportMetrics());
+      };
+      toolboxResizer.addEventListener("pointerup", stopTbResize);
+      toolboxResizer.addEventListener("pointercancel", stopTbResize);
+    }
+
     const toolBtnMap = new Map();
     const rowMap = new Map();
 
     function selectTool(toolId) {
       if (!activeToolSet.has(toolId)) {
         const meta = INKSCAPE_TOOLBOX.find((t) => t.id === toolId);
-        showStatusMsg(meta?.lockedHint || "Công cụ này chưa mở trong Bài 12.", true);
+        showLockedNotice(meta?.name || toolId, meta?.lockedHint || "");
         return;
       }
       engine.setTool(toolId);
@@ -665,7 +732,7 @@
         b.className = isLive ? "ink-cmd-btn" : "ink-cmd-btn ink-cmd-btn--locked";
         b.innerHTML = cmd.icon;
         b.addEventListener("click", () => {
-          if (cmd.lockedHint) showStatusMsg(cmd.lockedHint, true);
+          if (cmd.lockedHint) showLockedNotice(cmd.title, cmd.lockedHint);
           else runAction(cmd.action);
         });
         commandsBar.appendChild(b);
@@ -676,10 +743,17 @@
     cmdMore.className = "ink-cmd-btn mt-auto opacity-75";
     cmdMore.title = "More commands";
     cmdMore.innerHTML = getUpstreamIcon("go-down", "<span>▾</span>");
+    cmdMore.addEventListener("click", () => showLockedNotice("Lệnh mở rộng khác"));
     commandsBar.appendChild(cmdMore);
 
     // Build Row 2: Authentic Inkscape Tool Controls Bar (changes dynamically per tool!)
     const controlsBar = document.getElementById("inkscape-controls-bar");
+    controlsBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.id) return;
+      const label = (btn.title || "Nút điều khiển").replace(/\s*[—-]\s*Vỏ UI/gi, "").replace(/\s*\(Vỏ UI\)/gi, "").trim();
+      showLockedNotice(label);
+    });
 
     function renderToolControls(toolId, sel) {
       if (toolId === "star" || (sel && sel.tag === "polygon")) {
