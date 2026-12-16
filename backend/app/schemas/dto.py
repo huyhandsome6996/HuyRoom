@@ -31,7 +31,7 @@ class RoomSettingsUpdateRequest(BaseModel):
 
 
 class AssignmentCreateRequest(BaseModel):
-    title: str = Field(..., min_length=2, max_length=200)
+    title: str = Field(..., min_length=1, max_length=200)
     prompt_markdown: str = Field(..., min_length=1, max_length=10000)
     starter_code: str = Field(default="", max_length=32768)
     language: SupportedLanguage = "python"

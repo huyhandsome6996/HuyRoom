@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/css/inkscape-desktop.css" />
   <style>
+    [hidden] { display: none !important; }
     .hr-roster-panel {
       width: 244px;
       background: #232323;
@@ -48,7 +49,7 @@
   <header id="huyroom-bar" class="h-[36px] bg-[#1d1d1d] border-b border-[#111] px-2.5 flex items-center justify-between gap-2 text-[12px] text-[#e0e0e0] shrink-0">
     <div class="flex items-center gap-2 min-w-0">
       <a href="/index.html" class="inline-flex items-center gap-1.5 font-bold text-white hover:opacity-90 shrink-0">
-        <img src="/assets/mascot.png" alt="HuyRoom" class="w-5 h-5 rounded object-cover" />
+        <img src="/assets/mascot-avatar.png" alt="HuyRoom" class="w-5 h-5 rounded object-cover" />
         <span id="room-title-heading" class="truncate max-w-[140px]">HuyRoom GV</span>
       </a>
       <span id="room-code-badge" class="px-2 py-0.5 rounded bg-[#2c2c2c] border border-[#444] font-mono text-[11px] text-[#d4d4d4] shrink-0">Mã: ---</span>
@@ -621,7 +622,7 @@
     // Load initial room state
     (async () => {
       try {
-        const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/overview`, {
+        const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}`, {
           headers: { "X-Teacher-Token": teacherData.teacher_token },
         });
         if (!res.ok) return;
@@ -725,19 +726,33 @@
     const closeAssign = () => { assignModal.hidden = true; };
     document.getElementById("btn-close-assign-modal").addEventListener("click", closeAssign);
     document.getElementById("btn-cancel-assign").addEventListener("click", closeAssign);
+    assignModal.addEventListener("click", (e) => { if (e.target === assignModal) closeAssign(); });
     document.getElementById("btn-push-assignment").addEventListener("click", async () => {
-      const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/assignments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Teacher-Token": teacherData.teacher_token },
-        body: JSON.stringify({
-          title: assignTitleEl.value.trim() || LESSON_4_12.title,
-          prompt_markdown: assignPromptEl.value.trim() || LESSON_4_12.defaultPrompt,
-          starter_code: "",
-          language: "inkscape",
-          push_starter_to_students: false,
-        }),
-      });
-      if (res.ok) { closeAssign(); showStatusMsg("Đã phát đề bài Inkscape xuống cả lớp!", true); }
+      const btn = document.getElementById("btn-push-assignment");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/assignments`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Teacher-Token": teacherData.teacher_token },
+          body: JSON.stringify({
+            title: assignTitleEl.value.trim() || LESSON_4_12.title,
+            prompt_markdown: assignPromptEl.value.trim() || LESSON_4_12.defaultPrompt,
+            starter_code: "",
+            language: "inkscape",
+            push_starter_to_students: false,
+          }),
+        });
+        if (res.ok) {
+          closeAssign();
+          showStatusMsg("Đã phát đề bài Inkscape xuống cả lớp!", true);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          const msg = Array.isArray(err.detail) ? err.detail.map((x) => x.msg).join(" • ") : (err.detail || "Không thể phát đề bài.");
+          showStatusMsg(`Lỗi phát đề bài: ${msg}`, true);
+        }
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     // Inkscape Menu Bar
