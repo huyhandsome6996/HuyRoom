@@ -3,327 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HuyRoom — Inkscape §4.12 Studio (Tin học 10)</title>
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem("huyroom_theme") || "default";
-        document.documentElement.setAttribute("data-theme", t);
-        document.documentElement.dataset.monacoTheme = t === "midnight" ? "vs-dark" : "vs";
-        if (t === "midnight") document.documentElement.classList.add("dark");
-      } catch (e) {}
-    })();
-  </script>
+  <title>New document 1 - Inkscape • HuyRoom §4.12</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    globalThis.tailwind = globalThis.tailwind || {};
-    globalThis.tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'surface': 'rgb(var(--hr-surface-rgb) / <alpha-value>)',
-            'on-surface': 'rgb(var(--hr-on-surface-rgb) / <alpha-value>)',
-            'on-surface-variant': 'rgb(var(--hr-on-surface-variant-rgb) / <alpha-value>)',
-            'surface-container': 'rgb(var(--hr-surface-container-rgb) / <alpha-value>)',
-            'surface-container-low': 'rgb(var(--hr-surface-low-rgb) / <alpha-value>)',
-            'outline': 'rgb(var(--hr-on-surface-variant-rgb) / <alpha-value>)',
-            'outline-variant': 'rgb(var(--hr-outline-variant-rgb) / <alpha-value>)',
-            'primary': 'rgb(var(--hr-primary-rgb) / <alpha-value>)',
-            'on-primary': 'rgb(var(--hr-on-primary-rgb) / <alpha-value>)',
-            'primary-hover': 'rgb(var(--hr-primary-hover-rgb) / <alpha-value>)',
-            'run-cta': 'rgb(var(--hr-run-cta-rgb) / <alpha-value>)',
-            'on-run-cta': 'rgb(var(--hr-on-run-cta-rgb) / <alpha-value>)',
-            'hint-cta': 'rgb(var(--hr-hint-cta-rgb) / <alpha-value>)',
-            'on-hint-cta': 'rgb(var(--hr-on-hint-cta-rgb) / <alpha-value>)',
-            'error': 'rgb(var(--hr-error-rgb) / <alpha-value>)',
-            'on-error': 'rgb(var(--hr-on-error-rgb) / <alpha-value>)',
-            'error-container': 'rgb(var(--hr-error-container-rgb) / <alpha-value>)',
-            'on-error-container': 'rgb(var(--hr-on-error-container-rgb) / <alpha-value>)',
-            'mint-pastel': 'rgb(var(--hr-pastel-mint-rgb) / <alpha-value>)',
-            'on-mint-pastel': 'rgb(var(--hr-on-pastel-mint-rgb) / <alpha-value>)',
-            'peach-pastel': 'rgb(var(--hr-pastel-peach-rgb) / <alpha-value>)',
-            'on-peach-pastel': 'rgb(var(--hr-on-pastel-peach-rgb) / <alpha-value>)',
-            'lilac-pastel': 'rgb(var(--hr-pastel-lilac-rgb) / <alpha-value>)',
-            'on-lilac-pastel': 'rgb(var(--hr-on-pastel-lilac-rgb) / <alpha-value>)',
-            'terminal-surface': 'rgb(var(--hr-terminal-surface-rgb) / <alpha-value>)',
-            'on-terminal-surface': 'rgb(var(--hr-on-terminal-rgb) / <alpha-value>)',
-          },
-          borderRadius: {
-            'sm': '8px',
-            'DEFAULT': '13px',
-            'md': '13px',
-            'lg': '21px',
-            'full': '999px',
-          },
-          spacing: {
-            'fib-5': '5px',
-            'fib-8': '8px',
-            'fib-13': '13px',
-            'fib-21': '21px',
-            'fib-34': '34px',
-            'nav-height': '55px',
-          },
-          fontFamily: {
-            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'body': ['"Nunito"', 'sans-serif'],
-            'code': ['"JetBrains Mono"', 'monospace'],
-            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          fontSize: {
-            'title-lg': ['18px', { lineHeight: '24px', fontWeight: '700' }],
-            'body-md': ['14.5px', { lineHeight: '23px', fontWeight: '500' }],
-            'label-sm': ['12.5px', { lineHeight: '18px', fontWeight: '700' }],
-          },
-        },
-      },
-    };
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/inkscape-desktop.css" />
 </head>
-<body class="bg-surface text-on-surface font-body antialiased h-screen overflow-hidden flex flex-col">
+<body class="ink-app-root h-screen overflow-hidden flex flex-col">
 
-  <!-- Row 1: HuyRoom Classroom Topbar -->
-  <header class="bg-surface-container border-b border-outline-variant px-fib-13 py-fib-5 flex flex-wrap items-center justify-between gap-fib-8 z-30 shrink-0">
-    <div class="flex items-center gap-fib-8 flex-wrap">
-      <a href="/index.html" class="flex items-center gap-fib-8">
-        <img src="/assets/mascot-avatar.png" alt="HuyRoom" class="w-7 h-7 rounded-sm object-cover border border-outline-variant" />
-        <span class="font-headline text-title-lg text-on-surface">HuyRoom</span>
+  <!-- Compact HuyRoom Classroom Strip (Auto-hides on Ctrl+K Fullscreen for 100% Desktop Inkscape view) -->
+  <header id="huyroom-bar" class="bg-[#1e1e1e] border-b border-[#111] px-2.5 py-1 flex flex-wrap items-center justify-between gap-2 text-[12px] shrink-0 z-30">
+    <div class="flex items-center gap-2 flex-wrap">
+      <a href="/index.html" class="flex items-center gap-1.5 text-[#eaeaea] hover:text-white font-semibold">
+        <img src="/assets/mascot-avatar.png" alt="HuyRoom" class="w-5 h-5 rounded-sm object-cover" />
+        <span>HuyRoom</span>
       </a>
-      <span class="bg-lilac-pastel text-on-lilac-pastel font-headline text-label-sm px-fib-8 py-0.5 rounded-full border border-primary/25">
-        Inkscape • §4.12 (Tiết 18)
-      </span>
-      <span id="room-badge" class="bg-surface-container-low border border-outline-variant text-on-surface font-code text-label-sm px-fib-8 py-0.5 rounded-full">
-        Phòng: ---
-      </span>
-      <span role="status" class="inline-flex items-center gap-1.5 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-8 py-0.5 rounded-full">
-        <span id="sync-dot" class="w-2 h-2 rounded-full bg-run-cta animate-pulse" aria-hidden="true"></span>
+      <span class="px-2 py-0.5 rounded bg-[#1e5ca8] text-white text-[11px] font-semibold">Inkscape §4.12</span>
+      <span id="room-badge" class="px-2 py-0.5 rounded bg-[#2d2d2d] text-[#d4d4d4] font-mono text-[11px]">Phòng: ---</span>
+      <span role="status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#1b3a2e] text-[#7bf0c8] text-[11px]">
+        <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-[#2ed3a2] animate-pulse"></span>
         <span id="sync-badge">Đang kết nối...</span>
       </span>
-      <span id="teacher-editing-pill" hidden class="inline-flex items-center gap-1.5 bg-lilac-pastel text-on-lilac-pastel border border-primary/30 font-label text-label-sm px-fib-8 py-0.5 rounded-full">
-        <span class="w-2 h-2 rounded-full bg-primary animate-pulse" aria-hidden="true"></span>
-        <span>Giáo viên vừa chỉnh sửa</span>
+      <span id="teacher-editing-pill" hidden class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#26284f] text-[#d8d4ff] text-[11px]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#7484ff] animate-pulse"></span>
+        <span>Giáo viên vừa sửa bài</span>
       </span>
     </div>
 
-    <div class="flex items-center gap-fib-8 flex-wrap">
-      <span id="student-name-badge" class="bg-lilac-pastel text-on-lilac-pastel font-headline text-label-sm px-fib-8 py-0.5 rounded-full">Học sinh</span>
-
-      <button id="btn-save-svg" type="button" class="inline-flex items-center gap-1.5 bg-run-cta text-on-run-cta font-headline text-label-sm px-fib-13 py-1.5 rounded-md hover:brightness-95 transition">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
-        <span>Lưu .svg</span>
-      </button>
-
-      <button id="btn-raise-hand" type="button" class="inline-flex items-center gap-1 bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-8 py-1.5 rounded-full transition">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">front_hand</span>
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <span id="student-name-badge" class="px-2 py-0.5 rounded bg-[#2d2d2d] text-[#eaeaea] text-[11px]">Học sinh</span>
+      <button id="btn-raise-hand" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#333] hover:bg-[#444] text-[#eaeaea] border border-[#4a4a4a] text-[11px]">
+        <span class="material-symbols-outlined text-[14px]">front_hand</span>
         <span id="raise-hand-label">Giơ tay</span>
       </button>
-
-      <button id="btn-toggle-sidebar" type="button" class="inline-flex items-center gap-1 bg-peach-pastel text-on-peach-pastel border border-outline-variant font-headline text-label-sm px-fib-8 py-1.5 rounded-full hover:brightness-95 transition">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">menu_book</span>
+      <button id="btn-toggle-sidebar" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#333] hover:bg-[#444] text-[#ffd7b3] border border-[#4a4a4a] text-[11px]">
+        <span class="material-symbols-outlined text-[14px]">menu_book</span>
         <span>Đề bài &amp; AI</span>
       </button>
-
-      <button id="btn-fullscreen" type="button" title="Toàn màn hình (K hoặc Alt+K)" class="inline-flex items-center gap-1 bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-8 py-1.5 rounded-full transition">
-        <span id="btn-fullscreen-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">fullscreen</span>
-        <span id="btn-fullscreen-label" class="hidden xl:inline">Toàn màn hình (K)</span>
+      <button id="btn-ctrl-k" type="button" title="Mở toàn màn hình giao diện Inkscape thật (Ctrl+K)" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-[#1e5ca8] hover:bg-[#2a6ec4] text-white font-semibold text-[11px]">
+        <span class="material-symbols-outlined text-[14px]">fullscreen</span>
+        <span>Toàn màn hình (Ctrl+K)</span>
       </button>
-
-      <div id="theme-switcher-mount"></div>
     </div>
   </header>
 
-  <!-- Row 2: Authentic Inkscape Menu Bar (File, Edit, View, Layer, Object, Path, Text, Filters, Extensions, Help) -->
-  <nav id="inkscape-menubar" aria-label="Thanh bảng chọn Inkscape" class="bg-surface-container-low border-b border-outline-variant px-fib-13 py-0.5 flex items-center gap-1 text-[12.5px] font-headline select-none z-20 shrink-0 relative"></nav>
+  <!-- Row 1: Authentic Inkscape Menu Bar -->
+  <nav id="inkscape-menubar" aria-label="Inkscape Menu Bar" class="ink-menubar relative z-20 shrink-0"></nav>
 
-  <!-- Row 3: Dynamic Inkscape Tool Controls Bar -->
-  <div id="inkscape-controls-bar" class="bg-surface-container border-b border-outline-variant px-fib-13 py-1.5 flex flex-wrap items-center justify-between gap-fib-8 text-[12.5px] z-10 shrink-0">
-    <!-- Quick Actions always visible (Undo/Redo/Duplicate/Delete + Z-Order) -->
-    <div class="flex items-center gap-1.5 flex-wrap">
-      <button id="btn-undo" type="button" title="Hoàn tác (Ctrl+Z)" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant text-on-surface font-headline">
-        <span class="material-symbols-outlined text-[16px]">undo</span>
-      </button>
-      <button id="btn-redo" type="button" title="Làm lại (Ctrl+Y)" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant text-on-surface font-headline">
-        <span class="material-symbols-outlined text-[16px]">redo</span>
-      </button>
+  <!-- Row 2: Authentic Inkscape Tool Controls Bar -->
+  <div id="inkscape-controls-bar" class="ink-controls-bar z-10 shrink-0"></div>
 
-      <span class="w-px h-5 bg-outline-variant mx-1"></span>
-
-      <button id="btn-duplicate" type="button" title="Nhân bản đối tượng (Ctrl+D)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant text-on-surface font-headline">
-        <span class="material-symbols-outlined text-[15px]">content_copy</span>
-        <span class="hidden sm:inline">Duplicate</span>
-      </button>
-      <button id="btn-delete" type="button" title="Xóa đối tượng (Delete)" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-surface-container-low hover:bg-error-container hover:text-on-error-container border border-outline-variant text-on-surface font-headline">
-        <span class="material-symbols-outlined text-[15px]">delete</span>
-      </button>
-
-      <span class="w-px h-5 bg-outline-variant mx-1"></span>
-
-      <!-- Z-Order Buttons (Critical for Nhiệm vụ 2: Quốc kì Việt Nam) -->
-      <div class="inline-flex items-center gap-1" title="Thứ tự lớp (Z-Order)">
-        <button id="btn-raise-top" type="button" title="Đưa lên trên cùng (Home)" class="px-2 py-1 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant text-on-surface" aria-label="Đưa lên trên cùng">
-          <span class="material-symbols-outlined text-[16px]">vertical_align_top</span>
-        </button>
-        <button id="btn-raise" type="button" title="Đưa lên 1 lớp (PageUp)" class="px-2 py-1 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant text-on-surface" aria-label="Đưa lên 1 lớp">
-          <span class="material-symbols-outlined text-[16px]">arrow_upward</span>
-        </button>
-        <button id="btn-lower" type="button" title="Đưa xuống 1 lớp (PageDown)" class="px-2 py-1 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant text-on-surface" aria-label="Đưa xuống 1 lớp">
-          <span class="material-symbols-outlined text-[16px]">arrow_downward</span>
-        </button>
-        <button id="btn-lower-bottom" type="button" title="Đưa xuống dưới cùng (End)" class="px-2 py-1 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant text-on-surface" aria-label="Đưa xuống dưới cùng">
-          <span class="material-symbols-outlined text-[16px]">vertical_align_bottom</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Context-sensitive Tool Controls (Select / Rect / Ellipse / Star) -->
-    <div id="tool-specific-controls" class="flex items-center gap-2 flex-wrap"></div>
-  </div>
-
-  <!-- Row 4: Main Studio Body (Left Inkscape Toolbox | Center SVG Canvas | Right Lesson & AI Drawer) -->
+  <!-- Row 3: Authentic Inkscape Main Workspace (Left 4-Col Toolbox | Center Rulers + A4 Desk | Right Commands Bar | Optional Collapsible Lesson Drawer) -->
   <div class="flex-1 min-h-0 flex overflow-hidden relative">
 
-    <!-- Left Vertical Inkscape Toolbox (All 16 authentic tools: 4 active + 12 shell) -->
-    <aside id="inkscape-toolbox" aria-label="Hộp công cụ Inkscape" class="w-[48px] bg-surface-container border-r border-outline-variant py-1.5 flex flex-col items-center gap-1 overflow-y-auto hr-scroll shrink-0"></aside>
+    <!-- Left 4-Column Inkscape Toolbox -->
+    <aside id="inkscape-toolbox" aria-label="Inkscape Toolbox" class="ink-toolbox-panel"></aside>
 
-    <!-- Center SVG Artboard Canvas -->
-    <main id="inkscape-canvas-host" class="flex-1 min-w-0 min-h-0 relative overflow-hidden"></main>
+    <!-- Center Rulers + A4 Artboard Canvas -->
+    <div class="ink-canvas-grid">
+      <div class="ink-ruler-corner" title="Đơn vị: mm">mm</div>
+      <canvas id="ruler-h" class="ink-ruler-h" height="20"></canvas>
+      <canvas id="ruler-v" class="ink-ruler-v" width="20"></canvas>
+      <main id="inkscape-canvas-host" class="w-full h-full overflow-hidden relative"></main>
+    </div>
 
-    <!-- Right Collapsible Sidebar: §4.12 Assignment & Socratic AI Buddy -->
-    <aside id="lesson-sidebar" class="w-[340px] max-w-[90vw] bg-surface-container border-l border-outline-variant p-fib-13 flex flex-col gap-fib-13 overflow-hidden shrink-0">
-      <section class="flex-1 min-h-0 flex flex-col gap-fib-8 overflow-hidden">
-        <div class="flex items-center justify-between gap-2 shrink-0">
-          <span class="bg-lilac-pastel text-on-lilac-pastel font-label text-label-sm px-fib-8 py-0.5 rounded-full">
-            Đề bài thực hành • §4.12
-          </span>
-          <button id="btn-close-sidebar" type="button" class="text-on-surface-variant hover:text-on-surface" title="Thu gọn bảng đề bài">
-            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+    <!-- Right Vertical Inkscape Commands Bar -->
+    <aside id="inkscape-commands-bar" aria-label="Inkscape Commands Bar" class="ink-commands-bar"></aside>
+
+    <!-- Collapsible Right Drawer: §4.12 Assignment & Socratic AI (Hidden by default or toggled, always hidden in Ctrl+K Fullscreen) -->
+    <aside id="lesson-sidebar" hidden class="w-[320px] max-w-[85vw] bg-[#252525] border-l border-[#1a1a1a] p-3 flex flex-col gap-3 overflow-hidden shrink-0 text-[#e6e6e6]">
+      <section class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+        <div class="flex items-center justify-between shrink-0">
+          <span class="px-2 py-0.5 rounded bg-[#1e5ca8] text-white text-[11px] font-semibold">Đề bài thực hành • §4.12</span>
+          <button id="btn-close-sidebar" type="button" class="text-[#aaa] hover:text-white">
+            <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
-        <h1 id="assignment-title" class="font-headline text-title-lg text-on-surface shrink-0">
-          Bài 12: Phần mềm thiết kế đồ họa (TH)
-        </h1>
-        <div id="assignment-body" class="hr-scroll flex-1 font-body text-body-md text-on-surface whitespace-pre-wrap pr-1"></div>
+        <h1 id="assignment-title" class="text-[14px] font-bold text-white shrink-0">Bài 12: Phần mềm thiết kế đồ họa (TH)</h1>
+        <div id="assignment-body" class="hr-scroll flex-1 text-[12.5px] leading-relaxed text-[#d4d4d4] whitespace-pre-wrap pr-1"></div>
       </section>
 
-      <!-- Socratic AI Hint Buddy -->
-      <section class="bg-peach-pastel border border-outline-variant rounded-md p-fib-13 flex flex-col gap-fib-8 shrink-0 max-h-[42%]">
+      <section class="bg-[#2f2924] border border-[#4a3e34] rounded p-2.5 flex flex-col gap-2 shrink-0 max-h-[42%]">
         <div class="flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2">
-            <img src="/assets/mascot-avatar.png" alt="Trợ lý AI" class="w-8 h-8 rounded-full border border-surface-container" />
+            <img src="/assets/mascot-avatar.png" alt="AI" class="w-7 h-7 rounded-full border border-[#555]" />
             <div>
-              <h2 class="font-headline text-label-sm text-on-peach-pastel">Trợ lý AI Inkscape</h2>
-              <p class="font-body text-[11px] text-on-surface-variant">Đọc SVG &amp; gợi ý thao tác</p>
+              <div class="text-[12px] font-bold text-[#ffd7b3]">Trợ lý AI Inkscape</div>
+              <div class="text-[10.5px] text-[#b8a99a]">Đọc SVG &amp; gợi ý thao tác</div>
             </div>
           </div>
-          <button id="btn-ai-hint" type="button" class="inline-flex items-center gap-1 bg-hint-cta text-on-hint-cta font-headline text-[12px] px-2.5 py-1.5 rounded-md hover:brightness-95 disabled:opacity-50">
-            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+          <button id="btn-ai-hint" type="button" class="inline-flex items-center gap-1 bg-[#ff9f43] text-[#1e1a15] font-bold text-[11px] px-2 py-1 rounded hover:brightness-95 disabled:opacity-50">
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1">lightbulb</span>
             <span>Gợi ý</span>
           </button>
         </div>
-        <div id="ai-hint-box" class="hr-scroll flex-1 bg-surface-container border border-outline-variant rounded-sm p-fib-8 font-body text-[12.5px] text-on-surface whitespace-pre-wrap">
-          Vẽ xong hình ngôi sao mà bị hình chữ nhật che mất, hoặc chưa biết xoay cánh hoa? Bấm "Gợi ý" để AI kiểm tra bản vẽ SVG giúp bạn nhé!
+        <div id="ai-hint-box" class="hr-scroll flex-1 bg-[#1f1f1f] border border-[#3c3c3c] rounded p-2 text-[12px] text-[#e0e0e0] whitespace-pre-wrap">
+          Bấm "Gợi ý" khi cần AI kiểm tra thứ tự lớp hoặc thao tác xoay cánh hoa nhé!
         </div>
       </section>
     </aside>
 
-    <!-- Floating Toast for Locked Shell Tools / Actions -->
-    <div id="shell-toast" hidden role="status" aria-live="polite" class="fixed bottom-[66px] left-1/2 -translate-x-1/2 z-50 bg-terminal-surface text-on-terminal-surface border border-outline-variant px-fib-13 py-fib-8 rounded-full hr-shadow-card font-headline text-label-sm flex items-center gap-2 max-w-[92vw]">
-      <span class="material-symbols-outlined text-[17px] text-hint-cta">info</span>
-      <span id="shell-toast-text"></span>
-    </div>
-
-    <!-- Right-Click Context Menu (Duplicate / Z-Order / Delete — matches SGK Hình 12.5b) -->
-    <div id="canvas-context-menu" hidden class="fixed z-50 w-[210px] bg-surface-container border border-outline-variant rounded-md py-1 hr-shadow-card font-headline text-[12.5px]">
-      <button data-ctx="duplicate" class="w-full px-3 py-1.5 text-left hover:bg-lilac-pastel flex items-center justify-between">
-        <span>Duplicate (Nhân bản)</span><span class="font-code text-[11px] text-on-surface-variant">Ctrl+D</span>
-      </button>
-      <div class="my-1 border-t border-outline-variant"></div>
-      <button data-ctx="raise_top" class="w-full px-3 py-1.5 text-left hover:bg-lilac-pastel flex items-center justify-between">
-        <span>Đưa lên trên cùng</span><span class="font-code text-[11px] text-on-surface-variant">Home</span>
-      </button>
-      <button data-ctx="raise" class="w-full px-3 py-1.5 text-left hover:bg-lilac-pastel flex items-center justify-between">
-        <span>Đưa lên 1 lớp</span><span class="font-code text-[11px] text-on-surface-variant">PgUp</span>
-      </button>
-      <button data-ctx="lower" class="w-full px-3 py-1.5 text-left hover:bg-lilac-pastel flex items-center justify-between">
-        <span>Đưa xuống 1 lớp</span><span class="font-code text-[11px] text-on-surface-variant">PgDn</span>
-      </button>
-      <button data-ctx="lower_bottom" class="w-full px-3 py-1.5 text-left hover:bg-lilac-pastel flex items-center justify-between">
-        <span>Đưa xuống dưới cùng</span><span class="font-code text-[11px] text-on-surface-variant">End</span>
-      </button>
-      <div class="my-1 border-t border-outline-variant"></div>
-      <button data-ctx="delete" class="w-full px-3 py-1.5 text-left hover:bg-error-container hover:text-on-error-container flex items-center justify-between">
-        <span>Xóa đối tượng</span><span class="font-code text-[11px]">Del</span>
-      </button>
+    <!-- Right-Click Context Menu (matches Inkscape Duplicate / Z-Order / Delete) -->
+    <div id="canvas-context-menu" hidden class="fixed z-50 w-[210px] bg-[#2f2f2f] border border-[#141414] shadow-xl py-1 text-[12px] text-[#eaeaea]">
+      <button data-ctx="duplicate" class="ink-menu-item"><span>Duplicate</span><span class="font-mono text-[11px] text-[#aaa]">Ctrl+D</span></button>
+      <div class="my-1 border-t border-[#444]"></div>
+      <button data-ctx="raise_top" class="ink-menu-item"><span>Raise to Top</span><span class="font-mono text-[11px] text-[#aaa]">Home</span></button>
+      <button data-ctx="raise" class="ink-menu-item"><span>Raise</span><span class="font-mono text-[11px] text-[#aaa]">PgUp</span></button>
+      <button data-ctx="lower" class="ink-menu-item"><span>Lower</span><span class="font-mono text-[11px] text-[#aaa]">PgDn</span></button>
+      <button data-ctx="lower_bottom" class="ink-menu-item"><span>Lower to Bottom</span><span class="font-mono text-[11px] text-[#aaa]">End</span></button>
+      <div class="my-1 border-t border-[#444]"></div>
+      <button data-ctx="delete" class="ink-menu-item"><span>Delete</span><span class="font-mono text-[11px] text-[#aaa]">Del</span></button>
     </div>
   </div>
 
-  <!-- Row 5: Authentic Inkscape Bottom Color Palette Bar -->
-  <div class="bg-surface-container border-t border-outline-variant px-fib-13 py-1.5 flex items-center gap-fib-8 shrink-0 overflow-x-auto hr-scroll">
-    <span class="font-headline text-[11.5px] text-on-surface-variant shrink-0">Bảng màu:</span>
-    <div id="inkscape-palette" class="flex items-center gap-1 shrink-0"></div>
-    <span class="ml-auto font-body text-[11.5px] text-on-surface-variant shrink-0 hidden lg:inline">
-      Click: tô nền (Fill) • Shift + Click: tô viền (Stroke)
-    </span>
+  <!-- Row 4: Authentic 2-Row Inkscape Color Palette -->
+  <div class="ink-palette-bar">
+    <button id="swatch-none-btn" type="button" class="ink-swatch-none" title="None (Không màu) — Click: bỏ màu nền | Shift+Click: bỏ màu viền"></button>
+    <div class="ink-palette-rows">
+      <div id="palette-row-1" class="ink-palette-row"></div>
+      <div id="palette-row-2" class="ink-palette-row"></div>
+    </div>
   </div>
 
-  <!-- Row 6: Authentic Inkscape Status Bar -->
-  <footer class="bg-surface-container-low border-t border-outline-variant px-fib-13 py-1 flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-code text-on-surface-variant shrink-0">
-    <div class="flex items-center gap-3">
-      <span class="inline-flex items-center gap-1">
-        Fill: <span id="status-fill-swatch" class="inline-block w-3.5 h-3.5 rounded-sm border border-outline-variant" style="background:#5B6CFF"></span>
-      </span>
-      <span class="inline-flex items-center gap-1">
-        Stroke: <span id="status-stroke-swatch" class="inline-block w-3.5 h-3.5 rounded-sm border border-outline-variant" style="background:#232946"></span>
-      </span>
-      <span id="status-tip" class="font-body text-on-surface hidden md:inline">
-        Chọn công cụ ở cột trái để vẽ. Nháy lần 2 lên đối tượng đang chọn để xoay!
-      </span>
+  <!-- Row 5: Authentic Inkscape Bottom Status Bar -->
+  <footer class="ink-statusbar">
+    <!-- Left: Fill/Stroke + Opacity + Layer 1 -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="ink-fill-stroke-grid">
+        <span class="text-[#bdbdbd]">Fill:</span>
+        <span id="status-fill-swatch" class="ink-fs-bar" style="background:#DA251D"></span>
+        <span class="text-[#bdbdbd]">Stroke:</span>
+        <span id="status-stroke-swatch" class="ink-fs-bar" style="background:#000000"></span>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <span class="text-[#bdbdbd]">O:</span>
+        <div class="ink-spinbox" style="height:20px;">
+          <input type="text" value="100" readonly style="width:30px;font-size:10.5px;" />
+          <span class="ink-spin-btn">−</span>
+          <span class="ink-spin-btn">+</span>
+        </div>
+      </div>
+
+      <span class="w-px h-4 bg-[#444]"></span>
+
+      <div class="flex items-center gap-1.5 text-[#dcdcdc]">
+        <span>Layer 1</span>
+        <span class="material-symbols-outlined text-[14px] text-[#bdbdbd]">visibility</span>
+        <span class="material-symbols-outlined text-[13px] text-[#bdbdbd]">lock_open</span>
+      </div>
     </div>
 
-    <div class="flex items-center gap-3">
-      <span id="status-count">0 đối tượng</span>
-      <span id="status-coords">X: 0, Y: 0</span>
-      <label class="inline-flex items-center gap-1">
-        <span>Zoom:</span>
-        <select id="zoom-select" class="bg-surface-container border border-outline-variant rounded px-1.5 py-0 text-[11.5px] text-on-surface">
-          <option value="0.75">75%</option>
-          <option value="1" selected>100%</option>
-          <option value="1.25">125%</option>
-          <option value="1.5">150%</option>
-        </select>
-      </label>
+    <!-- Center: Live Status Message / Locked Shell Feedback -->
+    <div id="status-tip" class="flex-1 truncate text-[#dcdcdc] px-2">
+      No objects selected. Click, Shift+click, or drag to draw. (Ctrl+K: Toàn màn hình Inkscape)
+    </div>
+
+    <!-- Right: X/Y Coordinates + Z (Zoom) + R (Rotation) -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="ink-coords-grid">
+        <span class="text-[#9e9e9e]">X:</span><span id="status-x">0.00</span>
+        <span class="text-[#9e9e9e]">Y:</span><span id="status-y">0.00</span>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <span class="text-[#bdbdbd]">Z:</span>
+        <div class="ink-spinbox" style="height:20px;">
+          <input id="zoom-input" type="text" value="66%" readonly style="width:40px;font-size:10.5px;" />
+          <button id="zoom-minus" type="button" class="ink-spin-btn" title="Thu nhỏ">−</button>
+          <button id="zoom-plus" type="button" class="ink-spin-btn" title="Phóng to">+</button>
+        </div>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-1">
+        <span class="text-[#bdbdbd]">R:</span>
+        <div class="ink-spinbox" style="height:20px;">
+          <input id="status-rot-input" type="text" value="0.00°" readonly style="width:44px;font-size:10.5px;" />
+          <button id="rot-minus" type="button" class="ink-spin-btn" title="Xoay -15°">−</button>
+          <button id="rot-plus" type="button" class="ink-spin-btn" title="Xoay +15°">+</button>
+        </div>
+      </div>
     </div>
   </footer>
 
-  <!-- Hidden file input for File -> Open .svg -->
   <input id="svg-file-input" type="file" accept=".svg,image/svg+xml" hidden />
 
   <script type="module">
     import { APP_CONFIG } from "/js/config.js";
     import { HuyRoomSocketClient } from "/js/ws-client.js";
-    import { initFullscreenShortcut } from "/js/fullscreen.js";
-    import { initThemeSwitcher } from "/js/theme.js";
     import {
       LESSON_4_12,
       INKSCAPE_TOOLBOX,
       INKSCAPE_MENUS,
-      INKSCAPE_PALETTE,
+      INKSCAPE_PALETTE_ROW1,
+      INKSCAPE_PALETTE_ROW2,
     } from "/js/inkscape/lesson-profiles.js";
-    import { InkscapeCanvasEngine } from "/js/inkscape/canvas-engine.js";
+    import { InkscapeCanvasEngine, PAGE_W_MM, PAGE_H_MM } from "/js/inkscape/canvas-engine.js";
 
-    initThemeSwitcher(document.getElementById("theme-switcher-mount"));
-    initFullscreenShortcut({
-      buttonEl: document.getElementById("btn-fullscreen"),
-      iconEl: document.getElementById("btn-fullscreen-icon"),
-      labelEl: document.getElementById("btn-fullscreen-label"),
-    });
-
-    // Session & Room loading (supports standalone practice if opened directly without room!)
+    // Session & Room loading
     const urlRoomCode = new URLSearchParams(window.location.search).get("room")?.toUpperCase();
     const rawSession =
       (urlRoomCode && localStorage.getItem(`huyroom_student_${urlRoomCode}`)) ||
@@ -349,9 +228,7 @@
           localStorage.setItem("huyroom_student", serialized);
           sessionStorage.setItem("huyroom_student", serialized);
         }
-      } catch {
-        // offline fallback
-      }
+      } catch {}
     }
 
     const DRAFT_KEY = session
@@ -372,18 +249,20 @@
     const statusFillSwatch = document.getElementById("status-fill-swatch");
     const statusStrokeSwatch = document.getElementById("status-stroke-swatch");
     const statusTip = document.getElementById("status-tip");
-    const statusCount = document.getElementById("status-count");
-    const statusCoords = document.getElementById("status-coords");
-    const shellToast = document.getElementById("shell-toast");
-    const shellToastText = document.getElementById("shell-toast-text");
+    const statusX = document.getElementById("status-x");
+    const statusY = document.getElementById("status-y");
+    const zoomInput = document.getElementById("zoom-input");
+    const statusRotInput = document.getElementById("status-rot-input");
     const ctxMenu = document.getElementById("canvas-context-menu");
     const lessonSidebar = document.getElementById("lesson-sidebar");
+    const rulerH = document.getElementById("ruler-h");
+    const rulerV = document.getElementById("ruler-v");
 
     if (session) {
       roomBadge.textContent = `Phòng: ${session.room_code}`;
       studentNameBadge.textContent = session.display_name;
     } else {
-      roomBadge.textContent = "Chế độ tự luyện";
+      roomBadge.textContent = "Tự luyện";
       studentNameBadge.textContent = "Học sinh";
       syncBadge.textContent = "Lưu cục bộ";
     }
@@ -391,55 +270,162 @@
     assignmentTitle.textContent = session?.current_assignment?.title || LESSON_4_12.title;
     assignmentBody.textContent = session?.current_assignment?.prompt_markdown || LESSON_4_12.defaultPrompt;
 
-    let toastTimer = null;
-    function showToast(msg) {
-      shellToastText.textContent = msg;
-      shellToast.hidden = false;
-      window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(() => {
-        shellToast.hidden = true;
-      }, 3200);
+    function showStatusMsg(msg, highlight = false) {
+      statusTip.textContent = msg;
+      statusTip.style.color = highlight ? "#ffd782" : "#dcdcdc";
+    }
+
+    // Ctrl+K Pure Desktop Inkscape Fullscreen Mode
+    async function togglePureInkscapeFullscreen() {
+      const entering = !document.fullscreenElement;
+      try {
+        if (entering) {
+          document.body.classList.add("ink-fullscreen-mode");
+          await document.documentElement.requestFullscreen();
+        } else {
+          document.body.classList.remove("ink-fullscreen-mode");
+          await document.exitFullscreen();
+        }
+      } catch {
+        document.body.classList.toggle("ink-fullscreen-mode", entering);
+      }
+      window.setTimeout(() => drawRulers(engine.getViewportMetrics()), 120);
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove("ink-fullscreen-mode");
+      } else {
+        document.body.classList.add("ink-fullscreen-mode");
+      }
+      window.setTimeout(() => drawRulers(engine.getViewportMetrics()), 120);
+    });
+
+    document.getElementById("btn-ctrl-k").addEventListener("click", togglePureInkscapeFullscreen);
+
+    // Authentic Inkscape Rulers (Horizontal & Vertical in mm with cursor indicator)
+    let lastCursorMm = { xMm: 0, yMm: 0 };
+
+    function drawRulers(metrics) {
+      if (!metrics || !metrics.pxPerMmOnScreen) return;
+      const ppm = metrics.pxPerMmOnScreen;
+
+      // Horizontal Ruler
+      const hw = rulerH.parentElement.clientWidth - 20;
+      if (hw > 0) {
+        rulerH.width = hw;
+        rulerH.height = 20;
+        const ctx = rulerH.getContext("2d");
+        ctx.fillStyle = "#2b2b2b";
+        ctx.fillRect(0, 0, hw, 20);
+        ctx.strokeStyle = "#8a8a8a";
+        ctx.fillStyle = "#cfcfcf";
+        ctx.font = "9.5px Consolas, monospace";
+
+        const startMm = Math.floor(-metrics.originX / ppm / 25) * 25 - 25;
+        const endMm = Math.ceil((hw - metrics.originX) / ppm / 25) * 25 + 25;
+        for (let mm = startMm; mm <= endMm; mm += 5) {
+          const x = Math.round(metrics.originX + mm * ppm) + 0.5;
+          if (x < 0 || x > hw) continue;
+          const isMajor = mm % 25 === 0;
+          ctx.beginPath();
+          ctx.moveTo(x, isMajor ? 2 : 13);
+          ctx.lineTo(x, 20);
+          ctx.stroke();
+          if (isMajor) {
+            ctx.fillText(String(mm), x + 2, 10);
+          }
+        }
+        // Cursor marker
+        const cx = metrics.originX + lastCursorMm.xMm * ppm;
+        if (cx >= 0 && cx <= hw) {
+          ctx.fillStyle = "#4a90e2";
+          ctx.fillRect(cx - 1, 0, 2, 20);
+        }
+      }
+
+      // Vertical Ruler
+      const vh = rulerV.parentElement.clientHeight - 20;
+      if (vh > 0) {
+        rulerV.width = 20;
+        rulerV.height = vh;
+        const ctx = rulerV.getContext("2d");
+        ctx.fillStyle = "#2b2b2b";
+        ctx.fillRect(0, 0, 20, vh);
+        ctx.strokeStyle = "#8a8a8a";
+        ctx.fillStyle = "#cfcfcf";
+        ctx.font = "9.5px Consolas, monospace";
+
+        const startMm = Math.floor(-metrics.originY / ppm / 25) * 25 - 25;
+        const endMm = Math.ceil((vh - metrics.originY) / ppm / 25) * 25 + 25;
+        for (let mm = startMm; mm <= endMm; mm += 5) {
+          const y = Math.round(metrics.originY + mm * ppm) + 0.5;
+          if (y < 0 || y > vh) continue;
+          const isMajor = mm % 25 === 0;
+          ctx.beginPath();
+          ctx.moveTo(isMajor ? 2 : 13, y);
+          ctx.lineTo(20, y);
+          ctx.stroke();
+          if (isMajor) {
+            ctx.save();
+            ctx.translate(10, y + 3);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(String(mm), 0, 0);
+            ctx.restore();
+          }
+        }
+        const cy = metrics.originY + lastCursorMm.yMm * ppm;
+        if (cy >= 0 && cy <= vh) {
+          ctx.fillStyle = "#4a90e2";
+          ctx.fillRect(0, cy - 1, 20, 2);
+        }
+      }
     }
 
     const activeToolSet = new Set(LESSON_4_12.activeTools);
     const activeMenuSet = new Set(LESSON_4_12.activeMenuActions);
-
     let revision = session?.snapshot?.revision || 0;
     let handRaised = false;
     let teacherPillTimer = null;
     let wsClient = null;
+    let lastSelection = null;
 
-    // Initialize SVG Canvas Engine
     const engine = new InkscapeCanvasEngine({
       container: document.getElementById("inkscape-canvas-host"),
+      initialZoom: 0.66,
       onChange: (svgText) => {
         revision += 1;
         localStorage.setItem(DRAFT_KEY, JSON.stringify({ svg: svgText, revision }));
-        updateSummaryStatus();
         if (wsClient) {
-          wsClient.send({
-            type: "code_change",
-            content: svgText,
-            revision,
-            language: "inkscape",
-          });
+          wsClient.send({ type: "code_change", content: svgText, revision, language: "inkscape" });
         }
       },
       onSelectionChange: (sel) => {
+        lastSelection = sel;
         renderToolControls(engine.activeTool, sel);
         if (sel) {
           updateSwatchPreview(sel.fill, sel.stroke);
-          statusTip.textContent =
+          statusRotInput.value = `${sel.rot.toFixed(2)}°`;
+          showStatusMsg(
             sel.mode === "rotate"
-              ? "Đang ở chế độ QUAY (kéo 4 chấm cam ở góc để xoay • nháy lần nữa để về Phóng to/Thu nhỏ)"
-              : "Đang chọn đối tượng (kéo ô vuông để phóng to/thu nhỏ • nháy lần 2 lên hình để XOAY)";
+              ? "Chế độ QUAY (Rotate): kéo 4 chấm vàng ở góc để xoay • Nháy lần nữa để về Phóng to/Thu nhỏ."
+              : "1 đối tượng đang chọn. Kéo ô vuông để phóng to/thu nhỏ • Nháy lần 2 lên hình để XOAY • Chuột phải để Duplicate."
+          );
         } else {
           updateSwatchPreview(engine.defaultFill, engine.defaultStroke);
-          statusTip.textContent = "Chọn công cụ ở cột trái để vẽ • Click bảng màu: Fill • Shift+Click: Stroke";
+          statusRotInput.value = "0.00°";
+          showStatusMsg("No objects selected. Click bảng màu = tô nền (Fill) • Shift+Click = tô viền (Stroke) • Ctrl+K = Toàn màn hình.");
         }
       },
-      onCursorMove: ({ x, y }) => {
-        statusCoords.textContent = `X: ${x}, Y: ${y}`;
+      onCursorMove: ({ xMm, yMm }) => {
+        lastCursorMm = { xMm, yMm };
+        statusX.textContent = xMm.toFixed(2);
+        statusY.textContent = yMm.toFixed(2);
+        drawRulers(engine.getViewportMetrics());
+      },
+      onViewportChange: (metrics) => {
+        zoomInput.value = `${Math.round(metrics.zoom * 100)}%`;
+        drawRulers(metrics);
       },
       onContextMenu: ({ clientX, clientY, hasSelection }) => {
         if (!hasSelection) {
@@ -452,17 +438,14 @@
       },
     });
 
-    function updateSummaryStatus() {
-      const s = engine.getSummary();
-      statusCount.textContent = `${s.total} đối tượng`;
-    }
-
     function updateSwatchPreview(fill, stroke) {
-      statusFillSwatch.style.background = fill === "none" ? "linear-gradient(135deg,#fff 45%,#f43 48%,#f43 52%,#fff 55%)" : fill;
-      statusStrokeSwatch.style.background = stroke === "none" ? "linear-gradient(135deg,#fff 45%,#f43 48%,#f43 52%,#fff 55%)" : stroke;
+      statusFillSwatch.style.background =
+        fill === "none" ? "linear-gradient(135deg,#fff 44%,#d92626 46%,#d92626 54%,#fff 56%)" : fill;
+      statusStrokeSwatch.style.background =
+        stroke === "none" ? "linear-gradient(135deg,#fff 44%,#d92626 46%,#d92626 54%,#fff 56%)" : stroke;
     }
 
-    // Restore SVG from server snapshot or local draft
+    // Restore SVG from server or local draft
     try {
       const savedDraft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
       const serverSvg = session?.snapshot?.content || "";
@@ -475,12 +458,9 @@
       } else if (draftSvg.includes("<svg")) {
         engine.importSVG(draftSvg);
       }
-      updateSummaryStatus();
-    } catch {
-      // ignore
-    }
+    } catch {}
 
-    // Connect WebSocket if inside a HuyRoom session
+    // WebSocket sync
     if (session) {
       wsClient = new HuyRoomSocketClient({
         url: APP_CONFIG.getWsUrl(session.room_code, {
@@ -490,13 +470,11 @@
         }),
         onStatusChange: (status) => {
           if (status === "connected") {
-            syncBadge.textContent = "Đã đồng bộ với Giáo viên";
-            syncDot.classList.remove("bg-hint-cta");
-            syncDot.classList.add("bg-run-cta");
+            syncBadge.textContent = "Đã đồng bộ";
+            syncDot.style.background = "#2ed3a2";
           } else {
             syncBadge.textContent = "Đang kết nối lại...";
-            syncDot.classList.remove("bg-run-cta");
-            syncDot.classList.add("bg-hint-cta");
+            syncDot.style.background = "#ff9f43";
           }
         },
         onMessage: (msg) => {
@@ -505,19 +483,15 @@
             if (msg.content && msg.content.includes("<svg")) {
               engine.importSVG(msg.content, { recordHistory: true });
               localStorage.setItem(DRAFT_KEY, JSON.stringify({ svg: msg.content, revision }));
-              updateSummaryStatus();
             }
             teacherEditingPill.hidden = false;
             window.clearTimeout(teacherPillTimer);
-            teacherPillTimer = window.setTimeout(() => {
-              teacherEditingPill.hidden = true;
-            }, 3500);
+            teacherPillTimer = window.setTimeout(() => { teacherEditingPill.hidden = true; }, 3500);
           } else if (msg.type === "assignment_published" && msg.assignment) {
             assignmentTitle.textContent = msg.assignment.title;
             assignmentBody.textContent = msg.assignment.prompt_markdown;
             if (msg.push_starter_to_students && msg.assignment.starter_code?.includes("<svg")) {
               engine.importSVG(msg.assignment.starter_code, { recordHistory: true });
-              updateSummaryStatus();
             }
           } else if (msg.type === "room_settings_updated") {
             btnAiHint.disabled = !msg.ai_enabled;
@@ -528,47 +502,38 @@
       btnAiHint.disabled = !session.room?.ai_enabled;
     }
 
-    // Build Authentic Inkscape Menu Bar
+    // Build Row 1: Inkscape Menu Bar
     const menubar = document.getElementById("inkscape-menubar");
     let openMenuDropdown = null;
-
     function closeMenus() {
-      if (openMenuDropdown) {
-        openMenuDropdown.hidden = true;
-        openMenuDropdown = null;
-      }
+      if (openMenuDropdown) { openMenuDropdown.hidden = true; openMenuDropdown = null; }
     }
 
     for (const menu of INKSCAPE_MENUS) {
       const wrap = document.createElement("div");
       wrap.className = "relative";
-
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "px-2 py-1 rounded-sm hover:bg-lilac-pastel text-on-surface transition";
+      btn.className = "ink-menu-trigger";
       btn.textContent = menu.label;
 
       const dd = document.createElement("div");
       dd.hidden = true;
-      dd.className =
-        "absolute left-0 top-full mt-0.5 z-50 min-w-[240px] bg-surface-container border border-outline-variant rounded-md py-1 hr-shadow-card";
+      dd.className = "ink-menu-dropdown";
 
       for (const item of menu.items) {
         const isLive = activeMenuSet.has(item.action);
         const row = document.createElement("button");
         row.type = "button";
-        row.className = isLive
-          ? "w-full px-3 py-1.5 text-left hover:bg-lilac-pastel text-on-surface flex items-center justify-between gap-3"
-          : "w-full px-3 py-1.5 text-left text-on-surface-variant opacity-55 hover:opacity-80 flex items-center justify-between gap-3";
-        row.innerHTML = `<span>${item.label}</span><span class="font-code text-[11px] opacity-75">${item.shortcut || (isLive ? "" : "Vỏ UI")}</span>`;
-
+        row.className = isLive ? "ink-menu-item" : "ink-menu-item ink-menu-item--locked";
+        row.innerHTML = `<span>${item.label}</span><span class="font-mono text-[10.5px] opacity-70">${item.shortcut || ""}</span>`;
         row.addEventListener("click", () => {
           closeMenus();
           if (!isLive) {
-            showToast(item.lockedHint || `"${item.label}" là phần giao diện làm quen, chưa mở trong Bài 12.`);
+            showStatusMsg(item.lockedHint || `"${item.label}" — chỉ là vỏ giao diện làm quen trong Tiết 18.`, true);
             return;
           }
-          runMenuAction(item.action);
+          runAction(item.action);
         });
         dd.appendChild(row);
       }
@@ -577,31 +542,23 @@
         e.stopPropagation();
         const wasHidden = dd.hidden;
         closeMenus();
-        if (wasHidden) {
-          dd.hidden = false;
-          openMenuDropdown = dd;
-        }
+        if (wasHidden) { dd.hidden = false; openMenuDropdown = dd; }
       });
-
       wrap.append(btn, dd);
       menubar.appendChild(wrap);
     }
 
-    document.addEventListener("click", () => {
-      closeMenus();
-      ctxMenu.hidden = true;
-    });
+    document.addEventListener("click", () => { closeMenus(); ctxMenu.hidden = true; });
 
     function saveSvgFile() {
-      const svg = engine.exportSVG();
-      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const blob = new Blob([engine.exportSVG()], { type: "image/svg+xml;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `huyroom-bai12-${session?.room_code || "thuchanh"}.svg`;
+      a.download = `huyroom-bai12-${session?.room_code || "drawing"}.svg`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Đã tải file .svg chuẩn Inkscape về máy!");
+      showStatusMsg("Đã lưu file .svg chuẩn Inkscape về máy!", true);
     }
 
     const svgFileInput = document.getElementById("svg-file-input");
@@ -611,210 +568,293 @@
       const text = await file.text();
       if (text.includes("<svg")) {
         engine.importSVG(text, { recordHistory: true });
-        updateSummaryStatus();
-        showToast(`Đã mở tệp ${file.name}`);
+        showStatusMsg(`Đã mở tệp ${file.name}`, true);
       }
       svgFileInput.value = "";
     });
 
-    function runMenuAction(action) {
+    function runAction(action) {
       if (action === "file_new") {
-        if (engine.getSummary().total === 0 || window.confirm("Tạo trang vẽ mới? Nội dung hiện tại sẽ được xóa (có thể Ctrl+Z).")) {
-          engine.clear();
-          updateSummaryStatus();
-        }
-      } else if (action === "file_open_svg") {
-        svgFileInput.click();
-      } else if (action === "file_save_svg") {
-        saveSvgFile();
-      } else if (action === "edit_undo") {
-        engine.undo();
-      } else if (action === "edit_redo") {
-        engine.redo();
-      } else if (action === "edit_duplicate") {
-        engine.duplicateSelected();
-      } else if (action === "edit_delete") {
-        engine.deleteSelected();
-      } else if (action === "object_raise_top") {
-        engine.raiseToTop();
-      } else if (action === "object_raise") {
-        engine.raise();
-      } else if (action === "object_lower") {
-        engine.lower();
-      } else if (action === "object_lower_bottom") {
-        engine.lowerToBottom();
-      }
+        if (engine.getSummary().total === 0 || window.confirm("Tạo trang mới?")) engine.clear();
+      } else if (action === "file_open_svg") svgFileInput.click();
+      else if (action === "file_save_svg") saveSvgFile();
+      else if (action === "edit_undo") engine.undo();
+      else if (action === "edit_redo") engine.redo();
+      else if (action === "edit_duplicate") engine.duplicateSelected();
+      else if (action === "edit_delete") engine.deleteSelected();
+      else if (action === "object_raise_top") engine.raiseToTop();
+      else if (action === "object_raise") engine.raise();
+      else if (action === "object_lower") engine.lower();
+      else if (action === "object_lower_bottom") engine.lowerToBottom();
     }
 
-    // Build Authentic 16-Tool Vertical Inkscape Toolbox
+    // Build Left 4-Column Inkscape Toolbox (exact row groups)
     const toolboxEl = document.getElementById("inkscape-toolbox");
     const toolBtnMap = new Map();
+    const rowMap = new Map();
 
     function selectTool(toolId) {
       if (!activeToolSet.has(toolId)) {
         const meta = INKSCAPE_TOOLBOX.find((t) => t.id === toolId);
-        showToast(meta?.lockedHint || "Công cụ này chưa mở trong Tiết 18 (Bài 12).");
+        showStatusMsg(meta?.lockedHint || "Công cụ này chưa mở trong Bài 12.", true);
         return;
       }
       engine.setTool(toolId);
       toolBtnMap.forEach((btn, id) => {
-        if (!activeToolSet.has(id)) return;
-        if (id === toolId) {
-          btn.classList.add("bg-primary", "text-on-primary");
-          btn.classList.remove("text-on-surface", "hover:bg-lilac-pastel");
-        } else {
-          btn.classList.remove("bg-primary", "text-on-primary");
-          btn.classList.add("text-on-surface", "hover:bg-lilac-pastel");
-        }
+        btn.classList.toggle("ink-tool-btn--active", id === toolId);
       });
-      renderToolControls(toolId, null);
+      renderToolControls(toolId, lastSelection);
     }
 
     for (const tool of INKSCAPE_TOOLBOX) {
+      if (!rowMap.has(tool.row)) {
+        const r = document.createElement("div");
+        r.className = "ink-tool-row";
+        rowMap.set(tool.row, r);
+        toolboxEl.appendChild(r);
+      }
       const isLive = activeToolSet.has(tool.id);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.dataset.toolId = tool.id;
-      btn.title = isLive
-        ? `${tool.name} (${tool.shortcut}) — Đang mở cho Bài 12`
-        : `${tool.name} — ${tool.lockedHint || "Chưa mở trong Bài 12"}`;
-      btn.className = isLive
-        ? "hr-ink-tool-btn text-on-surface hover:bg-lilac-pastel"
-        : "hr-ink-tool-btn hr-ink-tool-btn--locked text-on-surface-variant";
-      btn.innerHTML = tool.icon + (isLive ? `<span class="w-1.5 h-1.5 rounded-full bg-run-cta absolute top-0.5 right-0.5"></span>` : "");
+      btn.title = isLive ? `${tool.name} (${tool.shortcut})` : `${tool.name} — ${tool.lockedHint}`;
+      btn.className = isLive ? "ink-tool-btn" : "ink-tool-btn ink-tool-btn--locked";
+      btn.innerHTML = tool.icon;
       btn.addEventListener("click", () => selectTool(tool.id));
       toolBtnMap.set(tool.id, btn);
-      toolboxEl.appendChild(btn);
+      rowMap.get(tool.row).appendChild(btn);
     }
 
-    // Dynamic Tool Controls Bar (matches Inkscape Tool Controls for Select / Rect / Ellipse / Star)
-    const controlsSlot = document.getElementById("tool-specific-controls");
+    // Build Right Vertical Commands Bar (matches Inkscape desktop screenshot)
+    const commandsBar = document.getElementById("inkscape-commands-bar");
+    const rightCommands = [
+      { icon: "note_add", title: "New (Ctrl+N)", action: "file_new" },
+      { icon: "folder_open", title: "Open .svg (Ctrl+O)", action: "file_open_svg" },
+      { icon: "save", title: "Save .svg (Ctrl+S)", action: "file_save_svg" },
+      { icon: "print", title: "Print (Vỏ UI)", lockedHint: "Lệnh In — không dùng trong Bài 12." },
+      { sep: true },
+      { icon: "undo", title: "Undo (Ctrl+Z)", action: "edit_undo" },
+      { icon: "redo", title: "Redo (Ctrl+Y)", action: "edit_redo" },
+      { sep: true },
+      { icon: "content_copy", title: "Duplicate (Ctrl+D)", action: "edit_duplicate" },
+      { icon: "delete", title: "Delete (Del)", action: "edit_delete" },
+      { icon: "content_cut", title: "Cut (Vỏ UI)", lockedHint: "Dùng Duplicate (Ctrl+D) hoặc Delete ở Bài 12 nhé!" },
+      { icon: "content_paste", title: "Paste (Vỏ UI)", lockedHint: "Dùng Duplicate (Ctrl+D) ở Bài 12 nhé!" },
+      { sep: true },
+      { icon: "zoom_in", title: "Zoom In", custom: () => engine.setZoom(engine.zoom + 0.1) },
+      { icon: "zoom_out", title: "Zoom Out", custom: () => engine.setZoom(engine.zoom - 0.1) },
+      { sep: true },
+      { icon: "layers", title: "Layers (Bài 13)", lockedHint: "Hộp thoại Layers — sẽ học ở Bài 13." },
+      { icon: "palette", title: "Fill and Stroke (Bài 13)", lockedHint: "Hộp thoại Fill & Stroke — sẽ học ở Bài 13. Dùng bảng màu đáy ở Bài 12!" },
+      { icon: "align_horizontal_center", title: "Align and Distribute (Bài 13)", lockedHint: "Căn chỉnh tự động — sẽ học ở Bài 13." },
+    ];
+
+    for (const cmd of rightCommands) {
+      if (cmd.sep) {
+        const sep = document.createElement("div");
+        sep.className = "w-4 h-px bg-[#444] my-0.5";
+        commandsBar.appendChild(sep);
+        continue;
+      }
+      const isLive = Boolean(cmd.action || cmd.custom);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.title = cmd.title;
+      b.className = isLive ? "ink-cmd-btn" : "ink-cmd-btn ink-cmd-btn--locked";
+      b.innerHTML = `<span class="material-symbols-outlined text-[16px]">${cmd.icon}</span>`;
+      b.addEventListener("click", () => {
+        if (cmd.custom) cmd.custom();
+        else if (cmd.action) runAction(cmd.action);
+        else showStatusMsg(cmd.lockedHint, true);
+      });
+      commandsBar.appendChild(b);
+    }
+
+    // Build Row 2: Authentic Inkscape Tool Controls Bar (changes dynamically per tool!)
+    const controlsBar = document.getElementById("inkscape-controls-bar");
 
     function renderToolControls(toolId, sel) {
-      controlsSlot.innerHTML = "";
-
       if (toolId === "star" || (sel && sel.tag === "polygon")) {
         const isStar = sel ? sel.shape !== "polygon" : engine.starSettings.isStar;
         const corners = sel ? sel.corners : engine.starSettings.corners;
         const spoke = sel ? sel.spokeRatio : engine.starSettings.spokeRatio;
 
-        controlsSlot.innerHTML = `
-          <span class="font-headline text-on-surface-variant">Đa giác / Ngôi sao:</span>
-          <div class="inline-flex rounded-sm border border-outline-variant overflow-hidden">
-            <button id="ctl-mode-poly" type="button" class="px-2 py-0.5 font-headline ${!isStar ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface"}">Đa giác</button>
-            <button id="ctl-mode-star" type="button" class="px-2 py-0.5 font-headline ${isStar ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface"}">Ngôi sao</button>
+        controlsBar.innerHTML = `
+          <span class="text-[#bdbdbd] mr-1">New:</span>
+          <button id="ctl-poly" type="button" class="ink-ctl-btn ${!isStar ? "ink-ctl-btn--active" : ""}" title="Regular polygon (Đa giác)">
+            <span class="material-symbols-outlined text-[17px]">hexagon</span>
+          </button>
+          <button id="ctl-star" type="button" class="ink-ctl-btn ${isStar ? "ink-ctl-btn--active" : ""}" title="Star (Ngôi sao)">
+            <span class="material-symbols-outlined text-[17px]">star</span>
+          </button>
+          <span class="ink-ctl-sep"></span>
+          <span class="text-[#bdbdbd]">Corners:</span>
+          <div class="ink-spinbox">
+            <input id="ctl-corners" type="number" min="3" max="24" step="1" value="${corners}" />
+            <button id="ctl-corners-dec" type="button" class="ink-spin-btn">−</button>
+            <button id="ctl-corners-inc" type="button" class="ink-spin-btn">+</button>
           </div>
-          <label class="inline-flex items-center gap-1 font-headline">
-            <span>Corners:</span>
-            <input id="ctl-corners" type="number" min="3" max="20" step="1" value="${corners}" class="w-14 bg-surface-container-low border border-outline-variant rounded px-1.5 py-0.5 font-code text-[12px]" />
-          </label>
-          <label class="inline-flex items-center gap-1 font-headline">
-            <span>Spoke ratio:</span>
-            <input id="ctl-spoke" type="number" min="0.1" max="0.95" step="0.05" value="${spoke}" class="w-16 bg-surface-container-low border border-outline-variant rounded px-1.5 py-0.5 font-code text-[12px]" />
-          </label>
+          <span class="text-[#bdbdbd] ml-1">Spoke ratio:</span>
+          <div class="ink-spinbox">
+            <input id="ctl-spoke" type="number" min="0.1" max="0.95" step="0.05" value="${spoke.toFixed(3)}" />
+            <button id="ctl-spoke-dec" type="button" class="ink-spin-btn">−</button>
+            <button id="ctl-spoke-inc" type="button" class="ink-spin-btn">+</button>
+          </div>
+          <span class="ink-ctl-sep"></span>
+          <span class="text-[#888]">Rounded:</span>
+          <div class="ink-spinbox opacity-50"><input type="text" value="0.000" readonly /></div>
+          <span class="text-[#888] ml-1">Randomized:</span>
+          <div class="ink-spinbox opacity-50"><input type="text" value="0.000" readonly /></div>
         `;
 
-        document.getElementById("ctl-mode-poly").addEventListener("click", () => {
+        document.getElementById("ctl-poly").onclick = () => {
           engine.setStarSettings({ isStar: false });
           renderToolControls(toolId, sel ? { ...sel, shape: "polygon" } : null);
-        });
-        document.getElementById("ctl-mode-star").addEventListener("click", () => {
+        };
+        document.getElementById("ctl-star").onclick = () => {
           engine.setStarSettings({ isStar: true });
           renderToolControls(toolId, sel ? { ...sel, shape: "star" } : null);
-        });
-        document.getElementById("ctl-corners").addEventListener("input", (e) => {
-          engine.setStarSettings({ corners: Number(e.target.value) });
-        });
-        document.getElementById("ctl-spoke").addEventListener("input", (e) => {
-          engine.setStarSettings({ spokeRatio: Number(e.target.value) });
-        });
+        };
+        const cInp = document.getElementById("ctl-corners");
+        const sInp = document.getElementById("ctl-spoke");
+        cInp.onchange = () => engine.setStarSettings({ corners: Number(cInp.value) });
+        document.getElementById("ctl-corners-dec").onclick = () => { cInp.value = Math.max(3, Number(cInp.value) - 1); engine.setStarSettings({ corners: Number(cInp.value) }); };
+        document.getElementById("ctl-corners-inc").onclick = () => { cInp.value = Math.min(24, Number(cInp.value) + 1); engine.setStarSettings({ corners: Number(cInp.value) }); };
+        sInp.onchange = () => engine.setStarSettings({ spokeRatio: Number(sInp.value) });
+        document.getElementById("ctl-spoke-dec").onclick = () => { sInp.value = Math.max(0.1, Number(sInp.value) - 0.05).toFixed(3); engine.setStarSettings({ spokeRatio: Number(sInp.value) }); };
+        document.getElementById("ctl-spoke-inc").onclick = () => { sInp.value = Math.min(0.95, Number(sInp.value) + 0.05).toFixed(3); engine.setStarSettings({ spokeRatio: Number(sInp.value) }); };
         return;
       }
 
-      if (toolId === "rect" || (sel && sel.tag === "rect")) {
-        const rxVal = sel ? sel.rx : engine.rectRx;
-        controlsSlot.innerHTML = `
-          <span class="font-headline text-on-surface-variant">Hình chữ nhật:</span>
-          <label class="inline-flex items-center gap-1 font-headline">
-            <span>Bo góc (Rx):</span>
-            <input id="ctl-rx" type="number" min="0" max="100" step="2" value="${rxVal}" class="w-16 bg-surface-container-low border border-outline-variant rounded px-1.5 py-0.5 font-code text-[12px]" />
-          </label>
-          <span class="text-on-surface-variant hidden md:inline">Giữ Shift để vẽ hình vuông</span>
+      if (toolId === "rect" && !sel) {
+        controlsBar.innerHTML = `
+          <span class="text-[#bdbdbd]">Change:</span>
+          <span class="text-[#bdbdbd] ml-1">W:</span><div class="ink-spinbox opacity-60"><input type="text" value="0.000" readonly /></div>
+          <span class="text-[#bdbdbd] ml-1">H:</span><div class="ink-spinbox opacity-60"><input type="text" value="0.000" readonly /></div>
+          <span class="text-[#bdbdbd] ml-1">Rx:</span>
+          <div class="ink-spinbox"><input id="ctl-rx" type="number" min="0" max="50" step="1" value="${(engine.rectRx / 3).toFixed(1)}" /></div>
+          <span class="text-[#9e9e9e] ml-2">Kéo chuột để vẽ hình chữ nhật • Giữ Ctrl/Shift để vẽ hình vuông</span>
         `;
-        document.getElementById("ctl-rx").addEventListener("input", (e) => {
-          engine.setRectRx(Number(e.target.value));
+        document.getElementById("ctl-rx").onchange = (e) => engine.setRectRxMm(Number(e.target.value));
+        return;
+      }
+
+      if (toolId === "ellipse" && !sel) {
+        controlsBar.innerHTML = `
+          <span class="text-[#bdbdbd]">Change:</span>
+          <span class="text-[#bdbdbd] ml-1">Rx:</span><div class="ink-spinbox opacity-60"><input type="text" value="0.000" readonly /></div>
+          <span class="text-[#bdbdbd] ml-1">Ry:</span><div class="ink-spinbox opacity-60"><input type="text" value="0.000" readonly /></div>
+          <span class="text-[#9e9e9e] ml-2">Kéo chuột để vẽ hình elip • Giữ Ctrl/Shift để vẽ hình tròn đều</span>
+        `;
+        return;
+      }
+
+      // Authentic Select Tool Controls Bar (matches image_e3ad42.png 1:1!)
+      const xVal = sel ? sel.xMm.toFixed(3) : "0.000";
+      const yVal = sel ? sel.yMm.toFixed(3) : "0.000";
+      const wVal = sel ? sel.wMm.toFixed(3) : "0.000";
+      const hVal = sel ? sel.hMm.toFixed(3) : "0.000";
+
+      controlsBar.innerHTML = `
+        <button id="ctl-rot-ccw" type="button" class="ink-ctl-btn" title="Rotate 90° counter-clockwise"><span class="material-symbols-outlined text-[16px]">rotate_left</span></button>
+        <button id="ctl-rot-cw" type="button" class="ink-ctl-btn" title="Rotate 90° clockwise"><span class="material-symbols-outlined text-[16px]">rotate_right</span></button>
+        <button id="ctl-flip-h" type="button" class="ink-ctl-btn" title="Flip selected objects horizontally (H)"><span class="material-symbols-outlined text-[16px]">flip</span></button>
+        <button id="ctl-flip-v" type="button" class="ink-ctl-btn" title="Flip selected objects vertically (V)"><span class="material-symbols-outlined text-[16px]" style="transform:rotate(90deg)">flip</span></button>
+        <span class="ink-ctl-sep"></span>
+        <button id="ctl-lower-bottom" type="button" class="ink-ctl-btn" title="Lower selection to bottom (End)"><span class="material-symbols-outlined text-[17px] text-[#4ade80]">vertical_align_bottom</span></button>
+        <button id="ctl-lower" type="button" class="ink-ctl-btn" title="Lower selection one step (PageDown)"><span class="material-symbols-outlined text-[17px] text-[#4ade80]">arrow_downward</span></button>
+        <button id="ctl-raise" type="button" class="ink-ctl-btn" title="Raise selection one step (PageUp)"><span class="material-symbols-outlined text-[17px] text-[#4ade80]">arrow_upward</span></button>
+        <button id="ctl-raise-top" type="button" class="ink-ctl-btn" title="Raise selection to top (Home)"><span class="material-symbols-outlined text-[17px] text-[#4ade80]">vertical_align_top</span></button>
+        <span class="ink-ctl-sep"></span>
+        <span class="text-[#bdbdbd]">X:</span>
+        <div class="ink-spinbox"><input id="ctl-x" type="number" step="1" value="${xVal}" /><span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span></div>
+        <span class="text-[#bdbdbd]">Y:</span>
+        <div class="ink-spinbox"><input id="ctl-y" type="number" step="1" value="${yVal}" /><span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span></div>
+        <span class="text-[#bdbdbd]">W:</span>
+        <div class="ink-spinbox"><input id="ctl-w" type="number" step="1" value="${wVal}" /><span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span></div>
+        <span class="material-symbols-outlined text-[14px] text-[#aaa] mx-0.5" title="Lock aspect ratio (Vỏ UI)">lock_open</span>
+        <span class="text-[#bdbdbd]">H:</span>
+        <div class="ink-spinbox"><input id="ctl-h" type="number" step="1" value="${hVal}" /><span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span></div>
+        <select class="ink-unit-select" aria-label="Unit"><option selected>mm</option></select>
+        <span class="ink-ctl-sep"></span>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Scale stroke width (Vỏ UI)"><span class="material-symbols-outlined text-[15px]">line_weight</span></button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Scale rounded corners (Vỏ UI)"><span class="material-symbols-outlined text-[15px]">rounded_corner</span></button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Move gradients (Vỏ UI)"><span class="material-symbols-outlined text-[15px]">gradient</span></button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Move patterns (Vỏ UI)"><span class="material-symbols-outlined text-[15px]">grid_on</span></button>
+      `;
+
+      document.getElementById("ctl-rot-ccw").onclick = () => engine.rotateSelectedBy(-90);
+      document.getElementById("ctl-rot-cw").onclick = () => engine.rotateSelectedBy(90);
+      document.getElementById("ctl-flip-h").onclick = () => engine.flipHorizontal();
+      document.getElementById("ctl-flip-v").onclick = () => engine.flipVertical();
+      document.getElementById("ctl-lower-bottom").onclick = () => engine.lowerToBottom();
+      document.getElementById("ctl-lower").onclick = () => engine.lower();
+      document.getElementById("ctl-raise").onclick = () => engine.raise();
+      document.getElementById("ctl-raise-top").onclick = () => engine.raiseToTop();
+
+      const applyBounds = () => {
+        if (!sel) return;
+        engine.setSelectedBoundsMm({
+          xMm: Number(document.getElementById("ctl-x").value),
+          yMm: Number(document.getElementById("ctl-y").value),
+          wMm: Number(document.getElementById("ctl-w").value),
+          hMm: Number(document.getElementById("ctl-h").value),
         });
-        return;
-      }
-
-      if (toolId === "ellipse") {
-        controlsSlot.innerHTML = `
-          <span class="font-headline text-on-surface-variant">Hình tròn / Elip:</span>
-          <span class="text-on-surface">Kéo chuột để vẽ elip • Giữ <b>Shift</b> để vẽ hình tròn đều</span>
-        `;
-        return;
-      }
-
-      // Select tool controls
-      if (sel) {
-        controlsSlot.innerHTML = `
-          <span class="font-code text-[12px] bg-surface-container-low px-2 py-0.5 rounded border border-outline-variant">W: ${sel.w} • H: ${sel.h} • Góc: ${sel.rot}°</span>
-          <button id="ctl-rot-left" type="button" class="px-2 py-0.5 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant font-headline" title="Xoay trái 15°">↺ -15°</button>
-          <button id="ctl-rot-right" type="button" class="px-2 py-0.5 rounded-sm bg-surface-container-low hover:bg-lilac-pastel border border-outline-variant font-headline" title="Xoay phải 15°">↻ +15°</button>
-          <span class="px-2 py-0.5 rounded-full font-headline text-[11.5px] ${sel.mode === "rotate" ? "bg-peach-pastel text-on-peach-pastel" : "bg-mint-pastel text-on-mint-pastel"}">
-            ${sel.mode === "rotate" ? "Chế độ: Quay (Rotate)" : "Chế độ: Phóng to / Thu nhỏ"}
-          </span>
-        `;
-        document.getElementById("ctl-rot-left").addEventListener("click", () => engine.rotateSelectedBy(-15));
-        document.getElementById("ctl-rot-right").addEventListener("click", () => engine.rotateSelectedBy(15));
-      } else {
-        controlsSlot.innerHTML = `
-          <span class="text-on-surface-variant font-body">Nháy vào hình để chọn • Nháy lần 2 để xoay • Chuột phải để Duplicate</span>
-        `;
-      }
-    }
-
-    // Build Inkscape Default Color Palette
-    const paletteEl = document.getElementById("inkscape-palette");
-    for (const item of INKSCAPE_PALETTE) {
-      const sw = document.createElement("button");
-      sw.type = "button";
-      sw.title = `${item.label} — Click: tô nền (Fill) | Shift+Click: tô viền (Stroke)`;
-      sw.className = item.color === "none" ? "hr-ink-swatch hr-ink-swatch--none" : "hr-ink-swatch";
-      if (item.color !== "none") sw.style.backgroundColor = item.color;
-      sw.addEventListener("click", (e) => {
-        if (e.shiftKey) {
-          engine.applyStroke(item.color);
-          showToast(`Đã đổi màu viền (Stroke): ${item.label}`);
-        } else {
-          engine.applyFill(item.color);
-        }
+      };
+      ["ctl-x", "ctl-y", "ctl-w", "ctl-h"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", applyBounds);
       });
-      paletteEl.appendChild(sw);
     }
 
-    // Wire toolbar quick buttons & context menu
-    document.getElementById("btn-undo").addEventListener("click", () => engine.undo());
-    document.getElementById("btn-redo").addEventListener("click", () => engine.redo());
-    document.getElementById("btn-duplicate").addEventListener("click", () => engine.duplicateSelected());
-    document.getElementById("btn-delete").addEventListener("click", () => engine.deleteSelected());
-    document.getElementById("btn-raise-top").addEventListener("click", () => engine.raiseToTop());
-    document.getElementById("btn-raise").addEventListener("click", () => engine.raise());
-    document.getElementById("btn-lower").addEventListener("click", () => engine.lower());
-    document.getElementById("btn-lower-bottom").addEventListener("click", () => engine.lowerToBottom());
-    document.getElementById("btn-save-svg").addEventListener("click", saveSvgFile);
+    // Build Authentic 2-Row Bottom Color Palette
+    function mountPaletteRow(el, list) {
+      for (const item of list) {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "ink-palette-cell";
+        sw.style.backgroundColor = item.color;
+        sw.title = `${item.label} — Click: Fill | Shift+Click: Stroke`;
+        sw.addEventListener("click", (e) => {
+          if (e.shiftKey) {
+            engine.applyStroke(item.color);
+            showStatusMsg(`Stroke: ${item.label}`);
+          } else {
+            engine.applyFill(item.color);
+            showStatusMsg(`Fill: ${item.label}`);
+          }
+        });
+        el.appendChild(sw);
+      }
+    }
+    mountPaletteRow(document.getElementById("palette-row-1"), INKSCAPE_PALETTE_ROW1);
+    mountPaletteRow(document.getElementById("palette-row-2"), INKSCAPE_PALETTE_ROW2);
 
-    document.getElementById("zoom-select").addEventListener("change", (e) => {
-      engine.setZoom(Number(e.target.value));
+    document.getElementById("swatch-none-btn").addEventListener("click", (e) => {
+      if (e.shiftKey) {
+        engine.applyStroke("none");
+        showStatusMsg("Stroke: None (Đã bỏ viền)");
+      } else {
+        engine.applyFill("none");
+        showStatusMsg("Fill: None (Đã bỏ màu nền)");
+      }
     });
 
-    document.getElementById("btn-toggle-sidebar").addEventListener("click", () => {
+    // Zoom & Rotation status controls
+    document.getElementById("zoom-minus").onclick = () => engine.setZoom(engine.zoom - 0.1);
+    document.getElementById("zoom-plus").onclick = () => engine.setZoom(engine.zoom + 0.1);
+    document.getElementById("rot-minus").onclick = () => engine.rotateSelectedBy(-15);
+    document.getElementById("rot-plus").onclick = () => engine.rotateSelectedBy(15);
+
+    // Sidebar toggle
+    document.getElementById("btn-toggle-sidebar").onclick = () => {
       lessonSidebar.hidden = !lessonSidebar.hidden;
-    });
-    document.getElementById("btn-close-sidebar").addEventListener("click", () => {
+      window.setTimeout(() => drawRulers(engine.getViewportMetrics()), 50);
+    };
+    document.getElementById("btn-close-sidebar").onclick = () => {
       lessonSidebar.hidden = true;
-    });
+      window.setTimeout(() => drawRulers(engine.getViewportMetrics()), 50);
+    };
 
+    // Context menu actions
     ctxMenu.querySelectorAll("button[data-ctx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const act = btn.dataset.ctx;
@@ -828,12 +868,20 @@
       });
     });
 
-    // Keyboard shortcuts matching Inkscape
+    // Global Keyboard Shortcuts (including Ctrl+K Pure Inkscape Fullscreen!)
     window.addEventListener("keydown", (e) => {
+      const key = (e.key || "").toLowerCase();
+
+      // Ctrl+K -> Toggle 100% Pure Desktop Inkscape Fullscreen
+      if ((e.ctrlKey || e.metaKey) && key === "k") {
+        e.preventDefault();
+        togglePureInkscapeFullscreen();
+        return;
+      }
+
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
-      const key = e.key.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && key === "z") {
         e.preventDefault();
         if (e.shiftKey) engine.redo();
@@ -866,31 +914,27 @@
         else if (key === "r") selectTool("rect");
         else if (key === "e") selectTool("ellipse");
         else if (e.key === "*") selectTool("star");
+        else if (key === "h") engine.flipHorizontal();
+        else if (key === "v") engine.flipVertical();
       }
     });
 
     // Raise Hand
     btnRaiseHand.addEventListener("click", () => {
       handRaised = !handRaised;
-      if (handRaised) {
-        btnRaiseHand.classList.remove("bg-surface-container-low", "text-on-surface");
-        btnRaiseHand.classList.add("bg-hint-cta", "text-on-hint-cta");
-        raiseHandLabel.textContent = "Đã giơ tay";
-      } else {
-        btnRaiseHand.classList.add("bg-surface-container-low", "text-on-surface");
-        btnRaiseHand.classList.remove("bg-hint-cta", "text-on-hint-cta");
-        raiseHandLabel.textContent = "Giơ tay";
-      }
+      btnRaiseHand.style.background = handRaised ? "#ff9f43" : "#333";
+      btnRaiseHand.style.color = handRaised ? "#1a140d" : "#eaeaea";
+      raiseHandLabel.textContent = handRaised ? "Đã giơ tay" : "Giơ tay";
       if (wsClient) wsClient.send({ type: "raise_hand", raised: handRaised });
     });
 
-    // Socratic AI Hint for Inkscape SVG
+    // AI Hint
     btnAiHint.addEventListener("click", async () => {
       if (!session) {
         aiHintBox.textContent = "Hãy vào phòng học HuyRoom để dùng Trợ lý AI Socratic kiểm tra bản vẽ nhé!";
         return;
       }
-      aiHintBox.textContent = "Trợ lý AI đang kiểm tra cấu trúc bản vẽ SVG của bạn...";
+      aiHintBox.textContent = "Trợ lý AI đang kiểm tra bản vẽ SVG của bạn...";
       try {
         const res = await fetch(`${APP_CONFIG.apiBase}/ai/hint`, {
           method: "POST",
@@ -911,8 +955,8 @@
       }
     });
 
-    // Default tool: Select
     selectTool("select");
+    window.setTimeout(() => drawRulers(engine.getViewportMetrics()), 100);
   </script>
 </body>
 </html>

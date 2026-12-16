@@ -1,18 +1,16 @@
 /**
  * HuyRoom Inkscape §4.12 SVG Vector Canvas Engine
- * Pure SVG engine outputting 100% standard Inkscape-compatible .svg files.
- * Implements:
- *  - Select (1st click: move/scale handles; 2nd click on selected: rotate handles)
- *  - Rectangle (with Shift/Ctrl square & rx rounded corners)
- *  - Ellipse / Circle (with Shift/Ctrl perfect circle)
- *  - Star / Polygon (mode: star|polygon, corners default 5, spokeRatio default 0.4)
- *  - Fill (Click) & Stroke (Shift+Click)
- *  - Duplicate (Ctrl+D), Delete, Undo/Redo, Z-Order (Raise/Lower)
+ * A4 Portrait Artboard (210mm × 297mm, internal 3px = 1mm -> 630 × 891)
+ * Authentic Inkscape Desk (#555555) with crisp white A4 page frame.
+ * Outputs 100% standard Inkscape-compatible .svg files.
  */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const PAGE_W = 800;
-const PAGE_H = 520;
+export const PX_PER_MM = 3;
+export const PAGE_W_MM = 210;
+export const PAGE_H_MM = 297;
+export const PAGE_W = PAGE_W_MM * PX_PER_MM; // 630
+export const PAGE_H = PAGE_H_MM * PX_PER_MM; // 891
 
 function createSvgEl(tag, attrs = {}) {
   const el = document.createElementNS(SVG_NS, tag);
@@ -27,56 +25,32 @@ function buildStarPolygonPoints(cx, cy, outerR, corners, spokeRatio, isStar) {
   const ratio = Math.max(0.05, Math.min(0.99, Number(spokeRatio) || 0.4));
   const innerR = outerR * ratio;
   const pts = [];
-  const startAngle = -Math.PI / 2; // Top point straight up (Vietnam flag star)
+  const startAngle = -Math.PI / 2;
 
   if (isStar) {
     const total = n * 2;
     for (let i = 0; i < total; i++) {
       const r = i % 2 === 0 ? outerR : innerR;
       const angle = startAngle + (i * Math.PI) / n;
-      const x = cx + r * Math.cos(angle);
-      const y = cy + r * Math.sin(angle);
-      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
     }
   } else {
     for (let i = 0; i < n; i++) {
       const angle = startAngle + (i * 2 * Math.PI) / n;
-      const x = cx + outerR * Math.cos(angle);
-      const y = cy + outerR * Math.sin(angle);
-      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      pts.push(`${(cx + outerR * Math.cos(angle)).toFixed(1)},${(cy + outerR * Math.sin(angle)).toFixed(1)}`);
     }
   }
   return pts.join(" ");
 }
 
 function getTransformData(el) {
-  const tx = parseFloat(el.dataset.tx || "0") || 0;
-  const ty = parseFloat(el.dataset.ty || "0") || 0;
-  const rot = parseFloat(el.dataset.rot || "0") || 0;
-  return { tx, ty, rot };
-}
-
-function applyTransformData(el, { tx = 0, ty = 0, rot = 0 }) {
-  el.dataset.tx = String(Number(tx.toFixed(2)));
-  el.dataset.ty = String(Number(ty.toFixed(2)));
-  el.dataset.rot = String(Number(rot.toFixed(1)));
-
-  const baseBox = getBaseShapeBounds(el);
-  const cx = baseBox.x + baseBox.w / 2;
-  const cy = baseBox.y + baseBox.h / 2;
-
-  const parts = [];
-  if (Math.abs(tx) > 0.01 || Math.abs(ty) > 0.01) {
-    parts.push(`translate(${tx.toFixed(2)}, ${ty.toFixed(2)})`);
-  }
-  if (Math.abs(rot) > 0.05) {
-    parts.push(`rotate(${rot.toFixed(1)}, ${cx.toFixed(2)}, ${cy.toFixed(2)})`);
-  }
-  if (parts.length > 0) {
-    el.setAttribute("transform", parts.join(" "));
-  } else {
-    el.removeAttribute("transform");
-  }
+  return {
+    tx: parseFloat(el.dataset.tx || "0") || 0,
+    ty: parseFloat(el.dataset.ty || "0") || 0,
+    rot: parseFloat(el.dataset.rot || "0") || 0,
+    sx: parseFloat(el.dataset.sx || "1") || 1,
+    sy: parseFloat(el.dataset.sy || "1") || 1,
+  };
 }
 
 function getBaseShapeBounds(el) {
@@ -105,10 +79,7 @@ function getBaseShapeBounds(el) {
   if (tag === "polygon") {
     const raw = (el.getAttribute("points") || "").trim();
     if (!raw) return { x: 0, y: 0, w: 0, h: 0 };
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const pair of raw.split(/\s+/)) {
       const [px, py] = pair.split(",").map(Number);
       if (Number.isFinite(px) && Number.isFinite(py)) {
@@ -129,6 +100,31 @@ function getBaseShapeBounds(el) {
   }
 }
 
+function applyTransformData(el, { tx = 0, ty = 0, rot = 0, sx = 1, sy = 1 }) {
+  el.dataset.tx = String(Number(tx.toFixed(2)));
+  el.dataset.ty = String(Number(ty.toFixed(2)));
+  el.dataset.rot = String(Number(rot.toFixed(1)));
+  el.dataset.sx = String(sx);
+  el.dataset.sy = String(sy);
+
+  const baseBox = getBaseShapeBounds(el);
+  const cx = baseBox.x + baseBox.w / 2;
+  const cy = baseBox.y + baseBox.h / 2;
+
+  const parts = [];
+  if (Math.abs(tx) > 0.01 || Math.abs(ty) > 0.01) {
+    parts.push(`translate(${tx.toFixed(2)}, ${ty.toFixed(2)})`);
+  }
+  if (Math.abs(rot) > 0.05) {
+    parts.push(`rotate(${rot.toFixed(1)}, ${cx.toFixed(2)}, ${cy.toFixed(2)})`);
+  }
+  if (sx !== 1 || sy !== 1) {
+    parts.push(`translate(${cx.toFixed(2)}, ${cy.toFixed(2)}) scale(${sx}, ${sy}) translate(${(-cx).toFixed(2)}, ${(-cy).toFixed(2)})`);
+  }
+  if (parts.length > 0) el.setAttribute("transform", parts.join(" "));
+  else el.removeAttribute("transform");
+}
+
 export class InkscapeCanvasEngine {
   constructor({
     container,
@@ -136,21 +132,24 @@ export class InkscapeCanvasEngine {
     onSelectionChange,
     onCursorMove,
     onContextMenu,
+    onViewportChange,
     readOnly = false,
+    initialZoom = 0.66,
   }) {
     this.container = container;
     this.onChange = onChange || (() => {});
     this.onSelectionChange = onSelectionChange || (() => {});
     this.onCursorMove = onCursorMove || (() => {});
     this.onContextMenu = onContextMenu || (() => {});
+    this.onViewportChange = onViewportChange || (() => {});
     this.readOnly = readOnly;
 
     this.activeTool = "select";
-    this.selectMode = "scale"; // "scale" (1st click) | "rotate" (2nd click)
+    this.selectMode = "scale";
     this.selectedEl = null;
 
-    this.defaultFill = "#5B6CFF";
-    this.defaultStroke = "#232946";
+    this.defaultFill = "#DA251D";
+    this.defaultStroke = "#000000";
     this.defaultStrokeWidth = 2;
 
     this.starSettings = {
@@ -160,13 +159,12 @@ export class InkscapeCanvasEngine {
     };
     this.rectRx = 0;
 
-    this.zoom = 1;
+    this.zoom = initialZoom;
     this.history = [];
     this.historyIndex = -1;
     this.maxHistory = 60;
     this.isApplyingRemote = false;
     this.changeDebounceTimer = null;
-
     this.dragState = null;
 
     this._buildDOM();
@@ -177,22 +175,24 @@ export class InkscapeCanvasEngine {
   _buildDOM() {
     this.container.innerHTML = "";
     this.wrapper = document.createElement("div");
-    this.wrapper.className = "hr-ink-viewport";
+    this.wrapper.className = "ink-desk-viewport";
 
     this.svg = createSvgEl("svg", {
       viewBox: `0 0 ${PAGE_W} ${PAGE_H}`,
       width: PAGE_W,
       height: PAGE_H,
-      class: "hr-ink-svg",
+      class: "ink-a4-svg",
     });
 
-    // White Inkscape Artboard Page with subtle border
+    // Authentic Inkscape Dark Page (matching desktop screenshot #555555 with crisp #D8D8D8 page border)
     this.pageBg = createSvgEl("rect", {
       x: 0,
       y: 0,
       width: PAGE_W,
       height: PAGE_H,
-      fill: "#FFFFFF",
+      fill: "#555555",
+      stroke: "#D8D8D8",
+      "stroke-width": 1.2,
       "data-role": "page-bg",
     });
 
@@ -202,13 +202,27 @@ export class InkscapeCanvasEngine {
     this.svg.append(this.pageBg, this.artLayer, this.overlayLayer);
     this.wrapper.appendChild(this.svg);
     this.container.appendChild(this.wrapper);
-    this.setZoom(1);
+    this.setZoom(this.zoom);
   }
 
   setZoom(scale) {
-    this.zoom = Math.max(0.5, Math.min(2.0, Number(scale) || 1));
+    this.zoom = Math.max(0.35, Math.min(2.5, Number(scale) || 0.66));
     this.svg.style.width = `${Math.round(PAGE_W * this.zoom)}px`;
     this.svg.style.height = `${Math.round(PAGE_H * this.zoom)}px`;
+    this.onViewportChange(this.getViewportMetrics());
+  }
+
+  getViewportMetrics() {
+    const wrapRect = this.wrapper.getBoundingClientRect();
+    const svgRect = this.svg.getBoundingClientRect();
+    return {
+      zoom: this.zoom,
+      pxPerMmOnScreen: (svgRect.width || PAGE_W * this.zoom) / PAGE_W_MM,
+      originX: svgRect.left - wrapRect.left,
+      originY: svgRect.top - wrapRect.top,
+      width: wrapRect.width,
+      height: wrapRect.height,
+    };
   }
 
   setTool(toolId) {
@@ -229,13 +243,17 @@ export class InkscapeCanvasEngine {
     this.svg.addEventListener("pointerdown", (e) => this._onPointerDown(e));
     window.addEventListener("pointermove", (e) => this._onPointerMove(e));
     window.addEventListener("pointerup", (e) => this._onPointerUp(e));
+    this.wrapper.addEventListener("scroll", () => {
+      this.onViewportChange(this.getViewportMetrics());
+    });
+    window.addEventListener("resize", () => {
+      this.onViewportChange(this.getViewportMetrics());
+    });
     this.svg.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       if (this.readOnly) return;
       const targetShape = this._findShapeFromTarget(e.target);
-      if (targetShape) {
-        this.selectElement(targetShape, "scale");
-      }
+      if (targetShape) this.selectElement(targetShape, "scale");
       this.onContextMenu({
         clientX: e.clientX,
         clientY: e.clientY,
@@ -257,7 +275,6 @@ export class InkscapeCanvasEngine {
     if (this.readOnly || e.button !== 0) return;
     const pt = this._getSvgPoint(e);
 
-    // Check if user clicked a resize/rotate handle on overlay
     const handleType = e.target?.dataset?.handle;
     if (handleType && this.selectedEl) {
       e.stopPropagation();
@@ -274,9 +291,7 @@ export class InkscapeCanvasEngine {
           cx,
           cy,
           startAngle,
-          origRot: t.rot,
-          origTx: t.tx,
-          origTy: t.ty,
+          origT: { ...t },
           moved: false,
         };
       } else {
@@ -288,7 +303,6 @@ export class InkscapeCanvasEngine {
           origBase: { ...base },
           origT: { ...t },
           origTag: this.selectedEl.tagName.toLowerCase(),
-          origStarR: parseFloat(this.selectedEl.dataset.r || String(Math.max(base.w, base.h) / 2)),
           moved: false,
         };
       }
@@ -301,27 +315,21 @@ export class InkscapeCanvasEngine {
         this.selectElement(null);
         return;
       }
-
       const wasSelected = this.selectedEl === shape;
-      if (!wasSelected) {
-        this.selectElement(shape, "scale");
-      }
-
+      if (!wasSelected) this.selectElement(shape, "scale");
       const t = getTransformData(shape);
       this.dragState = {
         kind: "move",
         el: shape,
         startPt: pt,
-        origTx: t.tx,
-        origTy: t.ty,
-        origRot: t.rot,
+        origT: { ...t },
         wasSelected,
         moved: false,
       };
       return;
     }
 
-    // Drawing new shape (rect, ellipse, star)
+    // Draw new shape
     this.selectElement(null);
     let el = null;
     if (this.activeTool === "rect") {
@@ -370,21 +378,18 @@ export class InkscapeCanvasEngine {
 
     if (el) {
       this.artLayer.appendChild(el);
-      this.dragState = {
-        kind: "draw",
-        tool: this.activeTool,
-        el,
-        startPt: pt,
-        moved: false,
-      };
+      this.dragState = { kind: "draw", tool: this.activeTool, el, startPt: pt, moved: false };
     }
   }
 
   _onPointerMove(e) {
     const pt = this._getSvgPoint(e);
-    if (pt.x >= 0 && pt.x <= PAGE_W && pt.y >= 0 && pt.y <= PAGE_H) {
-      this.onCursorMove({ x: Math.round(pt.x), y: Math.round(pt.y) });
-    }
+    this.onCursorMove({
+      xMm: pt.x / PX_PER_MM,
+      yMm: pt.y / PX_PER_MM,
+      clientX: e.clientX,
+      clientY: e.clientY,
+    });
 
     if (!this.dragState) return;
     const d = this.dragState;
@@ -395,9 +400,9 @@ export class InkscapeCanvasEngine {
       if (Math.abs(dx) > 2 || Math.abs(dy) > 2) d.moved = true;
       if (d.moved) {
         applyTransformData(d.el, {
-          tx: d.origTx + dx,
-          ty: d.origTy + dy,
-          rot: d.origRot,
+          ...d.origT,
+          tx: d.origT.tx + dx,
+          ty: d.origT.ty + dy,
         });
         this._renderOverlay();
         this._emitSelectionState();
@@ -407,12 +412,10 @@ export class InkscapeCanvasEngine {
 
     if (d.kind === "rotate") {
       const curAngle = Math.atan2(pt.y - d.cy, pt.x - d.cx) * (180 / Math.PI);
-      let nextRot = d.origRot + (curAngle - d.startAngle);
-      if (e.ctrlKey || e.shiftKey) {
-        nextRot = Math.round(nextRot / 15) * 15;
-      }
+      let nextRot = d.origT.rot + (curAngle - d.startAngle);
+      if (e.ctrlKey || e.shiftKey) nextRot = Math.round(nextRot / 15) * 15;
       d.moved = true;
-      applyTransformData(d.el, { tx: d.origTx, ty: d.origTy, rot: nextRot });
+      applyTransformData(d.el, { ...d.origT, rot: nextRot });
       this._renderOverlay();
       this._emitSelectionState();
       return;
@@ -423,27 +426,23 @@ export class InkscapeCanvasEngine {
       const dy = pt.y - d.startPt.y;
       d.moved = true;
       const b = d.origBase;
-      let newX = b.x;
-      let newY = b.y;
-      let newW = b.w;
-      let newH = b.h;
+      let newX = b.x, newY = b.y, newW = b.w, newH = b.h;
 
-      if (d.handle.includes("e")) newW = Math.max(10, b.w + dx);
-      if (d.handle.includes("s")) newH = Math.max(10, b.h + dy);
+      if (d.handle.includes("e")) newW = Math.max(9, b.w + dx);
+      if (d.handle.includes("s")) newH = Math.max(9, b.h + dy);
       if (d.handle.includes("w")) {
-        const clamped = Math.min(dx, b.w - 10);
+        const clamped = Math.min(dx, b.w - 9);
         newX = b.x + clamped;
         newW = b.w - clamped;
       }
       if (d.handle.includes("n")) {
-        const clamped = Math.min(dy, b.h - 10);
+        const clamped = Math.min(dy, b.h - 9);
         newY = b.y + clamped;
         newH = b.h - clamped;
       }
-
       if (e.ctrlKey || e.shiftKey) {
         const ratio = b.h > 0 ? b.w / b.h : 1;
-        newH = Math.max(10, newW / ratio);
+        newH = Math.max(9, newW / ratio);
       }
 
       if (d.origTag === "rect") {
@@ -459,7 +458,7 @@ export class InkscapeCanvasEngine {
       } else if (d.origTag === "polygon") {
         const cx = newX + newW / 2;
         const cy = newY + newH / 2;
-        const r = Math.max(8, Math.max(newW, newH) / 2);
+        const r = Math.max(6, Math.max(newW, newH) / 2);
         const corners = parseInt(d.el.dataset.corners || "5", 10);
         const spokeRatio = parseFloat(d.el.dataset.spokeRatio || "0.4");
         const isStar = (d.el.dataset.shape || "star") === "star";
@@ -498,23 +497,23 @@ export class InkscapeCanvasEngine {
           dx = Math.sign(dx || 1) * s;
           dy = Math.sign(dy || 1) * s;
         }
-        const cx = d.startPt.x + dx / 2;
-        const cy = d.startPt.y + dy / 2;
-        d.el.setAttribute("cx", cx.toFixed(1));
-        d.el.setAttribute("cy", cy.toFixed(1));
+        d.el.setAttribute("cx", (d.startPt.x + dx / 2).toFixed(1));
+        d.el.setAttribute("cy", (d.startPt.y + dy / 2).toFixed(1));
         d.el.setAttribute("rx", Math.max(2, Math.abs(dx) / 2).toFixed(1));
         d.el.setAttribute("ry", Math.max(2, Math.abs(dy) / 2).toFixed(1));
       } else if (d.tool === "star") {
         const r = Math.max(4, Math.hypot(dx, dy));
-        const pts = buildStarPolygonPoints(
-          d.startPt.x,
-          d.startPt.y,
-          r,
-          this.starSettings.corners,
-          this.starSettings.spokeRatio,
-          this.starSettings.isStar
+        d.el.setAttribute(
+          "points",
+          buildStarPolygonPoints(
+            d.startPt.x,
+            d.startPt.y,
+            r,
+            this.starSettings.corners,
+            this.starSettings.spokeRatio,
+            this.starSettings.isStar
+          )
         );
-        d.el.setAttribute("points", pts);
         d.el.dataset.r = r.toFixed(1);
       }
     }
@@ -527,7 +526,6 @@ export class InkscapeCanvasEngine {
 
     if (d.kind === "move") {
       if (!d.moved && d.wasSelected) {
-        // Inkscape signature behavior: 2nd click on selected object toggles Scale <-> Rotate!
         this.selectMode = this.selectMode === "scale" ? "rotate" : "scale";
         this._renderOverlay();
         this._emitSelectionState();
@@ -570,18 +568,57 @@ export class InkscapeCanvasEngine {
       tag: this.selectedEl.tagName.toLowerCase(),
       shape: this.selectedEl.dataset.shape || this.selectedEl.tagName.toLowerCase(),
       mode: this.selectMode,
-      x: Math.round(base.x + t.tx),
-      y: Math.round(base.y + t.ty),
-      w: Math.round(base.w),
-      h: Math.round(base.h),
-      rot: Math.round(t.rot),
-      rx: Math.round(parseFloat(this.selectedEl.getAttribute("rx") || "0")),
+      xMm: Number(((base.x + t.tx) / PX_PER_MM).toFixed(3)),
+      yMm: Number(((base.y + t.ty) / PX_PER_MM).toFixed(3)),
+      wMm: Number((base.w / PX_PER_MM).toFixed(3)),
+      hMm: Number((base.h / PX_PER_MM).toFixed(3)),
+      rot: Number(t.rot.toFixed(1)),
+      rxMm: Number((parseFloat(this.selectedEl.getAttribute("rx") || "0") / PX_PER_MM).toFixed(1)),
       fill: this.selectedEl.getAttribute("fill") || "none",
       stroke: this.selectedEl.getAttribute("stroke") || "none",
       strokeWidth: parseFloat(this.selectedEl.getAttribute("stroke-width") || "0"),
       corners: parseInt(this.selectedEl.dataset.corners || String(this.starSettings.corners), 10),
       spokeRatio: parseFloat(this.selectedEl.dataset.spokeRatio || String(this.starSettings.spokeRatio)),
     });
+  }
+
+  setSelectedBoundsMm({ xMm, yMm, wMm, hMm }) {
+    if (!this.selectedEl) return;
+    const base = getBaseShapeBounds(this.selectedEl);
+    const t = getTransformData(this.selectedEl);
+
+    let nextTx = t.tx;
+    let nextTy = t.ty;
+    if (Number.isFinite(xMm)) nextTx = xMm * PX_PER_MM - base.x;
+    if (Number.isFinite(yMm)) nextTy = yMm * PX_PER_MM - base.y;
+
+    const tag = this.selectedEl.tagName.toLowerCase();
+    const newW = Number.isFinite(wMm) ? Math.max(3, wMm * PX_PER_MM) : base.w;
+    const newH = Number.isFinite(hMm) ? Math.max(3, hMm * PX_PER_MM) : base.h;
+
+    if (tag === "rect") {
+      this.selectedEl.setAttribute("width", newW.toFixed(1));
+      this.selectedEl.setAttribute("height", newH.toFixed(1));
+    } else if (tag === "ellipse") {
+      this.selectedEl.setAttribute("rx", (newW / 2).toFixed(1));
+      this.selectedEl.setAttribute("ry", (newH / 2).toFixed(1));
+    } else if (tag === "polygon") {
+      const cx = base.x + newW / 2;
+      const cy = base.y + newH / 2;
+      const r = Math.max(6, Math.max(newW, newH) / 2);
+      const corners = parseInt(this.selectedEl.dataset.corners || "5", 10);
+      const spokeRatio = parseFloat(this.selectedEl.dataset.spokeRatio || "0.4");
+      const isStar = (this.selectedEl.dataset.shape || "star") === "star";
+      this.selectedEl.dataset.cx = cx.toFixed(1);
+      this.selectedEl.dataset.cy = cy.toFixed(1);
+      this.selectedEl.dataset.r = r.toFixed(1);
+      this.selectedEl.setAttribute("points", buildStarPolygonPoints(cx, cy, r, corners, spokeRatio, isStar));
+    }
+
+    applyTransformData(this.selectedEl, { ...t, tx: nextTx, ty: nextTy });
+    this._renderOverlay();
+    this._emitSelectionState();
+    this._commitChange();
   }
 
   _renderOverlay() {
@@ -605,18 +642,19 @@ export class InkscapeCanvasEngine {
     const bw = base.w + pad * 2;
     const bh = base.h + pad * 2;
 
-    const box = createSvgEl("rect", {
-      x: bx,
-      y: by,
-      width: bw,
-      height: bh,
-      fill: "none",
-      stroke: this.selectMode === "rotate" ? "#FF9F43" : "#5B6CFF",
-      "stroke-width": 1.4,
-      "stroke-dasharray": "5 3",
-      "pointer-events": "none",
-    });
-    g.appendChild(box);
+    g.appendChild(
+      createSvgEl("rect", {
+        x: bx,
+        y: by,
+        width: bw,
+        height: bh,
+        fill: "none",
+        stroke: "#EAEAEA",
+        "stroke-width": 1.2,
+        "stroke-dasharray": "4 3",
+        "pointer-events": "none",
+      })
+    );
 
     if (this.selectMode === "scale") {
       const handles = [
@@ -630,48 +668,48 @@ export class InkscapeCanvasEngine {
         { id: "w", x: bx, y: by + bh / 2, cursor: "ew-resize" },
       ];
       for (const h of handles) {
-        const r = createSvgEl("rect", {
-          x: h.x - 4.5,
-          y: h.y - 4.5,
-          width: 9,
-          height: 9,
-          rx: 1.5,
-          fill: "#FFFFFF",
-          stroke: "#5B6CFF",
-          "stroke-width": 1.8,
-          "data-handle": h.id,
-          style: `cursor:${h.cursor}`,
-        });
-        g.appendChild(r);
+        g.appendChild(
+          createSvgEl("rect", {
+            x: h.x - 4.5,
+            y: h.y - 4.5,
+            width: 9,
+            height: 9,
+            fill: "#2A6EC4",
+            stroke: "#FFFFFF",
+            "stroke-width": 1.4,
+            "data-handle": h.id,
+            style: `cursor:${h.cursor}`,
+          })
+        );
       }
     } else {
-      // Rotate Mode: Center crosshair + 4 curved rotation handles (Inkscape Hình 12.5d)
-      const cross = createSvgEl("path", {
-        d: `M${cx - 6},${cy} L${cx + 6},${cy} M${cx},${cy - 6} L${cx},${cy + 6}`,
-        stroke: "#FF9F43",
-        "stroke-width": 1.6,
-        "pointer-events": "none",
-      });
-      g.appendChild(cross);
-
+      g.appendChild(
+        createSvgEl("path", {
+          d: `M${cx - 6},${cy} L${cx + 6},${cy} M${cx},${cy - 6} L${cx},${cy + 6}`,
+          stroke: "#FACC15",
+          "stroke-width": 1.6,
+          "pointer-events": "none",
+        })
+      );
       const corners = [
-        { id: "rot-nw", x: bx - 4, y: by - 4 },
-        { id: "rot-ne", x: bx + bw + 4, y: by - 4 },
-        { id: "rot-se", x: bx + bw + 4, y: by + bh + 4 },
-        { id: "rot-sw", x: bx - 4, y: by + bh + 4 },
+        { id: "rot-nw", x: bx - 5, y: by - 5 },
+        { id: "rot-ne", x: bx + bw + 5, y: by - 5 },
+        { id: "rot-se", x: bx + bw + 5, y: by + bh + 5 },
+        { id: "rot-sw", x: bx - 5, y: by + bh + 5 },
       ];
       for (const c of corners) {
-        const dot = createSvgEl("circle", {
-          cx: c.x,
-          cy: c.y,
-          r: 6.5,
-          fill: "#FFF1E6",
-          stroke: "#FF9F43",
-          "stroke-width": 2,
-          "data-handle": c.id,
-          style: "cursor:grab",
-        });
-        g.appendChild(dot);
+        g.appendChild(
+          createSvgEl("circle", {
+            cx: c.x,
+            cy: c.y,
+            r: 6,
+            fill: "#FACC15",
+            stroke: "#1E1E1E",
+            "stroke-width": 1.6,
+            "data-handle": c.id,
+            style: "cursor:grab",
+          })
+        );
       }
     }
 
@@ -710,7 +748,6 @@ export class InkscapeCanvasEngine {
     if (Number.isFinite(Number(spokeRatio))) {
       this.starSettings.spokeRatio = Math.max(0.05, Math.min(0.95, Number(spokeRatio)));
     }
-
     if (this.selectedEl && this.selectedEl.tagName.toLowerCase() === "polygon") {
       const base = getBaseShapeBounds(this.selectedEl);
       const cx = parseFloat(this.selectedEl.dataset.cx || String(base.x + base.w / 2));
@@ -729,11 +766,11 @@ export class InkscapeCanvasEngine {
     }
   }
 
-  setRectRx(rx) {
-    const val = Math.max(0, Math.min(100, Number(rx) || 0));
+  setRectRxMm(rxMm) {
+    const val = Math.max(0, Math.min(100, Number(rxMm) || 0)) * PX_PER_MM;
     this.rectRx = val;
     if (this.selectedEl && this.selectedEl.tagName.toLowerCase() === "rect") {
-      this.selectedEl.setAttribute("rx", String(val));
+      this.selectedEl.setAttribute("rx", val.toFixed(1));
       this._emitSelectionState();
       this._commitChange();
     }
@@ -742,9 +779,25 @@ export class InkscapeCanvasEngine {
   rotateSelectedBy(deltaDeg) {
     if (!this.selectedEl) return;
     const t = getTransformData(this.selectedEl);
-    applyTransformData(this.selectedEl, { tx: t.tx, ty: t.ty, rot: t.rot + deltaDeg });
+    applyTransformData(this.selectedEl, { ...t, rot: t.rot + deltaDeg });
     this._renderOverlay();
     this._emitSelectionState();
+    this._commitChange();
+  }
+
+  flipHorizontal() {
+    if (!this.selectedEl) return;
+    const t = getTransformData(this.selectedEl);
+    applyTransformData(this.selectedEl, { ...t, sx: t.sx * -1 });
+    this._renderOverlay();
+    this._commitChange();
+  }
+
+  flipVertical() {
+    if (!this.selectedEl) return;
+    const t = getTransformData(this.selectedEl);
+    applyTransformData(this.selectedEl, { ...t, sy: t.sy * -1 });
+    this._renderOverlay();
     this._commitChange();
   }
 
@@ -752,7 +805,7 @@ export class InkscapeCanvasEngine {
     if (!this.selectedEl) return;
     const clone = this.selectedEl.cloneNode(true);
     const t = getTransformData(clone);
-    applyTransformData(clone, { tx: t.tx + 18, ty: t.ty + 18, rot: t.rot });
+    applyTransformData(clone, { ...t, tx: t.tx + 18, ty: t.ty + 18 });
     this.artLayer.appendChild(clone);
     this.selectElement(clone, "scale");
     this._commitChange();
@@ -800,9 +853,7 @@ export class InkscapeCanvasEngine {
     if (this.history[this.historyIndex] === snap) return;
     this.history = this.history.slice(0, this.historyIndex + 1);
     this.history.push(snap);
-    if (this.history.length > this.maxHistory) {
-      this.history.shift();
-    }
+    if (this.history.length > this.maxHistory) this.history.shift();
     this.historyIndex = this.history.length - 1;
   }
 
@@ -841,7 +892,7 @@ export class InkscapeCanvasEngine {
     const inner = this.artLayer.innerHTML.trim();
     return [
       `<?xml version="1.0" encoding="UTF-8"?>`,
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGE_W}" height="${PAGE_H}" viewBox="0 0 ${PAGE_W} ${PAGE_H}">`,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGE_W_MM}mm" height="${PAGE_H_MM}mm" viewBox="0 0 ${PAGE_W} ${PAGE_H}">`,
       `  <g id="layer1">${inner}</g>`,
       `</svg>`,
     ].join("\n");
@@ -864,14 +915,12 @@ export class InkscapeCanvasEngine {
         const tag = child.tagName.toLowerCase();
         if (!allowedTags.has(tag)) continue;
         if (child.getAttribute("data-role") === "page-bg") continue;
-        const imported = document.importNode(child, true);
-        this.artLayer.appendChild(imported);
+        this.artLayer.appendChild(document.importNode(child, true));
       }
 
       this.selectElement(null);
-      if (recordHistory) {
-        this._pushHistory();
-      } else {
+      if (recordHistory) this._pushHistory();
+      else {
         this.history = [this.artLayer.innerHTML];
         this.historyIndex = 0;
       }
@@ -882,10 +931,7 @@ export class InkscapeCanvasEngine {
 
   getSummary() {
     const children = Array.from(this.artLayer.children);
-    let rects = 0;
-    let ellipses = 0;
-    let stars = 0;
-    let polygons = 0;
+    let rects = 0, ellipses = 0, stars = 0, polygons = 0;
     for (const el of children) {
       const tag = el.tagName.toLowerCase();
       if (tag === "rect") rects += 1;
