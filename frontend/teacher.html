@@ -136,6 +136,7 @@
           <option value="cpp">C++ (Piston)</option>
           <option value="javascript">JavaScript (Piston)</option>
           <option value="java">Java (Piston)</option>
+          <option value="inkscape">Inkscape — §4.12 Đồ họa Vector (Tin 10)</option>
         </select>
 
         <!-- + Giao đề bài mới -->
@@ -217,6 +218,19 @@
 
           <!-- Real Monaco Editor Mount Point -->
           <div id="teacher-editor" class="hr-editor-mount"></div>
+
+          <!-- Live Inkscape SVG Inspector Mount Point (shown when language === 'inkscape') -->
+          <div id="teacher-inkscape-wrap" hidden class="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div class="px-fib-13 py-1 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-2 text-[12px] shrink-0">
+              <span class="font-headline text-on-surface-variant">Chế độ xem &amp; sửa trực tiếp bản vẽ SVG (Kéo/xoay/đổi lớp sẽ đồng bộ ngay về học sinh)</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-t-ink-raise" type="button" class="px-2 py-0.5 rounded bg-surface-container hover:bg-lilac-pastel border border-outline-variant font-headline">Lên lớp</button>
+                <button id="btn-t-ink-lower" type="button" class="px-2 py-0.5 rounded bg-surface-container hover:bg-lilac-pastel border border-outline-variant font-headline">Xuống lớp</button>
+                <button id="btn-t-ink-download" type="button" class="px-2 py-0.5 rounded bg-run-cta text-on-run-cta font-headline">Tải .svg</button>
+              </div>
+            </div>
+            <div id="teacher-inkscape-host" class="flex-1 min-h-0 overflow-hidden"></div>
+          </div>
         </section>
 
         <!-- Bottom Area (38.2%): Synced Student Output (61.8%) & AI Hint Log (38.2%) -->
@@ -308,6 +322,7 @@
     import { HybridCodeRunner } from "/js/compiler/runner.js";
     import { initFullscreenShortcut } from "/js/fullscreen.js";
     import { initThemeSwitcher } from "/js/theme.js";
+    import { InkscapeCanvasEngine } from "/js/inkscape/canvas-engine.js";
 
     initThemeSwitcher(document.getElementById("theme-switcher-mount"));
 
@@ -577,9 +592,82 @@
       localStorage.getItem(TEACHER_DRAFT_KEY) ||
       "# Nhập code để chạy thử hoặc bấm vào tên học sinh ở cột bên trái để xem & sửa trực tiếp...\n";
 
+    const teacherEditorEl = document.getElementById("teacher-editor");
+    const teacherInkscapeWrap = document.getElementById("teacher-inkscape-wrap");
+    const teacherInkscapeHost = document.getElementById("teacher-inkscape-host");
+    let teacherInkscapeEngine = null;
+
+    function isInkscapeMode() {
+      return classLangSelect.value === "inkscape";
+    }
+
+    function ensureTeacherInkscape() {
+      if (teacherInkscapeEngine) return teacherInkscapeEngine;
+      teacherInkscapeEngine = new InkscapeCanvasEngine({
+        container: teacherInkscapeHost,
+        onChange: (svgText) => {
+          if (!selectedStudentId) return;
+          currentRevision += 1;
+          wsClient.send({
+            type: "teacher_edit",
+            participant_id: selectedStudentId,
+            content: svgText,
+            revision: currentRevision,
+            language: "inkscape",
+          });
+          renderInkscapeStats();
+        },
+      });
+      teacherInkscapeEngine.setZoom(0.75);
+      return teacherInkscapeEngine;
+    }
+
+    function renderInkscapeStats() {
+      if (!teacherInkscapeEngine) return;
+      const s = teacherInkscapeEngine.getSummary();
+      const info = [
+        `Bản vẽ SVG chuẩn Inkscape (§4.12):`,
+        `• Tổng số đối tượng: ${s.total}`,
+        `• Hình chữ nhật: ${s.rects} | Hình tròn/Elip: ${s.ellipses} | Ngôi sao: ${s.stars} | Đa giác: ${s.polygons}`,
+      ].join("\n");
+      renderOutputBox(s.total > 0 ? "success" : "idle", info, "", 0);
+      studentRunBadge.textContent = `SVG • ${s.total} hình`;
+    }
+
+    function syncInspectorMode() {
+      const ink = isInkscapeMode();
+      teacherEditorEl.hidden = ink;
+      teacherInkscapeWrap.hidden = !ink;
+      btnTeacherRun.hidden = ink;
+      document.getElementById("btn-highlight-line").hidden = ink;
+      teacherStdin.hidden = ink;
+      if (ink) {
+        ensureTeacherInkscape();
+        renderInkscapeStats();
+      }
+    }
+
+    document.getElementById("btn-t-ink-raise").addEventListener("click", () => {
+      if (teacherInkscapeEngine) teacherInkscapeEngine.raise();
+    });
+    document.getElementById("btn-t-ink-lower").addEventListener("click", () => {
+      if (teacherInkscapeEngine) teacherInkscapeEngine.lower();
+    });
+    document.getElementById("btn-t-ink-download").addEventListener("click", () => {
+      if (!teacherInkscapeEngine) return;
+      const blob = new Blob([teacherInkscapeEngine.exportSVG()], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const st = studentsMap.get(selectedStudentId);
+      a.download = `huyroom-${(st?.display_name || "hocsinh").replace(/\s+/g, "_")}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
     const editor = new SyncedMonacoEditor({
-      container: document.getElementById("teacher-editor"),
-      language: teacherData.default_language || "python",
+      container: teacherEditorEl,
+      language: teacherData.default_language === "inkscape" ? "xml" : (teacherData.default_language || "python"),
       initialValue: initialTeacherCode,
       onLocalChange: ({ content, cursor }) => {
         if (!selectedStudentId) {
@@ -598,6 +686,7 @@
       },
     });
     await editor.init();
+    syncInspectorMode();
 
     // Restore saved teacher scratchpad output if no student selected yet
     try {
@@ -627,14 +716,24 @@
       if (res.ok) {
         const snap = await res.json();
         currentRevision = snap.revision || 0;
-        if (snap.language) editor.setLanguage(snap.language);
-        editor.applyRemoteValue(snap.content || "");
-        const lastRun = snap.recent_executions?.[0];
-        if (lastRun) {
-          const stCode = lastRun.exit_code === 0 ? "success" : "error";
-          renderOutputBox(stCode, lastRun.stdout, lastRun.stderr, lastRun.runtime_ms);
+        if (isInkscapeMode() || snap.language === "inkscape") {
+          const eng = ensureTeacherInkscape();
+          if (snap.content && snap.content.includes("<svg")) {
+            eng.importSVG(snap.content);
+          } else {
+            eng.clear();
+          }
+          renderInkscapeStats();
         } else {
-          renderOutputBox("idle", "(Học sinh chưa chạy code lần nào)", "", 0);
+          if (snap.language) editor.setLanguage(snap.language);
+          editor.applyRemoteValue(snap.content || "");
+          const lastRun = snap.recent_executions?.[0];
+          if (lastRun) {
+            const stCode = lastRun.exit_code === 0 ? "success" : "error";
+            renderOutputBox(stCode, lastRun.stdout, lastRun.stderr, lastRun.runtime_ms);
+          } else {
+            renderOutputBox("idle", "(Học sinh chưa chạy code lần nào)", "", 0);
+          }
         }
         if (Array.isArray(snap.recent_ai_hints) && snap.recent_ai_hints.length > 0) {
           hintLogsByStudent.set(
@@ -669,8 +768,16 @@
           if (st) st.is_typing = true;
           if (msg.participant_id === selectedStudentId) {
             currentRevision = msg.revision || currentRevision;
-            if (msg.language) editor.setLanguage(msg.language);
-            editor.applyRemoteValue(msg.content || "");
+            if (isInkscapeMode() || msg.language === "inkscape") {
+              const eng = ensureTeacherInkscape();
+              if (msg.content && msg.content.includes("<svg")) {
+                eng.importSVG(msg.content);
+                renderInkscapeStats();
+              }
+            } else {
+              if (msg.language) editor.setLanguage(msg.language);
+              editor.applyRemoteValue(msg.content || "");
+            }
           }
           renderStudentList();
         } else if (msg.type === "student_execution_result") {
@@ -719,7 +826,8 @@
         document.getElementById("room-title-heading").textContent = overview.title || "HuyRoom Giáo viên";
         syncAiToggleUI(Boolean(overview.ai_enabled));
         classLangSelect.value = overview.default_language || "python";
-        editor.setLanguage(classLangSelect.value);
+        if (classLangSelect.value !== "inkscape") editor.setLanguage(classLangSelect.value);
+        syncInspectorMode();
 
         for (const p of overview.participants || []) {
           studentsMap.set(p.id, { ...studentsMap.get(p.id), ...p });
@@ -806,7 +914,8 @@
     // Change class default language realtime
     classLangSelect.addEventListener("change", async () => {
       const lang = classLangSelect.value;
-      editor.setLanguage(lang);
+      if (lang !== "inkscape") editor.setLanguage(lang);
+      syncInspectorMode();
       await fetch(`${APP_CONFIG.apiBase}/rooms/${encodeURIComponent(roomCode)}/settings`, {
         method: "PATCH",
         headers: {

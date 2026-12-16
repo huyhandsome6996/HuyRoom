@@ -377,6 +377,10 @@
     studentNameBadge.textContent = session.display_name;
 
     const initialLang = (useLocalDraft && savedDraft?.language) || session.snapshot?.language || session.room?.default_language || "python";
+    if (session.room?.default_language === "inkscape" || initialLang === "inkscape") {
+      window.location.href = `/inkscape.html?room=${encodeURIComponent(session.room_code)}`;
+      throw new Error("Redirecting to Inkscape Studio");
+    }
     langSelect.value = initialLang;
     langPill.textContent = initialLang;
     editorFilename.textContent = FILE_NAMES[initialLang] || "main.py";
@@ -493,6 +497,10 @@
           }
         } else if (msg.type === "room_settings_updated") {
           setAiEnabled(Boolean(msg.ai_enabled));
+          if (msg.default_language === "inkscape") {
+            window.location.href = `/inkscape.html?room=${encodeURIComponent(session.room_code)}`;
+            return;
+          }
           if (msg.default_language && FILE_NAMES[msg.default_language]) {
             langSelect.value = msg.default_language;
             langPill.textContent = msg.default_language;

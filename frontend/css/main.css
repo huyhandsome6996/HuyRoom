@@ -161,3 +161,70 @@ body {
   background-color: rgba(35, 41, 70, 0.36);
   backdrop-filter: blur(4px);
 }
+
+/* Inkscape §4.12 Vector Studio */
+.hr-ink-viewport {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 21px;
+  background-color: var(--hr-bg-surface-low);
+  background-image: radial-gradient(var(--hr-border-soft) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.hr-ink-svg {
+  background: #ffffff;
+  box-shadow: 0 10px 30px -8px rgba(35, 41, 70, 0.18), 0 0 0 1px rgba(35, 41, 70, 0.12);
+  border-radius: 3px;
+  user-select: none;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.hr-ink-tool-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+
+.hr-ink-tool-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hr-ink-tool-btn--locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hr-ink-tool-btn--locked:hover {
+  opacity: 0.65;
+}
+
+.hr-ink-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(35, 41, 70, 0.2);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+
+.hr-ink-swatch:hover {
+  transform: scale(1.18);
+  z-index: 2;
+}
+
+.hr-ink-swatch--none {
+  background: linear-gradient(135deg, #ffffff 44%, #ff3b30 46%, #ff3b30 54%, #ffffff 56%);
+}

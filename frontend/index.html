@@ -231,6 +231,7 @@
                     <option value="cpp">C++ (Piston)</option>
                     <option value="javascript">JavaScript (Piston)</option>
                     <option value="java">Java (Piston)</option>
+                    <option value="inkscape">Inkscape — §4.12 Đồ họa Vector (Tin 10)</option>
                   </select>
                 </label>
               </div>
@@ -263,7 +264,10 @@
             <span class="material-symbols-outlined text-[18px] text-run-cta" aria-hidden="true">verified_user</span>
             <span class="font-body text-label-sm">Không cần tài khoản • Chạy an toàn ngay trên trình duyệt</span>
           </div>
-          <span class="font-code text-label-sm text-on-surface-variant">HuyRoom • Pyodide &amp; Piston</span>
+          <a href="/inkscape.html" class="inline-flex items-center gap-1.5 bg-lilac-pastel hover:bg-primary hover:text-on-primary text-on-lilac-pastel font-headline text-label-sm px-fib-13 py-fib-5 rounded-full border border-outline-variant transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">draw</span>
+            <span>Dùng thử Inkscape §4.12</span>
+          </a>
         </div>
 
       </section>
@@ -351,7 +355,8 @@
         localStorage.setItem(`huyroom_student_${data.room_code}`, serialized);
         localStorage.setItem("huyroom_student", serialized);
         sessionStorage.setItem("huyroom_student", serialized);
-        window.location.href = `/workspace.html?room=${encodeURIComponent(data.room_code)}`;
+        const targetPage = data.room?.default_language === "inkscape" ? "/inkscape.html" : "/workspace.html";
+        window.location.href = `${targetPage}?room=${encodeURIComponent(data.room_code)}`;
       } catch (err) {
         showError(err.message);
       }
