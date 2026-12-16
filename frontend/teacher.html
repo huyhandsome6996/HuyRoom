@@ -191,7 +191,7 @@
       </section>
 
       <!-- Right Column (61.8%): Vertical Golden Ratio Split (61.8% Live Inspector / 38.2% Output & AI Log) -->
-      <div class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+      <div id="teacher-right-col" class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
 
         <!-- Top Area (61.8%): Live Student Code Inspector -->
         <section class="bg-surface-container border border-outline-variant rounded-lg flex flex-col overflow-hidden hr-shadow-card min-w-0 min-h-0">
@@ -221,15 +221,19 @@
 
           <!-- Live Inkscape SVG Inspector Mount Point (shown when language === 'inkscape') -->
           <div id="teacher-inkscape-wrap" hidden class="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <div class="px-fib-13 py-1 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-2 text-[12px] shrink-0">
-              <span class="font-headline text-on-surface-variant">Chế độ xem &amp; sửa trực tiếp bản vẽ SVG (Kéo/xoay/đổi lớp sẽ đồng bộ ngay về học sinh)</span>
-              <div class="flex items-center gap-1.5">
-                <button id="btn-t-ink-raise" type="button" class="px-2 py-0.5 rounded bg-surface-container hover:bg-lilac-pastel border border-outline-variant font-headline">Lên lớp</button>
-                <button id="btn-t-ink-lower" type="button" class="px-2 py-0.5 rounded bg-surface-container hover:bg-lilac-pastel border border-outline-variant font-headline">Xuống lớp</button>
+            <div class="px-fib-13 py-1.5 bg-[#2d2d2d] text-[#e0e0e0] border-b border-[#1c1c1c] flex flex-wrap items-center justify-between gap-2 text-[12px] shrink-0">
+              <span class="font-headline text-[#cfcfcf]">Xem &amp; sửa trực tiếp bản vẽ SVG (tự đồng bộ về học sinh)</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="btn-t-ink-zout" type="button" title="Thu nhỏ" class="px-2 py-0.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] border border-[#525252] text-white font-mono">−</button>
+                <button id="btn-t-ink-fit" type="button" title="Vừa trọn trang A4" class="px-2 py-0.5 rounded bg-[#1e5ca8] hover:bg-[#2a6fc2] border border-[#3a82d6] text-white font-headline">Vừa trang A4</button>
+                <button id="btn-t-ink-zin" type="button" title="Phóng to" class="px-2 py-0.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] border border-[#525252] text-white font-mono">+</button>
+                <button id="btn-t-ink-raise" type="button" class="px-2 py-0.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] border border-[#525252] text-white font-headline">Lên lớp</button>
+                <button id="btn-t-ink-lower" type="button" class="px-2 py-0.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] border border-[#525252] text-white font-headline">Xuống lớp</button>
+                <button id="btn-t-ink-expand" type="button" title="Phóng to toàn màn hình khung xem bản vẽ" class="px-2 py-0.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] border border-[#525252] text-white font-headline">Mở lớn</button>
                 <button id="btn-t-ink-download" type="button" class="px-2 py-0.5 rounded bg-run-cta text-on-run-cta font-headline">Tải .svg</button>
               </div>
             </div>
-            <div id="teacher-inkscape-host" class="flex-1 min-h-0 overflow-hidden"></div>
+            <div id="teacher-inkscape-host" class="flex-1 min-h-0 overflow-hidden bg-[#555555]"></div>
           </div>
         </section>
 
@@ -241,7 +245,7 @@
             <div class="flex items-center justify-between gap-fib-8 flex-wrap shrink-0">
               <h2 class="font-headline text-title-lg text-on-surface flex items-center gap-fib-8">
                 <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">terminal</span>
-                <span>Kết quả chạy của học sinh</span>
+                <span id="output-panel-title">Kết quả chạy của học sinh</span>
               </h2>
               <span id="student-run-badge" class="bg-surface-container-low text-on-surface-variant font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums">
                 ---
@@ -541,7 +545,7 @@
         subEl.className = "font-body text-label-sm text-on-surface-variant truncate";
         subEl.textContent = !st.is_online
           ? "Offline"
-          : (st.raised_hand ? "Đang giơ tay cần hỗ trợ" : (st.is_typing ? "Đang gõ..." : "Đang trực tuyến"));
+          : (st.raised_hand ? "Đang giơ tay cần hỗ trợ" : (st.is_typing ? (isInkscapeMode() ? "Đang vẽ..." : "Đang gõ...") : "Đang trực tuyến"));
         info.append(nameEl, subEl);
         left.append(avatarWrap, info);
 
@@ -572,7 +576,7 @@
           statusBadge.textContent = "Đang lỗi";
         } else {
           statusBadge.className = "bg-lilac-pastel text-on-lilac-pastel font-label text-label-sm px-fib-8 py-fib-5 rounded-full";
-          statusBadge.textContent = "Đang gõ...";
+          statusBadge.textContent = isInkscapeMode() ? "Đang vẽ..." : "Đang gõ...";
         }
         right.appendChild(statusBadge);
 
@@ -595,7 +599,10 @@
     const teacherEditorEl = document.getElementById("teacher-editor");
     const teacherInkscapeWrap = document.getElementById("teacher-inkscape-wrap");
     const teacherInkscapeHost = document.getElementById("teacher-inkscape-host");
+    const teacherRightCol = document.getElementById("teacher-right-col");
+    const outputPanelTitle = document.getElementById("output-panel-title");
     let teacherInkscapeEngine = null;
+    let teacherInkResizeObs = null;
 
     function isInkscapeMode() {
       return classLangSelect.value === "inkscape";
@@ -605,6 +612,7 @@
       if (teacherInkscapeEngine) return teacherInkscapeEngine;
       teacherInkscapeEngine = new InkscapeCanvasEngine({
         container: teacherInkscapeHost,
+        initialZoom: 0.45,
         onChange: (svgText) => {
           if (!selectedStudentId) return;
           currentRevision += 1;
@@ -618,7 +626,15 @@
           renderInkscapeStats();
         },
       });
-      teacherInkscapeEngine.setZoom(0.75);
+      if (typeof ResizeObserver !== "undefined") {
+        teacherInkResizeObs = new ResizeObserver(() => {
+          if (!teacherInkscapeWrap.hidden && teacherInkscapeEngine) {
+            teacherInkscapeEngine.fitPage(16);
+          }
+        });
+        teacherInkResizeObs.observe(teacherInkscapeHost);
+      }
+      requestAnimationFrame(() => teacherInkscapeEngine?.fitPage(16));
       return teacherInkscapeEngine;
     }
 
@@ -626,9 +642,7 @@
       if (!teacherInkscapeEngine) return;
       const s = teacherInkscapeEngine.getSummary();
       const info = [
-        `Bản vẽ SVG chuẩn Inkscape (§4.12):`,
-        `• Tổng số đối tượng: ${s.total}`,
-        `• Hình chữ nhật: ${s.rects} | Hình tròn/Elip: ${s.ellipses} | Ngôi sao: ${s.stars} | Đa giác: ${s.polygons}`,
+        `Tổng số đối tượng: ${s.total} (Chữ nhật: ${s.rects} • Tròn/Elip: ${s.ellipses} • Ngôi sao: ${s.stars} • Đa giác: ${s.polygons})`,
       ].join("\n");
       renderOutputBox(s.total > 0 ? "success" : "idle", info, "", 0);
       studentRunBadge.textContent = `SVG • ${s.total} hình`;
@@ -641,12 +655,45 @@
       btnTeacherRun.hidden = ink;
       document.getElementById("btn-highlight-line").hidden = ink;
       teacherStdin.hidden = ink;
+      if (teacherRightCol) {
+        teacherRightCol.classList.toggle("lg:grid-rows-[61.8fr_38.2fr]", !ink);
+        teacherRightCol.classList.toggle("lg:grid-rows-[78fr_22fr]", ink);
+      }
+      if (outputPanelTitle) {
+        outputPanelTitle.textContent = ink ? "Thống kê bản vẽ SVG" : "Kết quả chạy của học sinh";
+      }
+      if (!selectedStudentId) {
+        watchingTitle.textContent = ink
+          ? "Chọn một học sinh để xem & sửa bản vẽ SVG"
+          : "Chọn một học sinh để xem & sửa code";
+      }
       if (ink) {
-        ensureTeacherInkscape();
+        const eng = ensureTeacherInkscape();
+        requestAnimationFrame(() => eng.fitPage(16));
         renderInkscapeStats();
       }
+      renderStudentList();
     }
 
+    document.getElementById("btn-t-ink-zout").addEventListener("click", () => {
+      if (teacherInkscapeEngine) teacherInkscapeEngine.setZoom(teacherInkscapeEngine.zoom - 0.1);
+    });
+    document.getElementById("btn-t-ink-zin").addEventListener("click", () => {
+      if (teacherInkscapeEngine) teacherInkscapeEngine.setZoom(teacherInkscapeEngine.zoom + 0.1);
+    });
+    document.getElementById("btn-t-ink-fit").addEventListener("click", () => {
+      if (teacherInkscapeEngine) teacherInkscapeEngine.fitPage(16);
+    });
+    document.getElementById("btn-t-ink-expand").addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await teacherInkscapeWrap.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch {}
+      setTimeout(() => teacherInkscapeEngine?.fitPage(24), 140);
+    });
     document.getElementById("btn-t-ink-raise").addEventListener("click", () => {
       if (teacherInkscapeEngine) teacherInkscapeEngine.raise();
     });
@@ -723,6 +770,7 @@
           } else {
             eng.clear();
           }
+          requestAnimationFrame(() => eng.fitPage(16));
           renderInkscapeStats();
         } else {
           if (snap.language) editor.setLanguage(snap.language);

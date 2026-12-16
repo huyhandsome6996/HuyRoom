@@ -1,8 +1,13 @@
 /**
- * Inkscape Lesson Profiles & Authentic Inkscape 1.3+ UI Metadata
+ * Inkscape Lesson Profiles & Authentic Inkscape 1.4 Upstream UI Metadata
  * Grounded in SGK Tin học 10 (Kết nối tri thức với cuộc sống) — §4.12 (Tiết 18 - TH)
- * Matches Inkscape Desktop GTK Dark layout, 4-column toolbox order, right commands bar, and 2-row palette.
+ * Uses official multicolor symbolic SVG icons & 431-color inkscape.gpl palette from gitlab.com/inkscape/inkscape (INKSCAPE_1_4).
  */
+import { INKSCAPE_UPSTREAM_ICONS, INKSCAPE_OFFICIAL_PALETTE } from "/js/inkscape/upstream-assets.js";
+
+export function getUpstreamIcon(name, fallbackSvg = "") {
+  return INKSCAPE_UPSTREAM_ICONS[name] || fallbackSvg;
+}
 
 export const LESSON_4_12 = {
   id: "bai12",
@@ -39,188 +44,92 @@ export const LESSON_4_12 = {
 };
 
 /**
- * Authentic Inkscape 1.3+ Toolbox grouped into rows (4 columns per row, matching desktop screenshot).
- * Active §4.12 tools have live code; other tools remain authentic visual shells with friendly lesson hints.
+ * Exact 23 Inkscape Desktop Windows Toolbox tools (rows: 3 - 5 - 4 - 4 - 4 - 3)
+ * Active §4.12 tools run live code; other tools stay authentic visual shells.
  */
 export const INKSCAPE_TOOLBOX = [
-  // Row 1: Select, Node, Shape Builder (shell)
-  {
-    id: "select",
-    name: "Select and transform objects (Chọn & biến đổi)",
-    shortcut: "S",
-    row: 1,
-    icon: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 3l12.5 9.2-5.3 1.4-2.8 5.6L5 3z" fill="#EAEAEA" stroke="#111" stroke-width="1.2"/></svg>`,
-  },
-  {
-    id: "node",
-    name: "Edit paths by nodes (Chỉnh điểm nút)",
-    shortcut: "N",
-    row: 1,
-    lockedHint: "Công cụ Chỉnh điểm nút (Node) — sẽ học ở Bài 14 (chưa mở trong Tiết 18).",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#CFCFCF" stroke-width="1.6"><path d="M4 18C8 6 16 6 20 18"/><rect x="10" y="7" width="4" height="4" fill="#60A5FA" stroke="#1E3A8A" stroke-width="1"/></svg>`,
-  },
-  {
-    id: "shapebuilder",
-    name: "Shape Builder",
-    shortcut: "X",
-    row: 1,
-    lockedHint: "Công cụ Shape Builder — nâng cao (không nằm trong Bài 12).",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#CFCFCF" stroke-width="1.5"><rect x="4" y="4" width="9" height="9" fill="#9CA3AF" fill-opacity="0.3"/><circle cx="15" cy="15" r="5" fill="#9CA3AF" fill-opacity="0.3"/></svg>`,
-  },
-  // Row 2: Rect (pink-red), Ellipse (pink-red), Star, 3D Box, Spiral
-  {
-    id: "rect",
-    name: "Create rectangles and squares (Hình chữ nhật / vuông)",
-    shortcut: "R",
-    row: 2,
-    icon: `<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="1" fill="#E91E63" stroke="#FCE7F3" stroke-width="1.3"/></svg>`,
-  },
-  {
-    id: "ellipse",
-    name: "Create circles, ellipses and arcs (Hình tròn / elip)",
-    shortcut: "E",
-    row: 2,
-    icon: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" fill="#E91E63" stroke="#FCE7F3" stroke-width="1.3"/></svg>`,
-  },
-  {
-    id: "star",
-    name: "Create stars and polygons (Đa giác & Ngôi sao)",
-    shortcut: "*",
-    row: 2,
-    icon: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.7 19.8l1.1-6.1-4.5-4.3 6.1-.8L12 3z" fill="#D4D4D8" stroke="#FAFAFA" stroke-width="1.2"/></svg>`,
-  },
-  {
-    id: "spiral",
-    name: "Create spirals (Đường xoắn ốc)",
-    shortcut: "I",
-    row: 2,
-    lockedHint: "Công cụ Xoắn ốc (Spiral) — không nằm trong Bài 12.",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#CFCFCF" stroke-width="1.6"><path d="M12 12a1 1 0 1 0 1 1 2.4 2.4 0 1 1-2.4-2.4 4.5 4.5 0 1 1 4.5 4.5 6.8 6.8 0 1 1-6.8-6.8"/></svg>`,
-  },
-  // Row 3: Pen, Pencil, Calligraphy, Text
-  {
-    id: "pen",
-    name: "Draw Bézier curves (Đường cong Bézier)",
-    shortcut: "B",
-    row: 3,
-    lockedHint: "Công cụ Đường cong Bézier (Pen) — sẽ học ở Bài 14 (chưa mở trong Tiết 18).",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><path d="M12 19l7-7-3-3-7 7-2 5 5-2z"/><path d="M16 5l3 3" stroke="#4ADE80" stroke-width="2"/></svg>`,
-  },
-  {
-    id: "pencil",
-    name: "Draw freehand lines (Bút chì tự do)",
-    shortcut: "P",
-    row: 3,
-    lockedHint: "Công cụ Bút chì tự do — sẽ học ở Bài 14 (chưa mở trong Tiết 18).",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><path d="M17 3a2.6 2.6 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/></svg>`,
-  },
-  {
-    id: "calligraphy",
-    name: "Draw calligraphic strokes (Bút thư pháp)",
-    shortcut: "C",
-    row: 3,
-    lockedHint: "Công cụ Bút thư pháp — không nằm trong Bài 12.",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><path d="M19 4c-4.5 1-8.5 5-10.5 10L6 20l6-2.5c5-2 8.5-6 9.5-11z"/></svg>`,
-  },
-  {
-    id: "text",
-    name: "Create and edit text objects (Văn bản)",
-    shortcut: "T",
-    row: 3,
-    lockedHint: "Công cụ Văn bản (Text) — sẽ học ở Bài 14 (chưa mở trong Tiết 18).",
-    icon: `<svg viewBox="0 0 24 24" fill="none"><text x="5" y="18" fill="#EAEAEA" font-family="serif" font-size="17" font-weight="700">A</text><line x1="18" y1="5" x2="18" y2="19" stroke="#4ADE80" stroke-width="1.8"/></svg>`,
-  },
-  // Row 4: Gradient, Mesh, Dropper, Bucket
-  {
-    id: "gradient",
-    name: "Create and edit gradients (Chuyển sắc)",
-    shortcut: "G",
-    row: 4,
-    lockedHint: "Công cụ Gradient — sẽ học ở Bài 13 (chưa mở trong Tiết 18).",
-    icon: `<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="1.5" fill="#3B82F6" fill-opacity="0.55" stroke="#93C5FD" stroke-width="1.3"/><line x1="7" y1="12" x2="17" y2="12" stroke="#FFF" stroke-width="1.4"/></svg>`,
-  },
-  {
-    id: "mesh",
-    name: "Create and edit meshes",
-    shortcut: "M",
-    row: 4,
-    lockedHint: "Công cụ Lưới màu (Mesh) — nâng cao (không nằm trong Bài 12).",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="1.3"><rect x="4" y="5" width="16" height="14"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="4" y1="12" x2="20" y2="12"/></svg>`,
-  },
-  {
-    id: "dropper",
-    name: "Pick colors from image (Hút màu)",
-    shortcut: "D",
-    row: 4,
-    lockedHint: "Công cụ Hút màu (Dropper) — sẽ học ở Bài 13.",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="1.6"><path d="M19 5a2 2 0 0 0-3 0l-2 2-1-1-2 2 1 1-6 6v4h4l6-6 1 1 2-2-1-1 2-2a2 2 0 0 0 0-3z"/></svg>`,
-  },
-  {
-    id: "bucket",
-    name: "Fill bounded areas (Đổ màu)",
-    shortcut: "U",
-    row: 4,
-    lockedHint: "Công cụ Đổ màu — không nằm trong Bài 12.",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><path d="M18 11l-7-7-7 7 7 7 7-7z"/><path d="M19 14c1.3 1.8 1.8 3 1.8 3.8a1.8 1.8 0 1 1-3.6 0c0-.8.5-2 1.8-3.8z" fill="#60A5FA" stroke="none"/></svg>`,
-  },
-  // Row 5: Tweak, Spray, Eraser, Connector
-  {
-    id: "tweak",
-    name: "Tweak objects (Tinh chỉnh)",
-    shortcut: "W",
-    row: 5,
-    lockedHint: "Công cụ Tinh chỉnh (Tweak) — không nằm trong Bài 12.",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><circle cx="8" cy="12" r="2.8"/><circle cx="16" cy="8" r="2.2"/><circle cx="16" cy="16" r="2.2"/></svg>`,
-  },
-  {
-    id: "spray",
-    name: "Spray objects",
-    shortcut: "A",
-    row: 5,
-    lockedHint: "Công cụ Phun đối tượng (Spray) — không nằm trong Bài 12.",
-    icon: `<svg viewBox="0 0 24 24" fill="#D4D4D8"><circle cx="9" cy="9" r="1.5"/><circle cx="14" cy="8" r="1.3"/><circle cx="12" cy="13" r="1.6"/><circle cx="16" cy="14" r="1.2"/><circle cx="8" cy="15" r="1.4"/></svg>`,
-  },
-  {
-    id: "eraser",
-    name: "Erase existing paths (Tẩy)",
-    shortcut: "Shift+E",
-    row: 5,
-    lockedHint: "Để xóa đối tượng ở Bài 12, chọn hình bằng Select rồi bấm Delete.",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><path d="M16 5l4 4-9 9H6l-2-2 12-11z"/></svg>`,
-  },
-  {
-    id: "connector",
-    name: "Create diagram connectors",
-    shortcut: "O",
-    row: 5,
-    lockedHint: "Công cụ Nối sơ đồ — không nằm trong Bài 12.",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><rect x="4" y="4" width="5" height="5"/><rect x="15" y="15" width="5" height="5"/><path d="M9 6.5h4.5V17.5H15"/></svg>`,
-  },
-  // Row 6: Measure, Zoom, Pages
-  {
-    id: "measure",
-    name: "Measure objects (Thước đo)",
-    shortcut: "M",
-    row: 6,
-    lockedHint: "Công cụ Thước đo — xem tọa độ X, Y, W, H trực tiếp trên thanh thuộc tính phía trên nhé!",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><rect x="5" y="4" width="14" height="16" rx="1"/><line x1="8" y1="8" x2="12" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/><line x1="8" y1="16" x2="11" y2="16"/></svg>`,
-  },
-  {
-    id: "zoom",
-    name: "Zoom in or out (Thu phóng)",
-    shortcut: "Z",
-    row: 6,
-    lockedHint: "Chỉnh thu phóng nhanh bằng ô Z: % ở góc dưới bên phải nhé!",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><line x1="15.5" y1="15.5" x2="20" y2="20"/></svg>`,
-  },
-  {
-    id: "pages",
-    name: "Create and edit document pages",
-    shortcut: "P",
-    row: 6,
-    lockedHint: "Công cụ Quản lý nhiều trang — không nằm trong Bài 12.",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.6"><rect x="5" y="4" width="10" height="13"/><rect x="9" y="7" width="10" height="13" fill="#2D2D2D"/></svg>`,
-  },
+  // Row 1 (3): Pointer, Node Editor, Shape Builder
+  { id: "select", name: "Select and transform objects (Chọn & biến đổi)", shortcut: "S", row: 1, icon: getUpstreamIcon("tool-pointer") },
+  { id: "node", name: "Edit paths by nodes (Chỉnh sửa nút)", shortcut: "N", row: 1, lockedHint: "Chỉnh sửa điểm neo (Node) sẽ học ở Bài 13 — Bài 12 dùng Chọn (S) để co giãn và xoay nhé!", icon: getUpstreamIcon("tool-node-editor") },
+  { id: "shapebuilder", name: "Shape Builder (Ghép hình)", shortcut: "X", row: 1, lockedHint: "Công cụ ghép hình nâng cao — chưa cần dùng ở Bài 12.", icon: getUpstreamIcon("draw-booleans") },
+
+  // Row 2 (5): Rectangle, Ellipse, Star/Polygon, 3D Box, Spiral
+  { id: "rect", name: "Create rectangles and squares (Hình chữ nhật / vuông)", shortcut: "R", row: 2, icon: getUpstreamIcon("draw-rectangle") },
+  { id: "ellipse", name: "Create circles, ellipses, and arcs (Hình tròn / elip)", shortcut: "E", row: 2, icon: getUpstreamIcon("draw-ellipse") },
+  { id: "star", name: "Create stars and polygons (Đa giác / Ngôi sao)", shortcut: "*", row: 2, icon: getUpstreamIcon("draw-polygon-star") },
+  { id: "box3d", name: "Create 3D boxes (Hộp 3D)", shortcut: "B", row: 2, lockedHint: "Vẽ khối hộp 3D — nằm ngoài phạm vi Bài 12.", icon: getUpstreamIcon("draw-cuboid") },
+  { id: "spiral", name: "Create spirals (Hình xoắn ốc)", shortcut: "I", row: 2, lockedHint: "Hình xoắn ốc — nằm ngoài phạm vi Bài 12.", icon: getUpstreamIcon("draw-spiral") },
+
+  // Row 3 (4): Pen, Pencil, Calligraphy, Text
+  { id: "pen", name: "Draw Bezier curves and straight lines (Bút Bezier)", shortcut: "B", row: 3, lockedHint: "Công cụ Bút Bezier — sẽ học ở Bài 13.", icon: getUpstreamIcon("draw-path") },
+  { id: "pencil", name: "Draw freehand lines (Vẽ tự do)", shortcut: "P", row: 3, lockedHint: "Công cụ vẽ tự do — sẽ học ở Bài 13.", icon: getUpstreamIcon("draw-freehand") },
+  { id: "calligraphy", name: "Draw calligraphic or brush strokes (Bút thư pháp)", shortcut: "C", row: 3, lockedHint: "Bút thư pháp — nằm ngoài phạm vi Bài 12.", icon: getUpstreamIcon("draw-calligraphic") },
+  { id: "text", name: "Create and edit text objects (Văn bản)", shortcut: "T", row: 3, lockedHint: "Công cụ Văn bản — sẽ học ở Bài 14.", icon: getUpstreamIcon("draw-text") },
+
+  // Row 4 (4): Gradient, Mesh, Dropper, Paint Bucket
+  { id: "gradient", name: "Create and edit gradients (Tô chuyển sắc)", shortcut: "G", row: 4, lockedHint: "Tô chuyển sắc — sẽ học ở Bài 13. Bài 12 dùng bảng màu dưới đáy để tô màu đơn sắc nhé!", icon: getUpstreamIcon("color-gradient") },
+  { id: "mesh", name: "Create and edit meshes (Lưới màu)", shortcut: "", row: 4, lockedHint: "Lưới màu nâng cao — nằm ngoài phạm vi Bài 12.", icon: getUpstreamIcon("mesh-gradient") },
+  { id: "dropper", name: "Pick colors from image (Hút màu)", shortcut: "D", row: 4, lockedHint: "Hút màu — chưa cần dùng ở Bài 12.", icon: getUpstreamIcon("color-picker") },
+  { id: "bucket", name: "Fill bounded areas (Đổ màu)", shortcut: "U", row: 4, lockedHint: "Bài 12 chỉ cần chọn hình rồi Click màu ở bảng màu dưới đáy!", icon: getUpstreamIcon("color-fill") },
+
+  // Row 5 (4): Tweak, Spray, Eraser, Connector
+  { id: "tweak", name: "Tweak objects by sculpting or painting", shortcut: "W", row: 5, lockedHint: "Biến dạng tự do — nằm ngoài phạm vi Bài 12.", icon: getUpstreamIcon("tool-tweak") },
+  { id: "spray", name: "Spray objects by sculpting or painting", shortcut: "A", row: 5, lockedHint: "Phun đối tượng — nằm ngoài phạm vi Bài 12.", icon: getUpstreamIcon("tool-spray") },
+  { id: "eraser", name: "Erase existing paths (Tẩy)", shortcut: "Shift+E", row: 5, lockedHint: "Muốn xóa hình ở Bài 12, chọn hình rồi bấm phím Delete nhé!", icon: getUpstreamIcon("draw-eraser") },
+  { id: "connector", name: "Create diagram connectors (Đường nối sơ đồ)", shortcut: "O", row: 5, lockedHint: "Nối sơ đồ — nằm ngoài phạm vi Bài 12.", icon: getUpstreamIcon("draw-connector") },
+
+  // Row 6 (3): Measure, Zoom, Pages
+  { id: "measure", name: "Measure objects (Thước đo)", shortcut: "M", row: 6, lockedHint: "Thước đo khoảng cách — chưa cần dùng ở Bài 12.", icon: getUpstreamIcon("tool-measure") },
+  { id: "zoom", name: "Zoom in or out (Phóng to / Thu nhỏ)", shortcut: "Z", row: 6, lockedHint: "Bạn có thể chỉnh mức thu phóng ở ô Z: 66% góc dưới phải nhé!", icon: getUpstreamIcon("zoom") },
+  { id: "pages", name: "Create and edit document pages (Quản lý trang)", shortcut: "", row: 6, lockedHint: "Quản lý nhiều trang — chưa cần dùng ở Bài 12.", icon: getUpstreamIcon("tool-pages") },
+];
+
+/**
+ * Exact Inkscape 1.4 Right Commands Bar (share/ui/toolbar-commands.ui)
+ */
+export const INKSCAPE_COMMANDS_GROUPS = [
+  [
+    { action: "file_new", title: "Create new document (Ctrl+N)", icon: getUpstreamIcon("document-new") },
+    { action: "file_open_svg", title: "Open an existing document (Ctrl+O)", icon: getUpstreamIcon("document-open") },
+    { action: "file_save_svg", title: "Save document (Ctrl+S)", icon: getUpstreamIcon("document-save") },
+    { action: "shell_print", title: "Print document (Ctrl+P)", lockedHint: "In trực tiếp — hãy lưu file .svg để nộp bài nhé!", icon: getUpstreamIcon("document-print") },
+  ],
+  [
+    { action: "file_open_svg", title: "Import SVG (Ctrl+I)", icon: getUpstreamIcon("document-import") },
+    { action: "file_save_svg", title: "Export SVG (Shift+Ctrl+E)", icon: getUpstreamIcon("document-export") },
+  ],
+  [
+    { action: "edit_undo", title: "Undo last action (Ctrl+Z)", icon: getUpstreamIcon("edit-undo") },
+    { action: "edit_redo", title: "Do again last undone action (Ctrl+Y)", icon: getUpstreamIcon("edit-redo") },
+  ],
+  [
+    { action: "edit_duplicate", title: "Copy / Duplicate (Ctrl+D)", icon: getUpstreamIcon("edit-copy") },
+    { action: "edit_delete", title: "Cut / Delete (Del)", icon: getUpstreamIcon("edit-cut") },
+    { action: "edit_duplicate", title: "Paste / Duplicate (Ctrl+D)", icon: getUpstreamIcon("edit-paste") },
+  ],
+  [
+    { action: "view_zoom_fit", title: "Zoom to fit page in window", icon: getUpstreamIcon("zoom-fit-selection") },
+    { action: "view_zoom_fit", title: "Zoom to fit drawing", icon: getUpstreamIcon("zoom-fit-drawing") },
+    { action: "view_zoom_fit", title: "Zoom to fit page", icon: getUpstreamIcon("zoom-fit-page") },
+    { action: "view_zoom_fit", title: "Center page in window", icon: getUpstreamIcon("zoom-center-page") },
+  ],
+  [
+    { action: "edit_duplicate", title: "Duplicate selected objects (Ctrl+D)", icon: getUpstreamIcon("edit-duplicate") },
+    { action: "shell_clone", title: "Create a clone (Alt+D)", lockedHint: "Tạo bản sao liên kết (Clone) — Bài 12 dùng Duplicate (Ctrl+D) nhé!", icon: getUpstreamIcon("edit-clone") },
+    { action: "shell_unlink", title: "Unlink clone (Shift+Alt+D)", lockedHint: "Hủy liên kết Clone — chưa cần dùng ở Bài 12.", icon: getUpstreamIcon("edit-clone-unlink") },
+  ],
+  [
+    { action: "shell_group", title: "Group selected objects (Ctrl+G)", lockedHint: "Nhóm đối tượng (Group) — sẽ học ở Bài 13.", icon: getUpstreamIcon("object-group") },
+    { action: "shell_ungroup", title: "Ungroup selected groups (Shift+Ctrl+G)", lockedHint: "Tách nhóm (Ungroup) — sẽ học ở Bài 13.", icon: getUpstreamIcon("object-ungroup") },
+  ],
+  [
+    { action: "shell_fill_stroke", title: "Fill and Stroke (Shift+Ctrl+F)", lockedHint: "Hộp thoại Fill & Stroke nâng cao — Bài 12 dùng bảng màu đáy nhé!", icon: getUpstreamIcon("dialog-fill-and-stroke") },
+    { action: "shell_text_font", title: "Text and Font (Shift+Ctrl+T)", lockedHint: "Chỉnh phông chữ — sẽ học ở Bài 14.", icon: getUpstreamIcon("dialog-text-and-font") },
+    { action: "shell_objects", title: "Layers and Objects (Shift+Ctrl+L)", lockedHint: "Quản lý lớp (Layers) — sẽ học ở Bài 13.", icon: getUpstreamIcon("dialog-objects") },
+    { action: "shell_align", title: "Align and Distribute (Shift+Ctrl+A)", lockedHint: "Căn lề tự động — sẽ học ở Bài 13.", icon: getUpstreamIcon("dialog-align-and-distribute") },
+    { action: "shell_doc_props", title: "Document Properties (Shift+Ctrl+D)", lockedHint: "Trang vẽ đã chuẩn A4 (210 × 297 mm) cho Bài 12 rồi!", icon: getUpstreamIcon("document-properties") },
+    { action: "shell_prefs", title: "Preferences (Shift+Ctrl+P)", lockedHint: "Tùy chỉnh phần mềm — chưa cần dùng ở Bài 12.", icon: getUpstreamIcon("preferences-system") },
+  ],
 ];
 
 export const INKSCAPE_MENUS = [
@@ -228,10 +137,10 @@ export const INKSCAPE_MENUS = [
     id: "file",
     label: "File",
     items: [
-      { action: "file_new", label: "New (Trang mới)", shortcut: "Ctrl+N" },
-      { action: "file_open_svg", label: "Open... (Mở file .svg)", shortcut: "Ctrl+O" },
-      { action: "file_save_svg", label: "Save (Lưu file .svg)", shortcut: "Ctrl+S" },
-      { action: "file_export_png", label: "Export...", shortcut: "Shift+Ctrl+E", lockedHint: "Xuất ảnh PNG sẽ thực hành ở Bài 15." },
+      { action: "file_new", label: "New (Tạo bản vẽ mới)", shortcut: "Ctrl+N" },
+      { action: "file_open_svg", label: "Open... (Mở tệp .svg)", shortcut: "Ctrl+O" },
+      { action: "file_save_svg", label: "Save (Lưu tệp .svg)", shortcut: "Ctrl+S" },
+      { action: "file_export_png", label: "Export PNG Image...", lockedHint: "Xuất ảnh PNG — ở Bài 12 các em chỉ cần lưu tệp .svg chuẩn là đủ nhé!" },
     ],
   },
   {
@@ -310,121 +219,15 @@ export const INKSCAPE_MENUS = [
   },
 ];
 
-/**
- * Authentic 2-row Inkscape Default Palette (Row 1: primary/vivid, Row 2: tints/shades)
- */
+// Official 431-color Inkscape Default Palette split into 2 authentic scrollable rows (even/odd or top/bottom halves)
+const _allPalette = INKSCAPE_OFFICIAL_PALETTE.map(([color, label]) => ({ color, label }));
+export { INKSCAPE_OFFICIAL_PALETTE };
+// Row 1: exact 14 grays + 12 primary colors + first half of hue ramps (matches desktop top strip)
 export const INKSCAPE_PALETTE_ROW1 = [
-  { color: "#000000", label: "Black (#000000)" },
-  { color: "#1A1A1A", label: "90% Gray" },
-  { color: "#333333", label: "80% Gray" },
-  { color: "#4D4D4D", label: "70% Gray" },
-  { color: "#666666", label: "60% Gray" },
-  { color: "#808080", label: "50% Gray" },
-  { color: "#999999", label: "40% Gray" },
-  { color: "#B3B3B3", label: "30% Gray" },
-  { color: "#CCCCCC", label: "20% Gray" },
-  { color: "#E6E6E6", label: "10% Gray" },
-  { color: "#FFFFFF", label: "White (#FFFFFF)" },
-  { color: "#800000", label: "Maroon" },
-  { color: "#DA251D", label: "Đỏ Quốc kì (#DA251D)" },
-  { color: "#FF0000", label: "Red (#FF0000)" },
-  { color: "#FF6600", label: "Orange" },
-  { color: "#FFFF00", label: "Vàng Quốc kì (#FFFF00)" },
-  { color: "#80FF00", label: "Chartreuse" },
-  { color: "#00FF00", label: "Lime" },
-  { color: "#00FF80", label: "Spring Green" },
-  { color: "#00FFFF", label: "Cyan" },
-  { color: "#0080FF", label: "Azure" },
-  { color: "#0000FF", label: "Blue" },
-  { color: "#8000FF", label: "Violet" },
-  { color: "#FF00FF", label: "Magenta" },
-  { color: "#550000", label: "Dark Red" },
-  { color: "#AA0000", label: "Deep Red" },
-  { color: "#D40000", label: "Crimson" },
-  { color: "#FF2A2A", label: "Coral Red" },
-  { color: "#FF5555", label: "Light Red" },
-  { color: "#FF8080", label: "Salmon" },
-  { color: "#FFAAAA", label: "Pink Red" },
-  { color: "#FFD5D5", label: "Blush" },
-  { color: "#552200", label: "Dark Brown" },
-  { color: "#AA4400", label: "Brown" },
-  { color: "#D45500", label: "Burnt Orange" },
-  { color: "#FF7F2A", label: "Tangerine" },
-  { color: "#FF9955", label: "Peach Orange" },
-  { color: "#FFB380", label: "Apricot" },
-  { color: "#FFCCAA", label: "Cream Peach" },
-  { color: "#FFE6D5", label: "Soft Cream" },
-  { color: "#005500", label: "Forest Green" },
-  { color: "#00AA00", label: "Green" },
-  { color: "#2ECC71", label: "Emerald" },
-  { color: "#55FF55", label: "Bright Green" },
-  { color: "#80FF80", label: "Mint Green" },
-  { color: "#003380", label: "Navy" },
-  { color: "#0055D4", label: "Royal Blue" },
-  { color: "#2A7FFF", label: "Sky Blue" },
-  { color: "#5599FF", label: "Cornflower" },
-  { color: "#80B3FF", label: "Light Blue" },
-  { color: "#550080", label: "Deep Purple" },
-  { color: "#8800AA", label: "Purple" },
-  { color: "#CC00FF", label: "Orchid" },
-  { color: "#FF5599", label: "Hot Pink" },
-  { color: "#FF80B2", label: "Flower Pink" },
+  ..._allPalette.slice(0, 26),
+  ..._allPalette.slice(26).filter((_, idx) => idx % 2 === 0),
 ];
-
+// Row 2: companion tints/shades below (exact 2-row compact strip seen in Windows Inkscape)
 export const INKSCAPE_PALETTE_ROW2 = [
-  { color: "#0D0D0D", label: "Charcoal" },
-  { color: "#262626", label: "Dark Slate" },
-  { color: "#404040", label: "Dim Gray" },
-  { color: "#595959", label: "Steel Gray" },
-  { color: "#737373", label: "Mid Gray" },
-  { color: "#8C8C8C", label: "Neutral Gray" },
-  { color: "#A6A6A6", label: "Silver Gray" },
-  { color: "#BFBFBF", label: "Light Silver" },
-  { color: "#D9D9D9", label: "Pale Gray" },
-  { color: "#F2F2F2", label: "Off White" },
-  { color: "#FFFDF5", label: "Warm White" },
-  { color: "#803300", label: "Sienna" },
-  { color: "#B81D13", label: "Flag Red Dark" },
-  { color: "#E63946", label: "Rose Red" },
-  { color: "#FF9F1C", label: "Amber" },
-  { color: "#FFD700", label: "Gold" },
-  { color: "#AACC00", label: "Olive Lime" },
-  { color: "#1FB88A", label: "Mint Teal" },
-  { color: "#00B4D8", label: "Cerulean" },
-  { color: "#0077B6", label: "Ocean Blue" },
-  { color: "#5B6CFF", label: "Periwinkle" },
-  { color: "#4338CA", label: "Indigo" },
-  { color: "#7C3AED", label: "Amethyst" },
-  { color: "#DB2777", label: "Berry Pink" },
-  { color: "#782121", label: "Wine" },
-  { color: "#A02C2C", label: "Brick" },
-  { color: "#C83737", label: "Ruby" },
-  { color: "#DE8787", label: "Dusty Rose" },
-  { color: "#E9AFAF", label: "Soft Rose" },
-  { color: "#F4D7D7", label: "Petal Pink" },
-  { color: "#FFE6E6", label: "Mist Pink" },
-  { color: "#FFF0F2", label: "Snow Pink" },
-  { color: "#502D16", label: "Espresso" },
-  { color: "#784421", label: "Chestnut" },
-  { color: "#A05A2C", label: "Wood Brown" },
-  { color: "#C87137", label: "Ochre" },
-  { color: "#D38D5F", label: "Tan" },
-  { color: "#DEAA87", label: "Sand" },
-  { color: "#E9C6AF", label: "Beige" },
-  { color: "#F4E3D7", label: "Ivory" },
-  { color: "#217844", label: "Pine" },
-  { color: "#2CA05A", label: "Shamrock" },
-  { color: "#37C871", label: "Leaf Green" },
-  { color: "#87DEAA", label: "Sage Mint" },
-  { color: "#D7F4E3", label: "Ice Mint" },
-  { color: "#162D50", label: "Midnight" },
-  { color: "#214478", label: "Cobalt" },
-  { color: "#2C5AA0", label: "Denim" },
-  { color: "#5F8DD3", label: "Powder Blue" },
-  { color: "#AFC6E9", label: "Sky Mist" },
-  { color: "#441650", label: "Plum" },
-  { color: "#672178", label: "Grape" },
-  { color: "#AA44AA", label: "Lilac" },
-  { color: "#E9AFC6", label: "Blossom" },
-  { color: "#F4D7E3", label: "Cotton Candy" },
+  ..._allPalette.slice(26).filter((_, idx) => idx % 2 === 1),
 ];

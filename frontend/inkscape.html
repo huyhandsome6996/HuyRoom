@@ -63,7 +63,7 @@
 
     <!-- Center Rulers + A4 Artboard Canvas -->
     <div class="ink-canvas-grid">
-      <div class="ink-ruler-corner" title="Đơn vị: mm">mm</div>
+      <div id="ink-ruler-corner" class="ink-ruler-corner" title="Lock/Unlock all guides (Khóa đường gióng)"></div>
       <canvas id="ruler-h" class="ink-ruler-h" height="20"></canvas>
       <canvas id="ruler-v" class="ink-ruler-v" width="20"></canvas>
       <main id="inkscape-canvas-host" class="w-full h-full overflow-hidden relative"></main>
@@ -118,12 +118,19 @@
     </div>
   </div>
 
-  <!-- Row 4: Authentic 2-Row Inkscape Color Palette -->
+  <!-- Row 4: Authentic 2-Row Inkscape Color Palette (431 official inkscape.gpl colors) -->
   <div class="ink-palette-bar">
     <button id="swatch-none-btn" type="button" class="ink-swatch-none" title="None (Không màu) — Click: bỏ màu nền | Shift+Click: bỏ màu viền"></button>
-    <div class="ink-palette-rows">
-      <div id="palette-row-1" class="ink-palette-row"></div>
-      <div id="palette-row-2" class="ink-palette-row"></div>
+    <div id="palette-scroll-box" class="ink-palette-scroll">
+      <div class="ink-palette-rows">
+        <div id="palette-row-1" class="ink-palette-row"></div>
+        <div id="palette-row-2" class="ink-palette-row"></div>
+      </div>
+    </div>
+    <div class="ink-palette-right-ctrl">
+      <button id="btn-pal-left" type="button" class="ink-palette-ctrl-btn" title="Cuộn bảng màu sang trái">‹</button>
+      <button id="btn-pal-right" type="button" class="ink-palette-ctrl-btn" title="Cuộn bảng màu sang phải">›</button>
+      <button id="btn-pal-menu" type="button" class="ink-palette-ctrl-btn" title="Inkscape default palette (431 màu chuẩn)">≡</button>
     </div>
   </div>
 
@@ -196,9 +203,11 @@
     import {
       LESSON_4_12,
       INKSCAPE_TOOLBOX,
+      INKSCAPE_COMMANDS_GROUPS,
       INKSCAPE_MENUS,
       INKSCAPE_PALETTE_ROW1,
       INKSCAPE_PALETTE_ROW2,
+      getUpstreamIcon,
     } from "/js/inkscape/lesson-profiles.js";
     import { InkscapeCanvasEngine, PAGE_W_MM, PAGE_H_MM } from "/js/inkscape/canvas-engine.js";
 
@@ -586,9 +595,25 @@
       else if (action === "object_raise") engine.raise();
       else if (action === "object_lower") engine.lower();
       else if (action === "object_lower_bottom") engine.lowerToBottom();
+      else if (action === "view_zoom_fit") engine.fitPage(24);
     }
 
-    // Build Left 4-Column Inkscape Toolbox (exact row groups)
+    // Set authentic Lock Guides icon in ruler corner + wire palette right buttons
+    const rulerCornerEl = document.getElementById("ink-ruler-corner");
+    if (rulerCornerEl) {
+      rulerCornerEl.innerHTML = getUpstreamIcon("object-unlocked");
+      rulerCornerEl.addEventListener("click", () => {
+        showStatusMsg("Khóa/Mở khóa đường gióng (Guides) — vỏ giao diện chuẩn Inkscape.", true);
+      });
+    }
+    const palScroll = document.getElementById("palette-scroll-box");
+    document.getElementById("btn-pal-left")?.addEventListener("click", () => { palScroll.scrollLeft -= 240; });
+    document.getElementById("btn-pal-right")?.addEventListener("click", () => { palScroll.scrollLeft += 240; });
+    document.getElementById("btn-pal-menu")?.addEventListener("click", () => {
+      showStatusMsg("Bảng màu Inkscape default (đủ 431 màu chuẩn inkscape.gpl) • Click = Tô nền, Shift+Click = Tô viền.", true);
+    });
+
+    // Build Left 5-Column Inkscape Toolbox (exact 3-5-4-4-4-3 Windows desktop layout)
     const toolboxEl = document.getElementById("inkscape-toolbox");
     const toolBtnMap = new Map();
     const rowMap = new Map();
@@ -624,50 +649,34 @@
       rowMap.get(tool.row).appendChild(btn);
     }
 
-    // Build Right Vertical Commands Bar (matches Inkscape desktop screenshot)
+    // Build Right Vertical Commands Bar (official Inkscape 1.4 multicolor SVG icons)
     const commandsBar = document.getElementById("inkscape-commands-bar");
-    const rightCommands = [
-      { icon: "note_add", title: "New (Ctrl+N)", action: "file_new" },
-      { icon: "folder_open", title: "Open .svg (Ctrl+O)", action: "file_open_svg" },
-      { icon: "save", title: "Save .svg (Ctrl+S)", action: "file_save_svg" },
-      { icon: "print", title: "Print (Vỏ UI)", lockedHint: "Lệnh In — không dùng trong Bài 12." },
-      { sep: true },
-      { icon: "undo", title: "Undo (Ctrl+Z)", action: "edit_undo" },
-      { icon: "redo", title: "Redo (Ctrl+Y)", action: "edit_redo" },
-      { sep: true },
-      { icon: "content_copy", title: "Duplicate (Ctrl+D)", action: "edit_duplicate" },
-      { icon: "delete", title: "Delete (Del)", action: "edit_delete" },
-      { icon: "content_cut", title: "Cut (Vỏ UI)", lockedHint: "Dùng Duplicate (Ctrl+D) hoặc Delete ở Bài 12 nhé!" },
-      { icon: "content_paste", title: "Paste (Vỏ UI)", lockedHint: "Dùng Duplicate (Ctrl+D) ở Bài 12 nhé!" },
-      { sep: true },
-      { icon: "zoom_in", title: "Zoom In", custom: () => engine.setZoom(engine.zoom + 0.1) },
-      { icon: "zoom_out", title: "Zoom Out", custom: () => engine.setZoom(engine.zoom - 0.1) },
-      { sep: true },
-      { icon: "layers", title: "Layers (Bài 13)", lockedHint: "Hộp thoại Layers — sẽ học ở Bài 13." },
-      { icon: "palette", title: "Fill and Stroke (Bài 13)", lockedHint: "Hộp thoại Fill & Stroke — sẽ học ở Bài 13. Dùng bảng màu đáy ở Bài 12!" },
-      { icon: "align_horizontal_center", title: "Align and Distribute (Bài 13)", lockedHint: "Căn chỉnh tự động — sẽ học ở Bài 13." },
-    ];
-
-    for (const cmd of rightCommands) {
-      if (cmd.sep) {
+    INKSCAPE_COMMANDS_GROUPS.forEach((group, gIdx) => {
+      if (gIdx > 0) {
         const sep = document.createElement("div");
-        sep.className = "w-4 h-px bg-[#444] my-0.5";
+        sep.className = "w-4 h-px bg-[#444] my-0.5 shrink-0";
         commandsBar.appendChild(sep);
-        continue;
       }
-      const isLive = Boolean(cmd.action || cmd.custom);
-      const b = document.createElement("button");
-      b.type = "button";
-      b.title = cmd.title;
-      b.className = isLive ? "ink-cmd-btn" : "ink-cmd-btn ink-cmd-btn--locked";
-      b.innerHTML = `<span class="material-symbols-outlined text-[16px]">${cmd.icon}</span>`;
-      b.addEventListener("click", () => {
-        if (cmd.custom) cmd.custom();
-        else if (cmd.action) runAction(cmd.action);
-        else showStatusMsg(cmd.lockedHint, true);
-      });
-      commandsBar.appendChild(b);
-    }
+      for (const cmd of group) {
+        const isLive = !cmd.lockedHint;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.title = cmd.title;
+        b.className = isLive ? "ink-cmd-btn" : "ink-cmd-btn ink-cmd-btn--locked";
+        b.innerHTML = cmd.icon;
+        b.addEventListener("click", () => {
+          if (cmd.lockedHint) showStatusMsg(cmd.lockedHint, true);
+          else runAction(cmd.action);
+        });
+        commandsBar.appendChild(b);
+      }
+    });
+    const cmdMore = document.createElement("button");
+    cmdMore.type = "button";
+    cmdMore.className = "ink-cmd-btn mt-auto opacity-75";
+    cmdMore.title = "More commands";
+    cmdMore.innerHTML = getUpstreamIcon("go-down", "<span>▾</span>");
+    commandsBar.appendChild(cmdMore);
 
     // Build Row 2: Authentic Inkscape Tool Controls Bar (changes dynamically per tool!)
     const controlsBar = document.getElementById("inkscape-controls-bar");
@@ -748,22 +757,26 @@
         return;
       }
 
-      // Authentic Select Tool Controls Bar (matches image_e3ad42.png 1:1!)
+      // Authentic Select Tool Controls Bar (official Inkscape 1.4 icons — matches image_e3ad42.png 1:1!)
       const xVal = sel ? sel.xMm.toFixed(3) : "0.000";
       const yVal = sel ? sel.yMm.toFixed(3) : "0.000";
       const wVal = sel ? sel.wMm.toFixed(3) : "0.000";
       const hVal = sel ? sel.hMm.toFixed(3) : "0.000";
 
       controlsBar.innerHTML = `
-        <button id="ctl-rot-ccw" type="button" class="ink-ctl-btn" title="Rotate 90° counter-clockwise"><span class="material-symbols-outlined text-[16px]">rotate_left</span></button>
-        <button id="ctl-rot-cw" type="button" class="ink-ctl-btn" title="Rotate 90° clockwise"><span class="material-symbols-outlined text-[16px]">rotate_right</span></button>
-        <button id="ctl-flip-h" type="button" class="ink-ctl-btn" title="Flip selected objects horizontally (H)"><span class="material-symbols-outlined text-[16px]">flip</span></button>
-        <button id="ctl-flip-v" type="button" class="ink-ctl-btn" title="Flip selected objects vertically (V)"><span class="material-symbols-outlined text-[16px]" style="transform:rotate(90deg)">flip</span></button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--locked" title="Select all in current layer (Ctrl+A) — Vỏ UI">${getUpstreamIcon("edit-select-all")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--locked" title="Select all in all layers (Ctrl+Alt+A) — Vỏ UI">${getUpstreamIcon("edit-select-all-layers")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--locked" title="Deselect (Esc) — Vỏ UI">${getUpstreamIcon("edit-select-none")}</button>
         <span class="ink-ctl-sep"></span>
-        <button id="ctl-lower-bottom" type="button" class="ink-ctl-btn" title="Lower selection to bottom (End)"><span class="material-symbols-outlined text-[17px] text-[#4ade80]">vertical_align_bottom</span></button>
-        <button id="ctl-lower" type="button" class="ink-ctl-btn" title="Lower selection one step (PageDown)"><span class="material-symbols-outlined text-[17px] text-[#4ade80]">arrow_downward</span></button>
-        <button id="ctl-raise" type="button" class="ink-ctl-btn" title="Raise selection one step (PageUp)"><span class="material-symbols-outlined text-[17px] text-[#4ade80]">arrow_upward</span></button>
-        <button id="ctl-raise-top" type="button" class="ink-ctl-btn" title="Raise selection to top (Home)"><span class="material-symbols-outlined text-[17px] text-[#4ade80]">vertical_align_top</span></button>
+        <button id="ctl-rot-ccw" type="button" class="ink-ctl-btn" title="Rotate 90° counter-clockwise">${getUpstreamIcon("object-rotate-left")}</button>
+        <button id="ctl-rot-cw" type="button" class="ink-ctl-btn" title="Rotate 90° clockwise">${getUpstreamIcon("object-rotate-right")}</button>
+        <button id="ctl-flip-h" type="button" class="ink-ctl-btn" title="Flip selected objects horizontally (H)">${getUpstreamIcon("object-flip-horizontal")}</button>
+        <button id="ctl-flip-v" type="button" class="ink-ctl-btn" title="Flip selected objects vertically (V)">${getUpstreamIcon("object-flip-vertical")}</button>
+        <span class="ink-ctl-sep"></span>
+        <button id="ctl-lower-bottom" type="button" class="ink-ctl-btn" title="Lower selection to bottom (End)">${getUpstreamIcon("selection-bottom")}</button>
+        <button id="ctl-lower" type="button" class="ink-ctl-btn" title="Lower selection one step (PageDown)">${getUpstreamIcon("selection-lower")}</button>
+        <button id="ctl-raise" type="button" class="ink-ctl-btn" title="Raise selection one step (PageUp)">${getUpstreamIcon("selection-raise")}</button>
+        <button id="ctl-raise-top" type="button" class="ink-ctl-btn" title="Raise selection to top (Home)">${getUpstreamIcon("selection-top")}</button>
         <span class="ink-ctl-sep"></span>
         <span class="text-[#bdbdbd]">X:</span>
         <div class="ink-spinbox"><input id="ctl-x" type="number" step="1" value="${xVal}" /><span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span></div>
@@ -771,15 +784,18 @@
         <div class="ink-spinbox"><input id="ctl-y" type="number" step="1" value="${yVal}" /><span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span></div>
         <span class="text-[#bdbdbd]">W:</span>
         <div class="ink-spinbox"><input id="ctl-w" type="number" step="1" value="${wVal}" /><span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span></div>
-        <span class="material-symbols-outlined text-[14px] text-[#aaa] mx-0.5" title="Lock aspect ratio (Vỏ UI)">lock_open</span>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--locked" title="Lock aspect ratio (Vỏ UI)">${getUpstreamIcon("object-unlocked")}</button>
         <span class="text-[#bdbdbd]">H:</span>
         <div class="ink-spinbox"><input id="ctl-h" type="number" step="1" value="${hVal}" /><span class="ink-spin-btn">−</span><span class="ink-spin-btn">+</span></div>
         <select class="ink-unit-select" aria-label="Unit"><option selected>mm</option></select>
         <span class="ink-ctl-sep"></span>
-        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Scale stroke width (Vỏ UI)"><span class="material-symbols-outlined text-[15px]">line_weight</span></button>
-        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Scale rounded corners (Vỏ UI)"><span class="material-symbols-outlined text-[15px]">rounded_corner</span></button>
-        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Move gradients (Vỏ UI)"><span class="material-symbols-outlined text-[15px]">gradient</span></button>
-        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Move patterns (Vỏ UI)"><span class="material-symbols-outlined text-[15px]">grid_on</span></button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Scale stroke width (Vỏ UI)">${getUpstreamIcon("transform-affect-stroke")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Scale rounded corners (Vỏ UI)">${getUpstreamIcon("transform-affect-rounded-corners")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Move gradients (Vỏ UI)">${getUpstreamIcon("transform-affect-gradient")}</button>
+        <button type="button" class="ink-ctl-btn ink-ctl-btn--active" title="Move patterns (Vỏ UI)">${getUpstreamIcon("transform-affect-pattern")}</button>
+        <span class="flex-1"></span>
+        <button type="button" class="ink-ctl-btn" title="Enable snapping (%) — Vỏ UI">${getUpstreamIcon("snap")}</button>
+        <button type="button" class="ink-ctl-btn opacity-75" title="Toggle dock panel">‹</button>
       `;
 
       document.getElementById("ctl-rot-ccw").onclick = () => engine.rotateSelectedBy(-90);

@@ -177,23 +177,63 @@ body.ink-fullscreen-mode #lesson-sidebar {
   padding: 0 18px 0 6px;
 }
 
-/* Left 4-Column Inkscape Toolbox */
+/* Official Inkscape 1.4 GTK Dark Multicolor Symbolic SVG Styling */
+.ink-sym-svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  fill: #d8d8d8;
+  color: #d8d8d8;
+  flex-shrink: 0;
+}
+
+.ink-sym-svg path,
+.ink-sym-svg rect,
+.ink-sym-svg circle,
+.ink-sym-svg ellipse,
+.ink-sym-svg polygon {
+  fill: currentColor;
+}
+
+.ink-sym-svg .base {
+  fill: #d8d8d8 !important;
+}
+
+.ink-sym-svg .warning {
+  fill: #f04b93 !important;
+}
+
+.ink-sym-svg .success {
+  fill: #37d67a !important;
+}
+
+.ink-sym-svg .error {
+  fill: #4aa3f5 !important;
+}
+
+.ink-ctl-btn--active .ink-sym-svg,
+.ink-tool-btn--active .ink-sym-svg {
+  fill: #ffffff;
+  color: #ffffff;
+}
+
+/* Left 5-Column Inkscape Toolbox (matches exact 3-5-4-4-4-3 Windows Desktop layout) */
 .ink-toolbox-panel {
-  width: 108px;
+  width: 122px;
   background-color: #2d2d2d;
   border-right: 1px solid #1e1e1e;
-  padding: 6px 5px;
+  padding: 5px 4px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   overflow-y: auto;
   flex-shrink: 0;
 }
 
 .ink-tool-row {
   display: grid;
-  grid-template-columns: repeat(4, 22px);
-  gap: 3px;
+  grid-template-columns: repeat(5, 22px);
+  gap: 2px;
   padding-bottom: 5px;
   border-bottom: 1px solid #3b3b3b;
 }
@@ -277,12 +317,71 @@ body.ink-fullscreen-mode #lesson-sidebar {
 .ink-desk-viewport {
   width: 100%;
   height: 100%;
-  overflow: auto;
+  overflow: scroll;
   background-color: #555555;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 28px;
+  scrollbar-color: #848484 #3d3d3d;
+  scrollbar-width: thin;
+}
+
+.ink-desk-viewport::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.ink-desk-viewport::-webkit-scrollbar-track,
+.ink-desk-viewport::-webkit-scrollbar-corner {
+  background: #3d3d3d;
+}
+
+.ink-desk-viewport::-webkit-scrollbar-thumb {
+  background: #848484;
+  border-radius: 5px;
+  border: 2px solid #3d3d3d;
+}
+
+.ink-desk-viewport::-webkit-scrollbar-thumb:hover {
+  background: #a2a2a2;
+}
+
+.ink-palette-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.ink-palette-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ink-palette-right-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 4px;
+  border-left: 1px solid #3d3d3d;
+  flex-shrink: 0;
+}
+
+.ink-palette-ctrl-btn {
+  width: 18px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #cfcfcf;
+  font-size: 11px;
+  border-radius: 2px;
+}
+
+.ink-palette-ctrl-btn:hover {
+  background: #424242;
+  color: #ffffff;
 }
 
 .ink-a4-svg {

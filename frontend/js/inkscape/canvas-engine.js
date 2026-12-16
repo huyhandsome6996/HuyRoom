@@ -206,9 +206,21 @@ export class InkscapeCanvasEngine {
   }
 
   setZoom(scale) {
-    this.zoom = Math.max(0.35, Math.min(2.5, Number(scale) || 0.66));
+    this.zoom = Math.max(0.2, Math.min(2.5, Number(scale) || 0.66));
     this.svg.style.width = `${Math.round(PAGE_W * this.zoom)}px`;
     this.svg.style.height = `${Math.round(PAGE_H * this.zoom)}px`;
+    this.onViewportChange(this.getViewportMetrics());
+  }
+
+  fitPage(padding = 20) {
+    const rect = this.wrapper.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scaleX = (rect.width - padding * 2) / PAGE_W;
+    const scaleY = (rect.height - padding * 2) / PAGE_H;
+    const best = Math.max(0.2, Math.min(1.5, Math.min(scaleX, scaleY)));
+    this.setZoom(best);
+    this.wrapper.scrollLeft = Math.max(0, (this.wrapper.scrollWidth - this.wrapper.clientWidth) / 2);
+    this.wrapper.scrollTop = Math.max(0, (this.wrapper.scrollHeight - this.wrapper.clientHeight) / 2);
     this.onViewportChange(this.getViewportMetrics());
   }
 
