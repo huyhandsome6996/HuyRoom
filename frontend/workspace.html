@@ -477,6 +477,8 @@
         editor.setReadOnly(isLocked);
       }
       langSelect.disabled = isLocked;
+      const resetBtn = document.getElementById("btn-reset");
+      if (resetBtn) resetBtn.disabled = isLocked;
       if (currentBroadcastMode === "off") {
         broadcastModePill.hidden = true;
       } else if (currentBroadcastMode === "sync") {
@@ -576,6 +578,24 @@
             editor.applyRemoteValue(msg.content, msg.highlight_line || null);
             saveDraft({ content: msg.content, revision, language: langSelect.value });
           }
+        } else if (msg.type === "teacher_broadcast_run") {
+          if (msg.language && FILE_NAMES[msg.language] && langSelect.value !== msg.language) {
+            langSelect.value = msg.language;
+            langPill.textContent = msg.language;
+            editorFilename.textContent = FILE_NAMES[msg.language];
+            editor.setLanguage(msg.language);
+          }
+          if (typeof msg.content === "string") {
+            editor.applyRemoteValue(msg.content);
+            saveDraft({ content: msg.content, revision, language: langSelect.value });
+          }
+          if (typeof msg.stdin === "string") {
+            stdinInput.value = msg.stdin;
+            saveDraft({ stdin: msg.stdin });
+          }
+          if (typeof executeStudentCode === "function") {
+            executeStudentCode({ isBroadcastRun: true });
+          }
         } else if (msg.type === "kicked") {
           wsClient.close();
           if (session?.room_code) localStorage.removeItem(`huyroom_student_${session.room_code}`);
@@ -644,12 +664,14 @@
 
     const runner = new HybridCodeRunner({ timeoutMs: 5000 });
 
-    btnRun.addEventListener("click", async () => {
+    async function executeStudentCode({ isBroadcastRun = false } = {}) {
       btnRun.disabled = true;
-      runMeta.textContent = "Đang chạy...";
+      runMeta.textContent = isBroadcastRun ? "📡 Đang chạy theo thầy..." : "Đang chạy...";
       runMeta.className = "bg-lilac-pastel text-on-lilac-pastel font-code text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums";
       outputBox.className = "hr-output-box hr-output-box--idle hr-scroll flex-1 min-h-[100px]";
-      outputBox.textContent = "Đang biên dịch và thực thi mã nguồn...";
+      outputBox.textContent = isBroadcastRun
+        ? "Đang chạy đồng loạt theo màn hình giáo viên..."
+        : "Đang biên dịch và thực thi mã nguồn...";
 
       try {
         const code = editor.getValue();
@@ -696,7 +718,9 @@
       } finally {
         btnRun.disabled = false;
       }
-    });
+    }
+
+    btnRun.addEventListener("click", () => executeStudentCode());
 
     btnAiHint.addEventListener("click", async () => {
       if (btnAiHint.disabled) return;

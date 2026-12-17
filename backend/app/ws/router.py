@@ -210,6 +210,26 @@ async def _handle_teacher_loop(websocket: WebSocket, room_code: str, room_id: st
                 },
             )
 
+        elif msg_type == "teacher_broadcast_run":
+            bstate = room_hub.get_broadcast_state(room_code)
+            if bstate["mode"] == "off":
+                continue
+            content = str(msg.get("content", ""))
+            stdin_text = str(msg.get("stdin", ""))
+            language = str(msg.get("language") or bstate["language"] or "python")
+            teacher_name = str(msg.get("teacher_name") or bstate["teacher_name"] or "Giáo viên")
+            await room_hub.broadcast_to_students(
+                room_code,
+                {
+                    "type": "teacher_broadcast_run",
+                    "mode": bstate["mode"],
+                    "content": content,
+                    "stdin": stdin_text,
+                    "language": language,
+                    "teacher_name": teacher_name,
+                },
+            )
+
         elif msg_type == "teacher_edit":
             pid = msg.get("participant_id")
             content = str(msg.get("content", ""))

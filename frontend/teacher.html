@@ -197,6 +197,20 @@
           </div>
         </div>
 
+        <!-- Pinned Teacher Board Card (always return to teacher's own screen) -->
+        <button id="btn-teacher-board" type="button" class="w-full text-left bg-lilac-pastel border-2 border-primary rounded-md p-fib-13 flex items-center justify-between gap-fib-13 cursor-pointer transition-colors duration-state-change shrink-0">
+          <div class="flex items-center gap-fib-13 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-primary text-on-primary font-headline text-label-sm flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">co_present</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-headline text-body-lg text-on-surface truncate">Bảng của thầy</p>
+              <p class="font-body text-label-sm text-on-surface-variant truncate">Quay lại code mẫu &amp; phát đồng loạt</p>
+            </div>
+          </div>
+          <span id="teacher-board-badge" class="bg-primary text-on-primary font-label text-label-sm px-fib-8 py-fib-5 rounded-full shrink-0">Đang xem</span>
+        </button>
+
         <!-- Scrollable Student Cards -->
         <div id="student-list" class="hr-scroll flex-1 flex flex-col gap-fib-8 pr-fib-5">
           <p class="text-on-surface-variant text-label-sm py-fib-13">Chưa có học sinh nào vào phòng. Hãy sao chép link mời gửi cho lớp nhé!</p>
@@ -823,9 +837,77 @@
       // ignore
     }
 
+    const btnTeacherBoard = document.getElementById("btn-teacher-board");
+    const teacherBoardBadge = document.getElementById("teacher-board-badge");
+
+    function updateTeacherBoardCardUI() {
+      const isTeacherBoard = !selectedStudentId;
+      if (btnTeacherBoard) {
+        btnTeacherBoard.className = isTeacherBoard
+          ? "w-full text-left bg-lilac-pastel border-2 border-primary rounded-md p-fib-13 flex items-center justify-between gap-fib-13 cursor-pointer transition-colors duration-state-change shrink-0"
+          : "w-full text-left bg-surface-container-low hover:bg-lilac-pastel/60 border border-outline-variant rounded-md p-fib-13 flex items-center justify-between gap-fib-13 cursor-pointer transition-colors duration-state-change shrink-0";
+      }
+      if (teacherBoardBadge) {
+        teacherBoardBadge.className = isTeacherBoard
+          ? "bg-primary text-on-primary font-label text-label-sm px-fib-8 py-fib-5 rounded-full shrink-0"
+          : "bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm px-fib-8 py-fib-5 rounded-full shrink-0";
+        teacherBoardBadge.textContent = isTeacherBoard ? "Đang xem" : "Quay lại";
+      }
+    }
+
+    function selectTeacherBoard() {
+      selectedStudentId = null;
+      localStorage.removeItem(TEACHER_SELECTED_KEY);
+      document.getElementById("watching-title").textContent = "Bảng của thầy • Code mẫu";
+      const liveStatus = document.getElementById("live-status");
+      if (broadcastMode === "lock") {
+        liveStatus.className = "inline-flex items-center gap-fib-8 bg-error-container text-on-error-container border border-error font-label text-label-sm px-fib-13 py-fib-5 rounded-full";
+        liveStatus.textContent = "Đang khóa & phát đồng loạt";
+      } else if (broadcastMode === "sync") {
+        liveStatus.className = "inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full";
+        liveStatus.textContent = "Đang phát đồng loạt";
+      } else {
+        liveStatus.className = "inline-flex items-center gap-fib-8 bg-surface-container-low text-on-surface-variant font-label text-label-sm px-fib-13 py-fib-5 rounded-full";
+        liveStatus.textContent = "Màn hình giáo viên";
+      }
+
+      wsClient.send({ type: "teacher_focus_student", participant_id: null });
+      const savedDraft = localStorage.getItem(TEACHER_DRAFT_KEY) ?? initialTeacherCode;
+      editor.setLanguage(classLangSelect.value === "inkscape" ? "xml" : classLangSelect.value);
+      editor.applyRemoteValue(savedDraft);
+
+      try {
+        const savedOut = JSON.parse(localStorage.getItem(TEACHER_OUTPUT_KEY) || "null");
+        if (savedOut && savedOut.status) {
+          renderOutputBox(savedOut.status, savedOut.stdout || "", savedOut.stderr || "", savedOut.runtimeMs ?? 0);
+        } else {
+          renderOutputBox("idle", "(Chưa chạy thử code trên bảng của thầy)", "", 0);
+        }
+      } catch {
+        renderOutputBox("idle", "(Chưa chạy thử code trên bảng của thầy)", "", 0);
+      }
+
+      if (broadcastMode !== "off") {
+        wsClient.send({
+          type: "teacher_broadcast_content",
+          content: savedDraft,
+          language: classLangSelect.value,
+          teacher_name: teacherData.teacher_name || "Giáo viên",
+        });
+      }
+
+      updateTeacherBoardCardUI();
+      renderStudentList();
+      renderAiHintLog(null);
+    }
+
+    btnTeacherBoard?.addEventListener("click", selectTeacherBoard);
+    updateTeacherBoardCardUI();
+
     async function selectStudent(pid) {
       selectedStudentId = pid;
       localStorage.setItem(TEACHER_SELECTED_KEY, pid);
+      updateTeacherBoardCardUI();
       const st = studentsMap.get(pid);
       document.getElementById("watching-title").textContent = `${st?.display_name || pid} • Live Inspector`;
       const liveStatus = document.getElementById("live-status");
@@ -998,6 +1080,15 @@
         const code = editor.getValue();
         if (!selectedStudentId) {
           localStorage.setItem(TEACHER_DRAFT_KEY, code);
+        }
+        if (broadcastMode !== "off") {
+          wsClient.send({
+            type: "teacher_broadcast_run",
+            content: code,
+            stdin: teacherStdin.value,
+            language: classLangSelect.value,
+            teacher_name: teacherData.teacher_name || "Giáo viên",
+          });
         }
         const result = await teacherRunner.run({
           language: classLangSelect.value,

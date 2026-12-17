@@ -158,6 +158,17 @@
         </div>
       </div>
 
+      <div class="px-2.5 pt-2.5 pb-1 shrink-0">
+        <button id="btn-teacher-board" type="button" class="w-full text-left bg-gradient-to-r from-[#fce7f3] to-[#ede9fe] border-2 border-[#ec4899] rounded-2xl p-2.5 flex items-center gap-2.5 shadow-sm transition-all cursor-pointer">
+          <span class="w-9 h-9 rounded-full bg-white border-2 border-[#f472b6] flex items-center justify-center text-[18px] shadow-sm shrink-0">🎨</span>
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-[12px] text-[#4c1d95] leading-tight truncate">Bảng vẽ của thầy</div>
+            <div class="text-[10px] text-[#7c3aed] truncate">Quay lại vẽ mẫu &amp; phát lớp</div>
+          </div>
+          <span id="teacher-board-badge" class="px-2 py-0.5 rounded-full bg-[#ec4899] text-white text-[9.5px] font-bold shrink-0">Đang xem</span>
+        </button>
+      </div>
+
       <div id="student-list" class="flex-1 overflow-y-auto p-2.5 flex flex-col gap-2">
         <div class="bg-white/80 border border-dashed border-[#f472b6] rounded-2xl p-3 text-center text-[#6b21a8] text-[11.5px] leading-relaxed">
           <div class="text-[22px] mb-1">🎨</div>
@@ -505,6 +516,7 @@
       }
     }
 
+    const TEACHER_INK_DRAFT_KEY = `huyroom_teacher_ink_draft_${roomCode}`;
     const canvasHost = document.getElementById("inkscape-canvas-host");
     const engine = new InkscapeCanvasEngine({
       container: canvasHost,
@@ -512,6 +524,7 @@
       onChange: (svgText) => {
         updateSvgBadge();
         if (!selectedStudentId) {
+          try { localStorage.setItem(TEACHER_INK_DRAFT_KEY, svgText); } catch {}
           if (broadcastMode !== "off" && wsClient) {
             wsClient.send({
               type: "teacher_broadcast_content",
@@ -850,11 +863,66 @@
       }
     }
 
+    const btnTeacherBoard = document.getElementById("btn-teacher-board");
+    const teacherBoardBadge = document.getElementById("teacher-board-badge");
+
+    function updateTeacherBoardCardUI() {
+      const isTeacherBoard = !selectedStudentId;
+      if (btnTeacherBoard) {
+        btnTeacherBoard.className = isTeacherBoard
+          ? "w-full text-left bg-gradient-to-r from-[#fce7f3] to-[#ede9fe] border-2 border-[#ec4899] rounded-2xl p-2.5 flex items-center gap-2.5 shadow-sm transition-all cursor-pointer"
+          : "w-full text-left bg-white/90 hover:bg-[#fdf2f8] border border-[#e9d5ff] rounded-2xl p-2.5 flex items-center gap-2.5 transition-all cursor-pointer";
+      }
+      if (teacherBoardBadge) {
+        teacherBoardBadge.className = isTeacherBoard
+          ? "px-2 py-0.5 rounded-full bg-[#ec4899] text-white text-[9.5px] font-bold shrink-0"
+          : "px-2 py-0.5 rounded-full bg-[#f3e8ff] text-[#7e22ce] text-[9.5px] font-bold shrink-0";
+        teacherBoardBadge.textContent = isTeacherBoard ? "Đang xem" : "Quay lại";
+      }
+    }
+
+    function selectTeacherBoard() {
+      if (selectedStudentId) {
+        sendTeacherCursor({ active: false });
+      }
+      selectedStudentId = null;
+      activeStudentLabel.textContent = broadcastMode === "lock"
+        ? "Bảng vẽ của thầy (🔒 Khóa & phát lớp)"
+        : (broadcastMode === "sync" ? "Bảng vẽ của thầy (📡 Phát đồng loạt)" : "Bảng vẽ của thầy (Mẫu)");
+      showStatusMsg("Đã quay lại bảng vẽ của thầy!", true);
+      updateTeacherBoardCardUI();
+      renderStudentList();
+      renderAiHintLog(null);
+
+      wsClient.send({ type: "teacher_focus_student", participant_id: null });
+      const savedSvg = localStorage.getItem(TEACHER_INK_DRAFT_KEY) || "";
+      if (savedSvg && savedSvg.includes("<svg")) {
+        engine.importSVG(savedSvg);
+      } else {
+        engine.clear();
+      }
+      updateSvgBadge();
+      requestAnimationFrame(() => engine.fitPage(24));
+
+      if (broadcastMode !== "off") {
+        wsClient.send({
+          type: "teacher_broadcast_content",
+          content: engine.exportSVG(),
+          language: "inkscape",
+          teacher_name: teacherDisplayName,
+        });
+      }
+    }
+
+    btnTeacherBoard?.addEventListener("click", selectTeacherBoard);
+    updateTeacherBoardCardUI();
+
     async function selectStudent(pid) {
       if (selectedStudentId && selectedStudentId !== pid) {
         sendTeacherCursor({ active: false });
       }
       selectedStudentId = pid;
+      updateTeacherBoardCardUI();
       const st = studentsMap.get(pid);
       activeStudentLabel.textContent = `Đang sửa bài: ${st?.display_name || pid} (Live 🐾)`;
       showStatusMsg(`Đang sửa trực tiếp bài của ${st?.display_name || pid} — mọi thao tác & con trỏ 🐾 của thầy đang phát live!`, true);
