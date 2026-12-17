@@ -164,16 +164,22 @@
           <span id="btn-fullscreen-label" class="hidden xl:inline">Toàn màn hình (K)</span>
         </button>
 
+        <!-- Reset Layout to Golden Ratio -->
+        <button id="btn-reset-layout" type="button" title="Đặt lại bố cục về chuẩn Tỷ lệ vàng (38.2% / 61.8%)" class="hidden lg:inline-flex items-center justify-center gap-fib-5 bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-8 rounded-full transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard_customize</span>
+          <span class="hidden 2xl:inline">Tỷ lệ vàng</span>
+        </button>
+
         <!-- Theme Palette Switcher -->
         <div id="theme-switcher-mount"></div>
       </div>
     </header>
 
     <!-- Main Dashboard: Horizontal Golden Ratio Split (38.2% Left Roster / 61.8% Right Inspector) -->
-    <main class="flex-1 min-h-0 p-fib-13 lg:p-fib-21 grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 items-stretch">
+    <main id="teacher-main-grid" class="flex-1 min-h-0 p-fib-13 lg:p-fib-21 grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 items-stretch">
 
       <!-- Left Column (38.2%): Live Classroom Roster -->
-      <section class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
+      <section id="teacher-roster-panel" class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
         <div class="flex items-center justify-between gap-fib-8 shrink-0">
           <h1 class="font-headline text-title-lg text-on-surface">Danh sách lớp trực tuyến</h1>
           <span class="inline-flex items-center gap-fib-8 bg-mint-pastel text-on-mint-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full tabular-nums">
@@ -221,7 +227,7 @@
       <div id="teacher-right-col" class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
 
         <!-- Top Area (61.8%): Live Student Code Inspector -->
-        <section class="bg-surface-container border border-outline-variant rounded-lg flex flex-col overflow-hidden hr-shadow-card min-w-0 min-h-0">
+        <section id="teacher-editor-panel" class="bg-surface-container border border-outline-variant rounded-lg flex flex-col overflow-hidden hr-shadow-card min-w-0 min-h-0">
           <div class="px-fib-21 py-fib-13 border-b border-outline-variant bg-surface-container flex flex-wrap items-center justify-between gap-fib-13 shrink-0">
             <div class="flex items-center gap-fib-13 flex-wrap">
               <h2 id="watching-title" class="font-headline text-title-lg text-on-surface">Chọn một học sinh để xem &amp; sửa code</h2>
@@ -265,10 +271,10 @@
         </section>
 
         <!-- Bottom Area (38.2%): Synced Student Output (61.8%) & AI Hint Log (38.2%) -->
-        <section class="grid grid-cols-1 md:grid-cols-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+        <section id="teacher-bottom-row" class="grid grid-cols-1 md:grid-cols-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
 
           <!-- Latest Run Output / Stderr -->
-          <div class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-8 hr-shadow-card min-h-0 overflow-hidden">
+          <div id="teacher-output-panel" class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-8 hr-shadow-card min-h-0 overflow-hidden">
             <div class="flex items-center justify-between gap-fib-8 flex-wrap shrink-0">
               <h2 class="font-headline text-title-lg text-on-surface flex items-center gap-fib-8">
                 <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">terminal</span>
@@ -354,8 +360,53 @@
     import { initFullscreenShortcut } from "/js/fullscreen.js";
     import { initThemeSwitcher } from "/js/theme.js";
     import { InkscapeCanvasEngine } from "/js/inkscape/canvas-engine.js";
+    import { initGoldenLayoutResizer, GOLDEN_SMALL, GOLDEN_LARGE } from "/js/layout-resizer.js";
 
     initThemeSwitcher(document.getElementById("theme-switcher-mount"));
+
+    initGoldenLayoutResizer({
+      storageKey: "huyroom_teacher_layout_v1",
+      resetButton: document.getElementById("btn-reset-layout"),
+      splits: [
+        { id: "mainCol", el: document.getElementById("teacher-main-grid"), axis: "col", defaultPct: GOLDEN_SMALL, minPct: 18, maxPct: 58 },
+        { id: "rightRow", el: document.getElementById("teacher-right-col"), axis: "row", defaultPct: GOLDEN_LARGE, minPct: 28, maxPct: 82 },
+        { id: "bottomCol", el: document.getElementById("teacher-bottom-row"), axis: "col", defaultPct: GOLDEN_LARGE, minPct: 28, maxPct: 82 },
+      ],
+      corners: [
+        {
+          panel: document.getElementById("teacher-roster-panel"),
+          corner: "br",
+          colSplitId: "mainCol",
+          title: "Kéo góc để chỉnh độ rộng Danh sách lớp • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("teacher-editor-panel"),
+          corner: "bl",
+          colSplitId: "mainCol",
+          rowSplitId: "rightRow",
+          title: "Nắm góc kéo 2 chiều chỉnh độ rộng & chiều cao Khung code • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("teacher-editor-panel"),
+          corner: "br",
+          rowSplitId: "rightRow",
+          title: "Kéo góc để chỉnh chiều cao Khung code • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("teacher-output-panel"),
+          corner: "tr",
+          colSplitId: "bottomCol",
+          rowSplitId: "rightRow",
+          title: "Nắm góc kéo 2 chiều chỉnh Kết quả chạy & Nhật ký AI • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("teacher-output-panel"),
+          corner: "br",
+          colSplitId: "bottomCol",
+          title: "Kéo góc để chia lại Kết quả chạy & Nhật ký AI • Nháy đúp về Tỷ lệ vàng",
+        },
+      ],
+    });
 
     initFullscreenShortcut({
       buttonEl: document.getElementById("btn-fullscreen"),

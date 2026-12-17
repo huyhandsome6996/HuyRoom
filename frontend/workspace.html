@@ -150,19 +150,25 @@
           <span id="btn-fullscreen-label" class="hidden md:inline">Toàn màn hình (K)</span>
         </button>
 
+        <!-- Reset Layout to Golden Ratio -->
+        <button id="btn-reset-layout" type="button" title="Đặt lại bố cục về chuẩn Tỷ lệ vàng (38.2% / 61.8%)" class="hidden lg:inline-flex items-center justify-center gap-fib-5 bg-surface-container-low hover:bg-lilac-pastel text-on-surface border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-8 rounded-full transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard_customize</span>
+          <span class="hidden 2xl:inline">Tỷ lệ vàng</span>
+        </button>
+
         <!-- Theme Palette Switcher -->
         <div id="theme-switcher-mount"></div>
       </div>
     </header>
 
     <!-- Main Workspace: Horizontal Golden Ratio Split (38.2% Left / 61.8% Right) -->
-    <main class="flex-1 min-h-0 p-fib-13 lg:p-fib-21 grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 items-stretch">
+    <main id="ws-main-grid" class="flex-1 min-h-0 p-fib-13 lg:p-fib-21 grid grid-cols-1 lg:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 items-stretch">
 
       <!-- Left Column (38.2%): Vertical Golden Ratio Split (61.8% Problem / 38.2% AI Hint Buddy) -->
-      <div class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+      <div id="ws-left-col" class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
 
         <!-- Top Area (61.8%): Problem Statement Card -->
-        <section class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
+        <section id="ws-problem-panel" class="bg-surface-container border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
           <div class="flex items-center justify-between gap-fib-8 flex-wrap shrink-0">
             <span class="bg-lilac-pastel text-on-lilac-pastel font-label text-label-sm px-fib-13 py-fib-5 rounded-full">
               Đề bài thực hành
@@ -182,7 +188,7 @@
         </section>
 
         <!-- Bottom Area (38.2%): AI Hint Buddy Card in Warm Peach (#FFF1E6) -->
-        <section class="bg-peach-pastel border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
+        <section id="ws-ai-panel" class="bg-peach-pastel border border-outline-variant rounded-lg p-fib-21 flex flex-col gap-fib-13 hr-shadow-card min-w-0 min-h-0 overflow-hidden">
           <div class="flex items-center justify-between gap-fib-13 flex-wrap shrink-0">
             <div class="flex items-center gap-fib-13">
               <img src="/assets/mascot-avatar.png" alt="Trợ lý AI Gợi ý" class="w-10 h-10 rounded-full object-cover border-2 border-surface-container shadow-sm shrink-0" />
@@ -207,10 +213,10 @@
       </div>
 
       <!-- Right Column (61.8%): Vertical Golden Ratio Split (61.8% Monaco Editor / 38.2% Stdin & Output) -->
-      <div class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+      <div id="ws-right-col" class="grid grid-cols-1 lg:grid-rows-[61.8fr_38.2fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
 
         <!-- Top Area (61.8%): Monaco Code Editor Panel -->
-        <section class="bg-surface-container border border-outline-variant rounded-lg flex flex-col overflow-hidden hr-shadow-card min-w-0 min-h-0">
+        <section id="ws-editor-panel" class="bg-surface-container border border-outline-variant rounded-lg flex flex-col overflow-hidden hr-shadow-card min-w-0 min-h-0">
           <!-- Editor Toolbar -->
           <div class="px-fib-21 py-fib-13 border-b border-outline-variant bg-surface-container flex flex-wrap items-center justify-between gap-fib-13 shrink-0">
             <div class="flex items-center gap-fib-13 flex-wrap">
@@ -246,10 +252,10 @@
         </section>
 
         <!-- Bottom Area (38.2%): Console & Stdin Split Horizontally (38.2% Stdin / 61.8% Output & Errors) -->
-        <section class="grid grid-cols-1 md:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
+        <section id="ws-bottom-row" class="grid grid-cols-1 md:grid-cols-[38.2fr_61.8fr] gap-fib-13 lg:gap-fib-21 min-w-0 min-h-0">
 
           <!-- Input (stdin) -->
-          <div class="bg-surface-container border border-outline-variant rounded-lg p-fib-13 flex flex-col gap-fib-8 hr-shadow-card min-h-0">
+          <div id="ws-stdin-panel" class="bg-surface-container border border-outline-variant rounded-lg p-fib-13 flex flex-col gap-fib-8 hr-shadow-card min-h-0">
             <label for="stdin-input" class="font-headline text-label-sm text-on-surface flex items-center gap-fib-5 shrink-0">
               <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">input</span>
               <span>Input (stdin)</span>
@@ -286,8 +292,61 @@
     import { HybridCodeRunner } from "/js/compiler/runner.js";
     import { initFullscreenShortcut } from "/js/fullscreen.js";
     import { initThemeSwitcher } from "/js/theme.js";
+    import { initGoldenLayoutResizer, GOLDEN_SMALL, GOLDEN_LARGE } from "/js/layout-resizer.js";
 
     initThemeSwitcher(document.getElementById("theme-switcher-mount"));
+
+    initGoldenLayoutResizer({
+      storageKey: "huyroom_student_layout_v1",
+      resetButton: document.getElementById("btn-reset-layout"),
+      splits: [
+        { id: "mainCol", el: document.getElementById("ws-main-grid"), axis: "col", defaultPct: GOLDEN_SMALL, minPct: 18, maxPct: 58 },
+        { id: "leftRow", el: document.getElementById("ws-left-col"), axis: "row", defaultPct: GOLDEN_LARGE, minPct: 25, maxPct: 80 },
+        { id: "rightRow", el: document.getElementById("ws-right-col"), axis: "row", defaultPct: GOLDEN_LARGE, minPct: 28, maxPct: 82 },
+        { id: "bottomCol", el: document.getElementById("ws-bottom-row"), axis: "col", defaultPct: GOLDEN_SMALL, minPct: 20, maxPct: 68 },
+      ],
+      corners: [
+        {
+          panel: document.getElementById("ws-problem-panel"),
+          corner: "br",
+          colSplitId: "mainCol",
+          rowSplitId: "leftRow",
+          title: "Nắm góc kéo 2 chiều chỉnh Đề bài & Trợ lý AI • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("ws-ai-panel"),
+          corner: "br",
+          colSplitId: "mainCol",
+          title: "Kéo góc để chỉnh độ rộng cột trái • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("ws-editor-panel"),
+          corner: "bl",
+          colSplitId: "mainCol",
+          rowSplitId: "rightRow",
+          title: "Nắm góc kéo 2 chiều chỉnh độ rộng & chiều cao Khung code • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("ws-editor-panel"),
+          corner: "br",
+          rowSplitId: "rightRow",
+          title: "Kéo góc để chỉnh chiều cao Khung code • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("ws-stdin-panel"),
+          corner: "tr",
+          colSplitId: "bottomCol",
+          rowSplitId: "rightRow",
+          title: "Nắm góc kéo 2 chiều chỉnh Input & Kết quả chạy • Nháy đúp về Tỷ lệ vàng",
+        },
+        {
+          panel: document.getElementById("ws-stdin-panel"),
+          corner: "br",
+          colSplitId: "bottomCol",
+          title: "Kéo góc để chia lại Input & Kết quả chạy • Nháy đúp về Tỷ lệ vàng",
+        },
+      ],
+    });
 
     initFullscreenShortcut({
       buttonEl: document.getElementById("btn-fullscreen"),
