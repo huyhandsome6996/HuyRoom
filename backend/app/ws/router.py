@@ -32,10 +32,12 @@ async def classroom_websocket(
                 return
             await room_hub.connect_teacher(code, websocket)
             overview = room_service.get_room_overview(db, room, include_participants=True)
+            bstate = room_hub.get_broadcast_state(code)
             await websocket.send_json(
                 {
                     "type": "room_state",
                     "ai_enabled": room.ai_enabled,
+                    "broadcast_mode": bstate["mode"],
                     "participants": [p.model_dump(mode="json") for p in overview.participants],
                 }
             )
@@ -60,6 +62,19 @@ async def classroom_websocket(
                 .values(is_online=True)
             )
             db.commit()
+
+            bstate = room_hub.get_broadcast_state(code)
+            if bstate["mode"] != "off":
+                await websocket.send_json(
+                    {
+                        "type": "broadcast_mode_updated",
+                        "mode": bstate["mode"],
+                        "content": bstate["content"],
+                        "language": bstate["language"],
+                        "revision": bstate["revision"],
+                        "teacher_name": bstate["teacher_name"],
+                    }
+                )
 
             await room_hub.send_to_teachers(
                 code,
@@ -137,70 +152,150 @@ async def _handle_teacher_loop(websocket: WebSocket, room_code: str, room_id: st
                     }
                 )
 
+        elif msg_type == "set_broadcast_mode":
+            mode = str(msg.get("mode", "off"))
+            if mode not in ("off", "sync", "lock"):
+                continue
+            content = msg.get("content")
+            language = msg.get("language")
+            teacher_name = str(msg.get("teacher_name") or "Giáo viên")
+            prev = room_hub.get_broadcast_state(room_code)
+            next_rev = prev["revision"] + (1 if content is not None else 0)
+            bstate = room_hub.set_broadcast_state(
+                room_code,
+                mode=mode,
+                content=str(content) if content is not None else None,
+                language=str(language) if language is not None else None,
+                revision=next_rev,
+                teacher_name=teacher_name,
+            )
+            await room_hub.broadcast_room(
+                room_code,
+                {
+                    "type": "broadcast_mode_updated",
+                    "mode": bstate["mode"],
+                    "content": bstate["content"] if mode != "off" else None,
+                    "language": bstate["language"],
+                    "revision": bstate["revision"],
+                    "teacher_name": bstate["teacher_name"],
+                },
+            )
+
+        elif msg_type == "teacher_broadcast_content":
+            bstate = room_hub.get_broadcast_state(room_code)
+            if bstate["mode"] == "off":
+                continue
+            content = str(msg.get("content", ""))
+            language = str(msg.get("language") or bstate["language"] or "python")
+            teacher_name = str(msg.get("teacher_name") or bstate["teacher_name"] or "Giáo viên")
+            next_rev = bstate["revision"] + 1
+            room_hub.set_broadcast_state(
+                room_code,
+                content=content,
+                language=language,
+                revision=next_rev,
+                teacher_name=teacher_name,
+            )
+            await room_hub.broadcast_to_students(
+                room_code,
+                {
+                    "type": "teacher_broadcast_sync",
+                    "mode": bstate["mode"],
+                    "content": content,
+                    "language": language,
+                    "revision": next_rev,
+                    "cursor": msg.get("cursor"),
+                    "highlight_line": msg.get("highlight_line"),
+                    "teacher_name": teacher_name,
+                },
+            )
+
         elif msg_type == "teacher_edit":
             pid = msg.get("participant_id")
             content = str(msg.get("content", ""))
             revision = int(msg.get("revision", 0))
             language = str(msg.get("language", "python"))
-            if not pid:
-                continue
+            bstate = room_hub.get_broadcast_state(room_code)
 
-            room_hub.cache_code(
-                room_code,
-                pid,
-                {
-                    "content": content,
-                    "revision": revision,
-                    "language": language,
-                    "last_editor_role": "teacher",
-                },
-            )
-            await room_hub.send_to_student(
-                room_code,
-                pid,
-                {
-                    "type": "code_sync_from_teacher",
-                    "content": content,
-                    "revision": revision,
-                    "cursor": msg.get("cursor"),
-                    "highlight_line": msg.get("highlight_line"),
-                },
-            )
-            with SessionLocal() as db:
-                room_service.upsert_code_snapshot(
-                    db,
-                    room_id=room_id,
-                    participant_id=pid,
+            if pid:
+                room_hub.cache_code(
+                    room_code,
+                    pid,
+                    {
+                        "content": content,
+                        "revision": revision,
+                        "language": language,
+                        "last_editor_role": "teacher",
+                    },
+                )
+                await room_hub.send_to_student(
+                    room_code,
+                    pid,
+                    {
+                        "type": "code_sync_from_teacher",
+                        "content": content,
+                        "revision": revision,
+                        "cursor": msg.get("cursor"),
+                        "highlight_line": msg.get("highlight_line"),
+                    },
+                )
+                with SessionLocal() as db:
+                    room_service.upsert_code_snapshot(
+                        db,
+                        room_id=room_id,
+                        participant_id=pid,
+                        content=content,
+                        revision=revision,
+                        language=language,
+                        editor_role="teacher",
+                    )
+
+            if bstate["mode"] in ("sync", "lock"):
+                next_rev = bstate["revision"] + 1
+                room_hub.set_broadcast_state(
+                    room_code,
                     content=content,
-                    revision=revision,
                     language=language,
-                    editor_role="teacher",
+                    revision=next_rev,
+                )
+                await room_hub.broadcast_to_students(
+                    room_code,
+                    {
+                        "type": "teacher_broadcast_sync",
+                        "mode": bstate["mode"],
+                        "content": content,
+                        "language": language,
+                        "revision": next_rev,
+                        "cursor": msg.get("cursor"),
+                        "highlight_line": msg.get("highlight_line"),
+                        "teacher_name": bstate["teacher_name"],
+                    },
                 )
 
         elif msg_type == "teacher_cursor":
             pid = msg.get("participant_id")
-            if not pid:
-                continue
-            await room_hub.send_to_student(
-                room_code,
-                pid,
-                {
-                    "type": "teacher_cursor_sync",
-                    "mode": str(msg.get("mode", "canvas")),
-                    "x_mm": msg.get("x_mm"),
-                    "y_mm": msg.get("y_mm"),
-                    "ui_target": msg.get("ui_target"),
-                    "studio_x": msg.get("studio_x"),
-                    "studio_y": msg.get("studio_y"),
-                    "line": msg.get("line"),
-                    "column": msg.get("column"),
-                    "active": bool(msg.get("active", True)),
-                    "clicking": bool(msg.get("clicking", False)),
-                    "tool": str(msg.get("tool", "select")),
-                    "action": str(msg.get("action", "")),
-                    "teacher_name": str(msg.get("teacher_name", "Giáo viên")),
-                },
-            )
+            bstate = room_hub.get_broadcast_state(room_code)
+            is_broadcast = bool(msg.get("broadcast")) or bstate["mode"] in ("sync", "lock")
+            payload = {
+                "type": "teacher_cursor_sync",
+                "mode": str(msg.get("mode", "canvas")),
+                "x_mm": msg.get("x_mm"),
+                "y_mm": msg.get("y_mm"),
+                "ui_target": msg.get("ui_target"),
+                "studio_x": msg.get("studio_x"),
+                "studio_y": msg.get("studio_y"),
+                "line": msg.get("line"),
+                "column": msg.get("column"),
+                "active": bool(msg.get("active", True)),
+                "clicking": bool(msg.get("clicking", False)),
+                "tool": str(msg.get("tool", "select")),
+                "action": str(msg.get("action", "")),
+                "teacher_name": str(msg.get("teacher_name", "Giáo viên")),
+            }
+            if is_broadcast:
+                await room_hub.broadcast_to_students(room_code, payload)
+            elif pid:
+                await room_hub.send_to_student(room_code, pid, payload)
 
         elif msg_type == "kick_participant":
             pid = msg.get("participant_id")
@@ -233,6 +328,8 @@ async def _handle_student_loop(
             await websocket.send_json({"type": "pong"})
 
         elif msg_type == "code_change":
+            if room_hub.get_broadcast_state(room_code)["mode"] == "lock":
+                continue
             content = str(msg.get("content", ""))
             revision = int(msg.get("revision", 0))
             language = str(msg.get("language", "python"))

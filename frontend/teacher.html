@@ -122,6 +122,19 @@
       </div>
 
       <div class="flex items-center gap-fib-13 flex-wrap">
+        <!-- 3-Level Broadcast / Follow-Teacher Switch -->
+        <div id="broadcast-switch" role="group" aria-label="Chế độ đồng bộ cả lớp" class="inline-flex items-center bg-surface-container-low border border-outline-variant rounded-full p-0.5 gap-0.5 select-none">
+          <button type="button" data-bmode="off" title="Mức 1: Mặc định — học sinh làm bài độc lập" class="bmode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-headline text-[11.5px] transition-all bg-primary text-on-primary shadow-sm">
+            <span>Mặc định</span>
+          </button>
+          <button type="button" data-bmode="sync" title="Mức 2: Đồng loạt hiển thị theo thầy — học sinh vẫn có thể tự gõ" class="bmode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-headline text-[11.5px] transition-all text-on-surface-variant hover:text-on-surface">
+            <span>📡 Đồng loạt</span>
+          </button>
+          <button type="button" data-bmode="lock" title="Mức 3: Cưỡng chế — đồng loạt theo thầy và khóa chỉnh sửa mọi màn hình học sinh" class="bmode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-headline text-[11.5px] transition-all text-on-surface-variant hover:text-on-surface">
+            <span>🔒 Khóa HS</span>
+          </button>
+        </div>
+
         <!-- Pill-style AI Toggle Switch (preserves #toggle-ai checkbox) -->
         <label id="toggle-ai-pill" class="inline-flex items-center gap-fib-8 bg-peach-pastel text-on-peach-pastel border border-outline-variant font-headline text-label-sm px-fib-13 py-fib-5 rounded-full cursor-pointer transition-colors duration-state-change select-none">
           <input id="toggle-ai" type="checkbox" checked class="sr-only" />
@@ -719,6 +732,38 @@
     });
 
     let lastCodeCursorSentAt = 0;
+    let broadcastMode = "off";
+
+    function updateBroadcastSwitchUI(mode) {
+      broadcastMode = mode;
+      document.querySelectorAll("#broadcast-switch .bmode-btn").forEach((btn) => {
+        const active = btn.dataset.bmode === mode;
+        if (active && mode === "off") {
+          btn.className = "bmode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-headline text-[11.5px] transition-all bg-primary text-on-primary shadow-sm";
+        } else if (active && mode === "sync") {
+          btn.className = "bmode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-headline text-[11.5px] transition-all bg-amber-500 text-white shadow-sm";
+        } else if (active && mode === "lock") {
+          btn.className = "bmode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-headline text-[11.5px] transition-all bg-rose-600 text-white shadow-sm";
+        } else {
+          btn.className = "bmode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-headline text-[11.5px] transition-all text-on-surface-variant hover:text-on-surface";
+        }
+      });
+    }
+
+    document.querySelectorAll("#broadcast-switch .bmode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.bmode;
+        updateBroadcastSwitchUI(nextMode);
+        wsClient.send({
+          type: "set_broadcast_mode",
+          mode: nextMode,
+          content: nextMode !== "off" ? editor.getValue() : null,
+          language: classLangSelect.value,
+          teacher_name: teacherData.teacher_name || "Giáo viên",
+        });
+      });
+    });
+
     const editor = new SyncedMonacoEditor({
       container: teacherEditorEl,
       language: teacherData.default_language === "inkscape" ? "xml" : (teacherData.default_language || "python"),
@@ -726,6 +771,15 @@
       onLocalChange: ({ content, cursor }) => {
         if (!selectedStudentId) {
           localStorage.setItem(TEACHER_DRAFT_KEY, content);
+          if (broadcastMode !== "off") {
+            wsClient.send({
+              type: "teacher_broadcast_content",
+              content,
+              cursor,
+              language: classLangSelect.value,
+              teacher_name: teacherData.teacher_name || "Giáo viên",
+            });
+          }
           return;
         }
         currentRevision += 1;
@@ -739,13 +793,15 @@
         });
       },
       onCursorChange: ({ line, column }) => {
-        if (!selectedStudentId || isInkscapeMode()) return;
+        if (isInkscapeMode()) return;
+        if (!selectedStudentId && broadcastMode === "off") return;
         const now = performance.now();
         if (now - lastCodeCursorSentAt < 120) return;
         lastCodeCursorSentAt = now;
         wsClient.send({
           type: "teacher_cursor",
-          participant_id: selectedStudentId,
+          participant_id: selectedStudentId || "",
+          broadcast: broadcastMode !== "off",
           mode: "code",
           line,
           column,
@@ -822,10 +878,13 @@
       url: APP_CONFIG.getWsUrl(roomCode, { role: "teacher", token: teacherData.teacher_token }),
       onMessage: (msg) => {
         if (msg.type === "room_state") {
+          if (msg.broadcast_mode) updateBroadcastSwitchUI(msg.broadcast_mode);
           for (const p of msg.participants || []) {
             studentsMap.set(p.id, { ...studentsMap.get(p.id), ...p });
           }
           renderStudentList();
+        } else if (msg.type === "broadcast_mode_updated") {
+          if (msg.mode) updateBroadcastSwitchUI(msg.mode);
         } else if (msg.type === "participant_joined") {
           studentsMap.set(msg.participant.id, { ...studentsMap.get(msg.participant.id), ...msg.participant, is_online: true });
           renderStudentList();

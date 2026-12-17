@@ -196,6 +196,12 @@
     </div>
   </footer>
 
+  <!-- Broadcast / Lock Mode Floating Banner + Transparent Lock Shield (below teacher cursor z-9999) -->
+  <div id="ink-broadcast-shield" hidden class="fixed inset-0 z-[8000] cursor-not-allowed bg-black/5" aria-hidden="true"></div>
+  <div id="ink-broadcast-banner" hidden role="status" class="fixed top-2 left-1/2 -translate-x-1/2 z-[9000] px-3.5 py-1.5 rounded-full text-[12px] font-bold shadow-lg border flex items-center gap-2 pointer-events-none">
+    <span id="ink-broadcast-banner-text"></span>
+  </div>
+
   <!-- Cute Playful Live Teacher Cursor Overlay (fixed over entire Inkscape UI: canvas + toolbars + palette!) -->
   <div id="teacher-remote-cursor" hidden class="ink-teacher-cursor" aria-hidden="true">
     <div class="ink-teacher-cursor-ring"></div>
@@ -561,6 +567,18 @@
             btnAiHint.disabled = !msg.ai_enabled;
           } else if (msg.type === "teacher_cursor_sync") {
             updateTeacherRemoteCursor(msg);
+          } else if (msg.type === "broadcast_mode_updated") {
+            applyInkBroadcastMode(msg.mode, msg.teacher_name || "Giáo viên");
+            if (msg.mode !== "off" && msg.content && msg.content.includes("<svg")) {
+              engine.importSVG(msg.content, { recordHistory: true });
+              localStorage.setItem(DRAFT_KEY, JSON.stringify({ svg: msg.content, revision }));
+            }
+          } else if (msg.type === "teacher_broadcast_sync") {
+            if (msg.mode) applyInkBroadcastMode(msg.mode, msg.teacher_name || "Giáo viên");
+            if (msg.content && msg.content.includes("<svg")) {
+              engine.importSVG(msg.content, { recordHistory: true });
+              localStorage.setItem(DRAFT_KEY, JSON.stringify({ svg: msg.content, revision }));
+            }
           } else if (msg.type === "kicked") {
             wsClient.close();
             if (session?.room_code) localStorage.removeItem(`huyroom_student_${session.room_code}`);
@@ -573,6 +591,31 @@
       });
       wsClient.connect();
       btnAiHint.disabled = !session.room?.ai_enabled;
+    }
+
+    // Live Broadcast / Lock Mode for Inkscape Student
+    const inkBroadcastShield = document.getElementById("ink-broadcast-shield");
+    const inkBroadcastBanner = document.getElementById("ink-broadcast-banner");
+    const inkBroadcastBannerText = document.getElementById("ink-broadcast-banner-text");
+    let currentBroadcastMode = "off";
+
+    function applyInkBroadcastMode(mode, teacherName = "Giáo viên") {
+      currentBroadcastMode = mode || "off";
+      const isLocked = currentBroadcastMode === "lock";
+      engine.readOnly = isLocked;
+      if (inkBroadcastShield) inkBroadcastShield.hidden = !isLocked;
+      if (!inkBroadcastBanner || !inkBroadcastBannerText) return;
+      if (currentBroadcastMode === "off") {
+        inkBroadcastBanner.hidden = true;
+      } else if (currentBroadcastMode === "sync") {
+        inkBroadcastBanner.hidden = false;
+        inkBroadcastBanner.className = "fixed top-2 left-1/2 -translate-x-1/2 z-[9000] px-3.5 py-1.5 rounded-full text-[12px] font-bold shadow-lg border flex items-center gap-2 pointer-events-none bg-[#fef3c7] text-[#92400e] border-[#f59e0b]";
+        inkBroadcastBannerText.textContent = `📡 Đang đồng bộ theo ${teacherName} (bạn vẫn thao tác được)`;
+      } else if (currentBroadcastMode === "lock") {
+        inkBroadcastBanner.hidden = false;
+        inkBroadcastBanner.className = "fixed top-2 left-1/2 -translate-x-1/2 z-[9000] px-3.5 py-1.5 rounded-full text-[12px] font-bold shadow-lg border flex items-center gap-2 pointer-events-none bg-[#ffe4e6] text-[#9f1239] border-[#f43f5e]";
+        inkBroadcastBannerText.textContent = `🔒 ${teacherName} đang trình diễn Inkscape — tạm khóa chỉnh sửa`;
+      }
     }
 
     // Live Cute Teacher Remote Cursor Renderer (supports BOTH A4 canvas AND toolbars/menus/palette!)
@@ -1092,6 +1135,8 @@
         togglePureInkscapeFullscreen();
         return;
       }
+
+      if (currentBroadcastMode === "lock") return;
 
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;

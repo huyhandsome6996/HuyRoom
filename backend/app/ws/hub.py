@@ -13,6 +13,11 @@ class RoomMemoryState:
     teacher_focus: dict[WebSocket, str | None] = field(default_factory=dict)
     latest_code: dict[str, dict[str, Any]] = field(default_factory=dict)
     recent_events: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=20))
+    broadcast_mode: str = "off"  # "off" | "sync" | "lock"
+    broadcast_content: str | None = None
+    broadcast_language: str | None = None
+    broadcast_revision: int = 0
+    broadcast_teacher_name: str = "Giáo viên"
 
     @property
     def is_empty(self) -> bool:
@@ -142,6 +147,54 @@ class RoomHub:
                 pass
         self._cleanup_if_empty(room_code)
         return student_ws is not None
+
+    def get_broadcast_state(self, room_code: str) -> dict[str, Any]:
+        room = self._rooms.get(room_code.upper())
+        if not room:
+            return {
+                "mode": "off",
+                "content": None,
+                "language": None,
+                "revision": 0,
+                "teacher_name": "Giáo viên",
+            }
+        return {
+            "mode": room.broadcast_mode,
+            "content": room.broadcast_content,
+            "language": room.broadcast_language,
+            "revision": room.broadcast_revision,
+            "teacher_name": room.broadcast_teacher_name,
+        }
+
+    def set_broadcast_state(
+        self,
+        room_code: str,
+        *,
+        mode: str | None = None,
+        content: str | None = None,
+        language: str | None = None,
+        revision: int | None = None,
+        teacher_name: str | None = None,
+    ) -> dict[str, Any]:
+        room = self._get_or_create_room(room_code)
+        if mode in ("off", "sync", "lock"):
+            room.broadcast_mode = mode
+        if content is not None:
+            room.broadcast_content = content
+        if language is not None:
+            room.broadcast_language = language
+        if revision is not None:
+            room.broadcast_revision = revision
+        if teacher_name:
+            room.broadcast_teacher_name = teacher_name
+        return self.get_broadcast_state(room_code)
+
+    async def broadcast_to_students(self, room_code: str, payload: dict[str, Any]) -> None:
+        room = self._rooms.get(room_code.upper())
+        if not room:
+            return
+        for pid in list(room.students.keys()):
+            await self.send_to_student(room_code, pid, payload)
 
     async def broadcast_room(self, room_code: str, payload: dict[str, Any]) -> None:
         room = self._rooms.get(room_code.upper())

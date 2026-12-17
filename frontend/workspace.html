@@ -126,6 +126,11 @@
           <span class="w-2 h-2 rounded-full bg-primary animate-pulse" aria-hidden="true"></span>
           <span>Giáo viên đang sửa trực tiếp</span>
         </span>
+
+        <!-- Broadcast / Lock Mode Banner Pill -->
+        <span id="broadcast-mode-pill" hidden class="inline-flex items-center gap-fib-8 font-headline text-label-sm px-fib-13 py-fib-5 rounded-full border shadow-sm">
+          <span id="broadcast-mode-text"></span>
+        </span>
       </div>
 
       <div class="flex items-center gap-fib-13 flex-wrap">
@@ -461,6 +466,30 @@
       aiHintBox.appendChild(list);
     }
 
+    const broadcastModePill = document.getElementById("broadcast-mode-pill");
+    const broadcastModeText = document.getElementById("broadcast-mode-text");
+    let currentBroadcastMode = "off";
+
+    function applyBroadcastModeUI(mode, teacherName = "Giáo viên") {
+      currentBroadcastMode = mode || "off";
+      const isLocked = currentBroadcastMode === "lock";
+      if (typeof editor !== "undefined" && editor) {
+        editor.setReadOnly(isLocked);
+      }
+      langSelect.disabled = isLocked;
+      if (currentBroadcastMode === "off") {
+        broadcastModePill.hidden = true;
+      } else if (currentBroadcastMode === "sync") {
+        broadcastModePill.hidden = false;
+        broadcastModePill.className = "inline-flex items-center gap-fib-8 font-headline text-label-sm px-fib-13 py-fib-5 rounded-full border shadow-sm bg-amber-100 text-amber-900 border-amber-400";
+        broadcastModeText.textContent = `📡 Đang đồng bộ theo ${teacherName} (bạn vẫn gõ được)`;
+      } else if (currentBroadcastMode === "lock") {
+        broadcastModePill.hidden = false;
+        broadcastModePill.className = "inline-flex items-center gap-fib-8 font-headline text-label-sm px-fib-13 py-fib-5 rounded-full border shadow-sm bg-rose-100 text-rose-900 border-rose-400";
+        broadcastModeText.textContent = `🔒 ${teacherName} đang giảng bài — tạm khóa chỉnh sửa`;
+      }
+    }
+
     const wsClient = new HuyRoomSocketClient({
       url: APP_CONFIG.getWsUrl(session.room_code, {
         role: "student",
@@ -522,6 +551,30 @@
             teacherPillTimer = window.setTimeout(() => {
               teacherEditingPill.hidden = true;
             }, 6500);
+          }
+        } else if (msg.type === "broadcast_mode_updated") {
+          applyBroadcastModeUI(msg.mode, msg.teacher_name || "Giáo viên");
+          if (msg.mode !== "off" && typeof msg.content === "string") {
+            if (msg.language && FILE_NAMES[msg.language]) {
+              langSelect.value = msg.language;
+              langPill.textContent = msg.language;
+              editorFilename.textContent = FILE_NAMES[msg.language];
+              editor.setLanguage(msg.language);
+            }
+            editor.applyRemoteValue(msg.content);
+            saveDraft({ content: msg.content, revision, language: langSelect.value });
+          }
+        } else if (msg.type === "teacher_broadcast_sync") {
+          if (msg.mode) applyBroadcastModeUI(msg.mode, msg.teacher_name || "Giáo viên");
+          if (msg.language && FILE_NAMES[msg.language] && langSelect.value !== msg.language) {
+            langSelect.value = msg.language;
+            langPill.textContent = msg.language;
+            editorFilename.textContent = FILE_NAMES[msg.language];
+            editor.setLanguage(msg.language);
+          }
+          if (typeof msg.content === "string") {
+            editor.applyRemoteValue(msg.content, msg.highlight_line || null);
+            saveDraft({ content: msg.content, revision, language: langSelect.value });
           }
         } else if (msg.type === "kicked") {
           wsClient.close();

@@ -90,6 +90,13 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
+      <!-- 3-Level Broadcast / Follow-Teacher Switch -->
+      <div id="broadcast-switch" role="group" aria-label="Chế độ đồng bộ cả lớp" class="inline-flex items-center bg-[#2a2a2a] border border-[#444] rounded-full p-0.5 gap-0.5 select-none">
+        <button type="button" data-bmode="off" title="Mức 1: Mặc định — học sinh làm bài độc lập" class="bmode-btn px-2 py-0.5 rounded-full font-semibold text-[10.5px] transition-all bg-[#1e5ca8] text-white">Mặc định</button>
+        <button type="button" data-bmode="sync" title="Mức 2: Đồng loạt hiển thị theo thầy — học sinh vẫn có thể tự thao tác" class="bmode-btn px-2 py-0.5 rounded-full font-semibold text-[10.5px] transition-all text-[#ccc] hover:text-white">📡 Đồng loạt</button>
+        <button type="button" data-bmode="lock" title="Mức 3: Cưỡng chế — đồng loạt theo thầy và khóa thao tác mọi màn hình học sinh" class="bmode-btn px-2 py-0.5 rounded-full font-semibold text-[10.5px] transition-all text-[#ccc] hover:text-white">🔒 Khóa HS</button>
+      </div>
+
       <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#2d2d2d] hover:bg-[#3a3a3a] border border-[#444] cursor-pointer select-none text-[11px]">
         <input id="toggle-ai" type="checkbox" checked class="sr-only" />
         <span class="material-symbols-outlined text-[14px] text-[#fbbf24]">lightbulb</span>
@@ -382,6 +389,23 @@
     let lastCursorMm = { xMm: 0, yMm: 0 };
     let lastCursorSentAt = 0;
     let teacherPointerDown = false;
+    let broadcastMode = "off";
+
+    function updateBroadcastSwitchUI(mode) {
+      broadcastMode = mode;
+      document.querySelectorAll("#broadcast-switch .bmode-btn").forEach((btn) => {
+        const active = btn.dataset.bmode === mode;
+        if (active && mode === "off") {
+          btn.className = "bmode-btn px-2 py-0.5 rounded-full font-semibold text-[10.5px] transition-all bg-[#1e5ca8] text-white";
+        } else if (active && mode === "sync") {
+          btn.className = "bmode-btn px-2 py-0.5 rounded-full font-semibold text-[10.5px] transition-all bg-[#d97706] text-white";
+        } else if (active && mode === "lock") {
+          btn.className = "bmode-btn px-2 py-0.5 rounded-full font-semibold text-[10.5px] transition-all bg-[#e11d48] text-white";
+        } else {
+          btn.className = "bmode-btn px-2 py-0.5 rounded-full font-semibold text-[10.5px] transition-all text-[#ccc] hover:text-white";
+        }
+      });
+    }
 
     const activeToolSet = new Set(LESSON_4_12.activeTools);
     const activeMenuSet = new Set(LESSON_4_12.activeMenuActions);
@@ -397,13 +421,14 @@
       clicking = teacherPointerDown,
       action = "",
     }) {
-      if (!selectedStudentId || !wsClient) return;
+      if ((!selectedStudentId && broadcastMode === "off") || !wsClient) return;
       const now = performance.now();
       if (active && !action && !clicking && now - lastCursorSentAt < 45) return;
       lastCursorSentAt = now;
       wsClient.send({
         type: "teacher_cursor",
-        participant_id: selectedStudentId,
+        participant_id: selectedStudentId || "",
+        broadcast: broadcastMode !== "off",
         mode,
         x_mm: xMm != null ? Number(xMm.toFixed(2)) : null,
         y_mm: yMm != null ? Number(yMm.toFixed(2)) : null,
@@ -486,7 +511,17 @@
       initialZoom: 0.62,
       onChange: (svgText) => {
         updateSvgBadge();
-        if (!selectedStudentId) return;
+        if (!selectedStudentId) {
+          if (broadcastMode !== "off" && wsClient) {
+            wsClient.send({
+              type: "teacher_broadcast_content",
+              content: svgText,
+              language: "inkscape",
+              teacher_name: teacherDisplayName,
+            });
+          }
+          return;
+        }
         currentRevision += 1;
         wsClient.send({
           type: "teacher_edit",
@@ -559,7 +594,7 @@
     }
 
     function sendStudioUiPointer(e, clickingOverride = null) {
-      if (!selectedStudentId) return;
+      if (!selectedStudentId && broadcastMode === "off") return;
       const hr = canvasHost.getBoundingClientRect();
       const insideCanvas =
         e.clientX >= hr.left && e.clientX <= hr.right &&
@@ -621,8 +656,11 @@
       url: APP_CONFIG.getWsUrl(roomCode, { role: "teacher", token: teacherData.teacher_token }),
       onMessage: (msg) => {
         if (msg.type === "room_state") {
+          if (msg.broadcast_mode) updateBroadcastSwitchUI(msg.broadcast_mode);
           for (const p of msg.participants || []) studentsMap.set(p.id, { ...studentsMap.get(p.id), ...p });
           renderStudentList();
+        } else if (msg.type === "broadcast_mode_updated") {
+          if (msg.mode) updateBroadcastSwitchUI(msg.mode);
         } else if (msg.type === "participant_joined") {
           studentsMap.set(msg.participant.id, { ...studentsMap.get(msg.participant.id), ...msg.participant, is_online: true });
           renderStudentList();
@@ -666,6 +704,23 @@
       },
     });
     wsClient.connect();
+
+    document.querySelectorAll("#broadcast-switch .bmode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.bmode;
+        updateBroadcastSwitchUI(nextMode);
+        wsClient.send({
+          type: "set_broadcast_mode",
+          mode: nextMode,
+          content: nextMode !== "off" ? engine.exportSVG() : null,
+          language: "inkscape",
+          teacher_name: teacherDisplayName,
+        });
+        if (nextMode === "off") showStatusMsg("Đã chuyển về chế độ Mặc định — học sinh làm bài độc lập.");
+        else if (nextMode === "sync") showStatusMsg("📡 Chế độ Đồng loạt — mọi màn hình học sinh đang hiển thị theo thầy!", true);
+        else showStatusMsg("🔒 Chế độ Cưỡng chế — đồng loạt theo thầy và đã KHÓA thao tác của cả lớp!", true);
+      });
+    });
 
     const CUTE_AVATARS = [
       { emoji: "🐱", bg: "#ffe4e6", border: "#fda4af" },

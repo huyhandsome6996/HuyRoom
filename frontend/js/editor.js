@@ -176,6 +176,16 @@ export class SyncedMonacoEditor {
     }, 6500);
   }
 
+  setReadOnly(locked) {
+    const ro = Boolean(locked);
+    if (this.editor) {
+      this.editor.updateOptions({ readOnly: ro });
+    }
+    if (this.fallbackTextarea) {
+      this.fallbackTextarea.readOnly = ro;
+    }
+  }
+
   setLanguage(lang) {
     this.language = lang;
     if (this.editor && window.monaco) {
